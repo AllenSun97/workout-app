@@ -1000,6 +1000,7 @@ async function bkDown(first){if(!bkOk(BKS.url)){toast('先貼上 Apps Script 的
  const c=await ask('從 Google Drive 還原？','會把最新一份備份合併進這台裝置。已經有的紀錄不會重複，也不會刪掉這裡的紀錄。',[['還原','dark'],['取消']]);if(c!==0)return;toast('讀取中…',20000);
  try{const j=await bkFetch();if(!j||!j.ok)throw new Error();if(!j.data){toast('雲端還沒有備份');return}const n=restoreFrom(j.data);BKS.err='';bkSave();toast(n?`已還原 ${n} 筆紀錄`:'這台已經是最新的了');if(ST.length)renderSheet()}catch(e){BKS.err=bkErr(e);bkSave();toast('還原失敗');if(ST.length)renderSheet()}}
 async function bkExport(){const name='fitlog-'+isoD(Date.now())+'.json',blob=new Blob([JSON.stringify(snap())],{type:'application/json'});
+ if(window.claude&&claude.use){let dl=null;try{dl=await claude.use('downloads')}catch(e){}if(dl){try{await dl.save({filename:name,data:JSON.stringify(snap())});toast('已存成備份檔')}catch(e){if(!e||e.code!=='declined')toast('這裡存不了檔案，請改用網址版')}return}}
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'健身紀錄備份'});return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function bkSec(){const on=bkOk(BKS.url),st=BKS.err?`<span style="color:var(--s-low)">上次失敗：${esc(BKS.err)}</span>`:on?(BKS.last?`上次備份：${fmtD(BKS.last)} ${hm(BKS.last)}`:'已設定，還沒備份過'):'還沒設定';
