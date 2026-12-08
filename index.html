@@ -858,6 +858,11 @@ html{overflow-x:clip}
 :is(.chips button,.seg>button,.sf button,.step button,.rrb,.restbar button,.sw button,.qs button,.h2 button,.addb,.tx):active:not(:disabled){transform:scale(.94)}
 .bar:active{background:var(--fill)}
 @media (prefers-reduced-motion:reduce){.restbar.rin,.restbar.out,.toast,.toast.out{animation:none}}
+
+/* 12/8 Allen：白天跟晚上一樣——內容卡片是平的（不做玻璃反光、不加陰影），玻璃只留給晚上也有玻璃的那幾個控制項 */
+:root{--c-f1:#fff;--c-f2:#fff;--c-rim:linear-gradient(rgb(20 40 30/.07),rgb(20 40 30/.07));--c-sheen:none;--c-glint:none;--c-in:inset 0 0 0 0 transparent;--c-lift:0 0 0 0 transparent}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) :is(.qs button,.fld input,.fld select):not(.card *){background:#fff;box-shadow:inset 0 0 0 1px rgb(20 40 30/.07)}}
+:root[data-theme=light] :is(.qs button,.fld input,.fld select):not(.card *){background:#fff;box-shadow:inset 0 0 0 1px rgb(20 40 30/.07)}
 </style>
 </head>
 <body>
