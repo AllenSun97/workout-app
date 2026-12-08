@@ -710,6 +710,13 @@ nav.tabs a.on{color:light-dark(var(--dacc),#eafff2)}
 .dial .car{position:relative;z-index:1}.dial .sw{position:relative;z-index:2}.dial .car{--mk:radial-gradient(circle at 50% calc(14px + var(--rw)/2),#000 calc(var(--rw)*.34),transparent calc(var(--rw)*.41));-webkit-mask-image:var(--mk);mask-image:var(--mk)}.rfix::before{background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--gl),#fff 35%) var(--hao),transparent) 0%,color-mix(in srgb,color-mix(in oklab,var(--gl),#fff 35%) calc(var(--hao)*.5),transparent) 55%,transparent 100%)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .rfix{--hao:16%}}:root[data-theme=dark] .rfix{--hao:16%}
 .ring.gh::before{display:none}
 @media (prefers-reduced-motion:reduce){.rfix,.rfix .l-fill,.rfix .l-body,.rfix .l-spec{transition:none}}
+
+/* 12/10: long-press drag to reorder */
+[data-dh]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.dgi.dg-on.dg-drop{scale:1}body.dg-col .dgi[data-dl=act]>:not([data-dh]),body.dg-col .dgi[data-dl=past]>:not([data-dh]){display:none}.dgi.dg-sib{transition:transform .22s cubic-bezier(.2,.8,.3,1)}
+.dgi.dg-on{position:relative;z-index:30;background-color:light-dark(#f7f9f8,#1a3628);transition:box-shadow .2s,scale .2s;scale:1.025;box-shadow:0 18px 36px -12px light-dark(rgb(20 40 30/.35),rgb(0 0 0/.7)),0 0 0 1.5px light-dark(rgb(31 122 85/.35),rgb(143 214 169/.45)),0 0 0 6px light-dark(transparent,rgb(160 240 200/.06))}
+body.dragging,body.dragging *{cursor:grabbing!important}
+@media (prefers-reduced-motion:reduce){.dgi.dg-sib,.dgi.dg-on{transition:none}}
 </style>
 </head>
 <body>
@@ -760,7 +767,7 @@ nav.tabs a.on{color:light-dark(var(--dacc),#eafff2)}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=(n,c='i')=>`<svg class="${c}"><use href="#i-${n}"/></svg>`;
-const M={chest:'胸',lats:'背闊肌',traps:'斜方肌',lowback:'下背',fdelt:'前三角',sdelt:'側三角',rdelt:'後三角',biceps:'二頭肌',triceps:'三頭肌',forearm:'前臂',abs:'核心',quads:'股四頭肌',hams:'腿後肌',glutes:'臀肌',abd:'外展肌',add:'內收肌',calves:'小腿',hipflex:'髖屈肌'};
+const M={chest:'胸',lats:'背闊肌',traps:'斜方肌',lowback:'下背',fdelt:'肩膀前束',sdelt:'肩膀中束',rdelt:'肩膀後束',biceps:'二頭肌',triceps:'三頭肌',forearm:'前臂',abs:'核心',quads:'股四頭肌',hams:'腿後肌',glutes:'臀肌',abd:'外展肌',add:'內收肌',calves:'小腿',hipflex:'髖屈肌'};
 const MK=Object.keys(M);
 const MC={chest:'#e3906f',fdelt:'#e3906f',sdelt:'#e3906f',triceps:'#e3906f',rdelt:'#7aa2cf',lats:'#7aa2cf',traps:'#7aa2cf',lowback:'#7aa2cf',biceps:'#7aa2cf',forearm:'#7aa2cf',abs:'#a597d6',hipflex:'#a597d6',quads:'#6fb98d',hams:'#6fb98d',glutes:'#6fb98d',abd:'#2fb36b',add:'#2fb36b',calves:'#2fb36b'};
 const EQ={db:'啞鈴',bb:'槓鈴',cable:'纜繩',mach:'機械',bw:'徒手',kb:'壺鈴'};
@@ -1032,7 +1039,7 @@ function shMus(m){const v=weekVol(),rec=recovery()[m],ok=enough(),st=ok?vstat(m,
  return {title:M[m],body:`<div class="card mrow"><div class="bodies bsm"><figure>${bodySvg('f',cls)}</figure><figure>${bodySvg('b',cls)}</figure></div><div>
   ${r?`<div class="ml">每週有效組數</div><b class="num" style="font-size:23px">${fmtKg(Math.round(v[m]*10)/10)}</b> <span class="mute">／ 建議 ${r[0]?r[0]+'–':'最多 '}${r[1]}</span><div style="margin-top:4px"><span class="st ${st}">${ok?VST[st]:'資料不足'}</span></div>`:'<div class="ml">這個肌群沒有每週組數建議，跟著其他動作一起練到就好。</div>'}
   <div class="ml">恢復</div><b style="color:var(${rec.pct>=100?'--s-ok':rec.pct>=60?'--s-mid':'--s-low'})">${rec.pct>=100?'已恢復':rec.pct+'%，約 '+rec.left+' 小時'}</b>${rec.last?`<div class="ml">上次練到：${ago(rec.last)}</div>`:''}</div></div>
- ${m==='fdelt'?'<p class="mute" style="font-size:13px;margin:10px 4px 0">前三角在各種推的動作裡都會練到，通常不必另外加。</p>':''}
+ ${m==='fdelt'?'<p class="mute" style="font-size:13px;margin:10px 4px 0">肩膀前束在各種推的動作裡都會練到，通常不必另外加。</p>':''}
  ${ul.length?`<div class="h2"><h2>近 4 週練到它的動作</h2></div><div class="card" style="padding-block:4px">${ul.slice(0,5).map(id=>{const e=exById(id);return `<div class="sug" style="margin:8px 0"><button class="tb" data-act="exinfo" data-id="${esc(id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${used[id]} 組 · ${e.p.includes(m)?'主要':'輔助'}</span></div></div>`}).join('')}</div>`:''}
  <div class="h2"><h2>建議動作</h2></div><div class="card" style="padding-top:6px">${sugFor(m,4).map(sugRow).join('')||'<p class="mute">動作庫裡沒有以這個肌群為主的動作。</p>'}</div>`}}
 /* exercise detail: start/end drawings, muscles, personal numbers */
@@ -1190,7 +1197,7 @@ function vWorkout(){
  a.ex.forEach((x,i)=>{
   if((x.block||'')!==blk){blk=x.block||'';if(blk)html+=`<div class="blk">${esc(blk)}</div>`}
   const e=exById(x.id),prev=lastOf(x.id),rr=x.rr||rrFor(e,prev?prev.sets[0].r:10),pg=progress(x.id,rr),un=e.u==='s'?'秒':'下';
-  html+=`<section class="ex"><div class="exh"><button style="display:flex;align-items:center;gap:14px;flex:1;text-align:left" data-act="toggle" data-e="${i}" aria-expanded="${!!x.open}">${thumb(e)}<div class="t"><b>${esc(e.n)}</b><div class="dash">${x.sets.map(s=>`<i class="${s.done?'d':''}"></i>`).join('')}</div>${!x.open&&prev?`<small>上次：${fmtSet(bestSet(prev.sets),e)}</small>`:''}</div></button><button class="ib" style="box-shadow:none;background:none" data-act="exmenu" data-e="${i}" aria-label="動作選項">${ic('more')}</button></div>`;
+  html+=`<section class="ex dgi" data-dl="act" data-di="${i}"><div class="exh" data-dh><button style="display:flex;align-items:center;gap:14px;flex:1;text-align:left" data-act="toggle" data-e="${i}" aria-expanded="${!!x.open}">${thumb(e)}<div class="t"><b>${esc(e.n)}</b><div class="dash">${x.sets.map(s=>`<i class="${s.done?'d':''}"></i>`).join('')}</div>${!x.open&&prev?`<small>上次：${fmtSet(bestSet(prev.sets),e)}</small>`:''}</div></button><button class="ib" style="box-shadow:none;background:none" data-act="exmenu" data-e="${i}" aria-label="動作選項">${ic('more')}</button></div>`;
   if(x.open){
    html+=`<div class="sets"><div class="hint ${pg&&pg.up?'up':''}"><button class="rrb" data-act="rrcyc" data-e="${i}" aria-label="目標次數範圍，按一下更換">${rr[0]}–${rr[1]} ${un}</button><span>${pg?esc(pg.txt):`第一次做：選一個剛好能做 ${rr[1]} ${un}的${e.u==='s'?'難度':'重量'}`}</span></div><div class="sr hd"><span>組</span><span>休息</span><span>${e.u==='s'?'秒數':'次數'}</span><span>kg</span><span>${ic('check')}</span></div>${x.sets.map((s,j)=>`<div class="sr ${s.done?'d':''}"><span class="sn">${j+1}</span><span class="rs">${s.rest!=null?mmss(s.rest):'–'}</span><input id="r-${i}-${j}" inputmode="numeric" pattern="[0-9]*" data-in="r" data-e="${i}" data-s="${j}" value="${esc(s.r)}" placeholder="${esc(s.pr??'')}" aria-label="第 ${j+1} 組次數"><input id="k-${i}-${j}" inputmode="decimal" data-in="kg" data-e="${i}" data-s="${j}" value="${esc(s.kg)}" placeholder="${esc(s.pk??'')}" aria-label="第 ${j+1} 組重量"><button class="ck" data-act="check" data-e="${i}" data-s="${j}" aria-label="完成第 ${j+1} 組">${ic('check')}</button></div>`).join('')}
    <div class="sf"><button data-act="addset" data-e="${i}">新增一組</button>${x.sets.length>1?`<button data-act="delset" data-e="${i}">刪除一組</button>`:''}<button data-act="resttime" data-e="${i}">休息 ${mmss(x.rest||90)}</button></div>
@@ -1310,6 +1317,42 @@ function renderSheet(){const box=$('#sheets'),n=ST.length,n0=box._n||0;box._sc=b
   if(n<n0){sh.classList.remove('swb');sh.offsetWidth;sh.classList.add('swb')}b.scrollTop=box._sc[n-1]||0}
  else{box.innerHTML=`<div class="scrim${sh?' keep':''}" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(top.title)}"><div class="shh">${hd}</div><div class="shb">${top.body}</div>${top.foot?`<div class="shf">${top.foot}</div>`:''}</div></div>`;box._sc.length=n-1}
  if(f&&document.getElementById(f))document.getElementById(f).focus({preventScroll:true});document.body.style.overflow='hidden'}
+/* ---------- long-press drag to reorder (templates, live workout, past edit) ---------- */
+const DG={t:0,on:null,sup:false};
+function dgMove(arr,f,t){const[x]=arr.splice(f,1);arr.splice(t,0,x);return x}
+function dgCommit(key,f,t,el){
+ if(key==='tpl'){const c=curTpl();if(!c||c.sample)return;dgMove(c.ex,f,t);saveProfile();render();return}
+ if(key==='act'){const a=S.active;if(!a)return;const x=dgMove(a.ex,f,t),p=a.ex[t-1],n=a.ex[t+1];const pb=p?p.block||'':null,nb=n?n.block||'':null;
+  if((x.block||'')!==pb&&(x.block||'')!==nb)x.block=pb??nb??'';saveActive(true);render();return}
+ if(key==='past'&&UI.P){dgMove(UI.P.ex,f,t);renderSheet()}}
+function dgScroller(el){return el.closest('.shb')||null}
+function dgStart(h,x,y,pid){const it=h.closest('.dgi');if(!it)return;const key=it.dataset.dl,all=[...document.querySelectorAll(`.dgi[data-dl="${key}"]`)];if(all.length<2)return;
+ const sc=dgScroller(it),st=()=>sc?sc.scrollTop:scrollY;if(key!=='tpl'){const y0=it.getBoundingClientRect().top,bx=sc||document.querySelector('main'),ch=()=>{const l=bx.lastElementChild;return l?l.getBoundingClientRect().bottom-bx.getBoundingClientRect().top+(sc?sc.scrollTop:0):0},H0=ch(),s0=st(),setS=v=>(sc||window).scrollTo({top:v,behavior:'instant'});document.body.classList.add('dg-col');const pad=(hh,before)=>{const pd=document.createElement('div');pd.className='dg-pad';pd.style.height=hh+'px';if(before)before.before(pd);else bx.appendChild(pd)};const up=y0+s0-(it.getBoundingClientRect().top+st());if(up>0)pad(up,all[0]);const lost=H0-ch();if(lost>0)pad(lost);setS(s0);const dd=it.getBoundingClientRect().top-y0;if(dd)setS(st()+dd)}const R=all.map(e=>{const r=e.getBoundingClientRect();return {e,top:r.top+st(),h:r.height}}),from=all.indexOf(it),me=R[from],gap=(R[1].top-(R[0].top+R[0].h))||10;
+ DG.on={it,key,all,R,from,to:from,sc,st,y0:y,s0:st(),y,step:me.h+gap,pid,raf:0};
+ all.forEach(e=>e!==it&&e.classList.add('dg-sib'));it.classList.add('dg-on');document.body.classList.add('dragging');try{h.setPointerCapture(pid)}catch(e){}
+ navigator.vibrate&&navigator.vibrate(8);DG.on.raf=requestAnimationFrame(dgTick)}
+function dgLayout(){const d=DG.on;if(!d)return;const dy=d.y-d.y0+d.st()-d.s0,me=d.R[d.from],c=me.top+dy+me.h/2;let to=d.from;
+ d.it.style.transform=`translateY(${dy}px)`;
+ d.R.forEach((r,j)=>{if(j===d.from)return;const m=r.top+r.h/2;let t=0;if(j>d.from&&m<c){t=-d.step;to++}else if(j<d.from&&m>c){t=d.step;to--}r.e.style.transform=t?`translateY(${t}px)`:''});
+ if(to!==d.to){d.to=to;navigator.vibrate&&navigator.vibrate(4)}}
+function dgTick(){const d=DG.on;if(!d)return;const lo=d.sc?d.sc.getBoundingClientRect().top:0,hi=d.sc?d.sc.getBoundingClientRect().bottom:innerHeight-90,ed=64;let v=0;
+ if(d.y<lo+ed&&d.y<d.y0-12)v=-Math.ceil((lo+ed-d.y)/6);else if(d.y>hi-ed&&d.y>d.y0+12)v=Math.ceil((d.y-(hi-ed))/6);
+ if(v)(d.sc||window).scrollBy({top:v,behavior:'instant'});dgLayout();d.raf=requestAnimationFrame(dgTick)}
+function dgEnd(cancel){const d=DG.on;if(!d)return;if(!cancel)dgLayout();DG.on=null;cancelAnimationFrame(d.raf);document.body.classList.remove('dragging');
+ DG.sup=true;setTimeout(()=>DG.sup=false,350);const mv=!cancel&&d.to!==d.from,gap=d.step-d.R[d.from].h;let off=0;
+ if(mv){if(d.to>d.from)for(let j=d.from+1;j<=d.to;j++)off+=d.R[j].h+gap;else for(let j=d.to;j<d.from;j++)off-=d.R[j].h+gap}
+ const fin=()=>{document.body.classList.remove('dg-col');document.querySelectorAll('.dg-pad').forEach(e=>e.remove());d.all.forEach(e=>{e.classList.remove('dg-sib','dg-on');e.style.transform='';e.style.transition=''});if(mv)dgCommit(d.key,d.from,d.to,d.it)};
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return fin();
+ d.it.style.transition='transform .15s ease-out,scale .15s ease-out,box-shadow .15s';d.it.style.transform=`translateY(${off}px)`;d.it.classList.add('dg-drop');setTimeout(fin,150)}
+document.addEventListener('pointerdown',ev=>{if(ev.button>0||DG.on)return;const h=ev.target.closest('[data-dh]');if(!h||ev.target.closest('input,select,textarea'))return;
+ clearTimeout(DG.t);const x=ev.clientX,y=ev.clientY,pid=ev.pointerId;DG.p={x,y};DG.t=setTimeout(()=>{DG.t=0;dgStart(h,x,y,pid)},420)});
+document.addEventListener('pointermove',ev=>{if(DG.on){DG.on.y=ev.clientY;return}if(DG.t&&Math.hypot(ev.clientX-DG.p.x,ev.clientY-DG.p.y)>8){clearTimeout(DG.t);DG.t=0}});
+document.addEventListener('pointerup',()=>{clearTimeout(DG.t);DG.t=0;dgEnd(false)});
+document.addEventListener('pointercancel',()=>{clearTimeout(DG.t);DG.t=0;dgEnd(true)});
+document.addEventListener('touchmove',ev=>{if(DG.on)ev.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',ev=>{if(DG.on||ev.target.closest('[data-dh]'))ev.preventDefault()});
+document.addEventListener('click',ev=>{if(DG.sup){DG.sup=false;ev.stopPropagation();ev.preventDefault()}},true);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&DG.on){ev.stopImmediatePropagation();dgEnd(true)}},true);
 const shTop=()=>{const b=$('#sheets .shb');if(b)b.scrollTop=0};
 function lqRun(t){UI.L.q=t.value;const p=t.selectionStart;renderSheet();shTop();const n=$('#lq');if(n){n.focus({preventScroll:true});n.setSelectionRange(p,p)}}
 document.addEventListener('compositionend',ev=>{if(ev.target.id==='lq')lqRun(ev.target)});
@@ -1370,7 +1413,7 @@ function pEdit(id){const w=S.workouts.find(w=>w.id===id);if(!w)return;
  UI.P={id:w.id,name:w.name,tpl:w.tpl||null,date:isoD(w.start),time:hm(w.start),min:String(Math.max(1,Math.round(((w.end||w.start)-w.start)/6e4))),ex:w.ex.map(x=>({id:x.id,block:x.block||'',rr:x.rr,sets:x.sets.map(s=>({r:String(s.r??''),kg:s.kg===''||s.kg==null?'':fmtKg(s.kg),rest:s.rest}))}))};openSheet(shPast)}
 function shPast(){const P=UI.P,today=isoD(Date.now()),t0=pStart(P);
  const tp=S.profile.tpls.filter(t=>t.ex.length).sort((x,y)=>(y.last||0)-(x.last||0)||(x.sample-y.sample));
- const exh=P.ex.map((x,i)=>{const e=exById(x.id),un=e.u==='s'?'秒數':'次數';return `<section class="ex"><div class="exh"><button class="tb" style="border-radius:16px" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><small>${esc(e.p.map(m=>M[m]).join('、'))}</small></div><button class="del" data-act="pexdel" data-i="${i}" aria-label="移除 ${esc(e.n)}">${ic('x')}</button></div>
+ const exh=P.ex.map((x,i)=>{const e=exById(x.id),un=e.u==='s'?'秒數':'次數';return `<section class="ex dgi" data-dl="past" data-di="${i}"><div class="exh" data-dh><button class="tb" style="border-radius:16px" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><small>${esc(e.p.map(m=>M[m]).join('、'))}</small></div><button class="del" data-act="pexdel" data-i="${i}" aria-label="移除 ${esc(e.n)}">${ic('x')}</button></div>
   <div class="sets"><div class="sr p hd"><span>組</span><span>${un}</span><span>kg</span></div>${x.sets.map((s,j)=>`<div class="sr p"><span class="sn">${j+1}</span><input id="pr-${i}-${j}" inputmode="numeric" pattern="[0-9]*" data-pin="r" data-e="${i}" data-s="${j}" value="${esc(s.r)}" placeholder="0" aria-label="${esc(e.n)} 第 ${j+1} 組${un}"><input id="pk-${i}-${j}" inputmode="decimal" data-pin="kg" data-e="${i}" data-s="${j}" value="${esc(s.kg)}" placeholder="${e.eq==='bw'?'徒手':'–'}" aria-label="${esc(e.n)} 第 ${j+1} 組重量"></div>`).join('')}
   <div class="sf"><button data-act="paddset" data-e="${i}">新增一組</button>${x.sets.length>1?`<button data-act="pdelset" data-e="${i}">刪除一組</button>`:''}</div></div></section>`}).join('');
  return {title:P.id?'編輯紀錄':'補登訓練',body:`<div class="pf"><label class="fld">日期<input type="date" id="pdate" max="${today}" value="${esc(P.date)}"></label><label class="fld">開始時間<input type="time" id="ptime" value="${esc(P.time)}"></label></div>
@@ -1413,7 +1456,7 @@ function shTpl(id){
  ${t.ex.map(x=>{const e=exById(x.id),rr=x.rr||rrFor(e,x.sets[0]&&x.sets[0].r);return `<div class="trow"><button class="tb" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${esc(e.p.map(m=>M[m]).join('、'))} · <b class="tro">${x.sets.length} 組 · ${rr[0]}–${rr[1]} ${e.u==='s'?'秒':'下'}</b></span></div></div>`}).join('')}`,
  foot:`<button class="big dark" style="width:100%" data-act="tstart">開始訓練</button><button class="big" style="width:100%;margin-top:6px;background:var(--tile)" data-act="tcopy">另存成我的範本</button>`,cur:t.id}}
  return {title:'範本',body:`<label class="fld">名稱<input id="tname" data-id="${esc(t.id)}" value="${esc(t.name)}"></label>
- ${t.ex.map((x,i)=>{const e=exById(x.id),rr=x.rr||rrFor(e,x.sets[0]&&x.sets[0].r);return `<div class="trow"><button class="tb" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${esc(e.p.map(m=>M[m]).join('、'))}${x.block?' · '+esc(x.block):''}</span><div><div class="step"><button data-act="tset" data-i="${i}" data-d="-1" aria-label="少一組">−</button><span>${x.sets.length} 組</span><button data-act="tset" data-i="${i}" data-d="1" aria-label="多一組">＋</button></div><button class="rrb" data-act="trr" data-i="${i}" aria-label="目標次數範圍，按一下更換">${rr[0]}–${rr[1]} ${e.u==='s'?'秒':'下'}</button></div></div><button class="sm" data-act="tdel" data-i="${i}" aria-label="移除">${ic('x')}</button></div>`}).join('')||'<div class="empty">還沒有動作</div>'}
+ ${t.ex.map((x,i)=>{const e=exById(x.id),rr=x.rr||rrFor(e,x.sets[0]&&x.sets[0].r);return `<div class="trow dgi" data-dl="tpl" data-di="${i}" data-dh><button class="tb" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${esc(e.p.map(m=>M[m]).join('、'))}${x.block?' · '+esc(x.block):''}</span><div><div class="step"><button data-act="tset" data-i="${i}" data-d="-1" aria-label="少一組">−</button><span>${x.sets.length} 組</span><button data-act="tset" data-i="${i}" data-d="1" aria-label="多一組">＋</button></div><button class="rrb" data-act="trr" data-i="${i}" aria-label="目標次數範圍，按一下更換">${rr[0]}–${rr[1]} ${e.u==='s'?'秒':'下'}</button></div></div><button class="sm" data-act="tdel" data-i="${i}" aria-label="移除">${ic('x')}</button></div>`}).join('')||'<div class="empty">還沒有動作</div>'}${t.ex.length>1?'<p class="mute" style="font-size:12.5px;margin:8px 6px 0">長按動作可以拖曳排序</p>':''}
  <button class="big ghost" data-act="tadd">${ic('plus')} 新增動作</button>`,
  foot:`<button class="big dark" style="width:100%" data-act="tstart" ${t.ex.length?'':'disabled'}>開始訓練</button><button class="big danger" style="width:100%;margin-top:6px" data-act="tremove">刪除範本</button>`,cur:t.id};
 }
