@@ -886,7 +886,9 @@ const bestSet=sets=>sets.reduce((b,s)=>((+s.kg||0)>(+b.kg||0)||((+s.kg||0)===(+b
 /* ---------- storage ---------- */
 function migrate(){const p=S.profile;p.custom=p.custom||[];p.tpls=p.tpls||[];
  p.custom.forEach(e=>{e.p=fixMus(e.p||[]);e.s=fixMus(e.s||[]);if(!e.p.length)e.p=['chest']});
- if((p.sv||0)<SV){const old=new Map(p.tpls.filter(t=>t.sample).map(t=>[t.id,t]));const nu=JSON.parse(JSON.stringify(STARTER));nu.forEach(t=>{const o=old.get(t.id);if(o)t.last=o.last||0});const ids=new Set(nu.map(t=>t.id));p.tpls=p.tpls.filter(t=>!t.sample).concat(nu);p.sv=SV}}
+ if((p.sv||0)<SV){const old=new Map(p.tpls.filter(t=>t.sample).map(t=>[t.id,t]));const nu=JSON.parse(JSON.stringify(STARTER));nu.forEach(t=>{const o=old.get(t.id);if(o)t.last=o.last||0});const ids=new Set(nu.map(t=>t.id));p.tpls=p.tpls.filter(t=>!t.sample).concat(nu);p.sv=SV}
+ /* 範例不能刪：少了哪個就照原本的順序補回來 */
+ {const have=new Map(p.tpls.filter(t=>t.sample).map(t=>[t.id,t]));if(STARTER.some(t=>!have.has(t.id))){const ids=new Set(STARTER.map(t=>t.id));p.tpls=p.tpls.filter(t=>!t.sample).concat(STARTER.map(t=>have.get(t.id)||JSON.parse(JSON.stringify(t))),[...have.values()].filter(t=>!ids.has(t.id)))}}}
 function cache(){try{localStorage.setItem(CK,JSON.stringify({profile:S.profile,active:S.active,activeT:S.activeT,workouts:S.workouts}))}catch(e){}}
 function loadCache(){try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c){if(c.profile)S.profile=c.profile;S.active=c.active||null;S.activeT=c.activeT||0;S.workouts=c.workouts||[]}}catch(e){}migrate()}
 const Q={};
@@ -1569,7 +1571,7 @@ const A={
  tadd:()=>{if(curTpl().sample)return;openLib('tpl',curTpl().id)},
  tstart:()=>{const t=curTpl();start(t.name,t.ex,t.id)},
  tcopy:()=>{const t=curTpl();const c=JSON.parse(JSON.stringify(t));c.id=uid('t');c.sample=false;delete c.prog;c.last=0;c.name=t.name+'（我的）';S.profile.tpls.unshift(c);saveProfile();ST[ST.length-1]=()=>shTpl(c.id);{const x=$('#sheets');if(x._sc)x._sc[ST.length-1]=0;x._n=ST.length+1}renderSheet();render();toast('已另存到「我的範本」，可以開始修改')},
- tremove:async()=>{const t=curTpl();if(await ask('刪除範本？',`「${esc(t.name)}」會被刪除，過去的紀錄不受影響。`,[['刪除','danger'],['取消']])!==0)return;S.profile.tpls=S.profile.tpls.filter(x=>x!==t);saveProfile();ST.length=0;render();toast('已刪除範本')},
+ tremove:async()=>{const t=curTpl();if(!t||t.sample)return;if(await ask('刪除範本？',`「${esc(t.name)}」會被刪除，過去的紀錄不受影響。`,[['刪除','danger'],['取消']])!==0)return;S.profile.tpls=S.profile.tpls.filter(x=>x!==t);saveProfile();ST.length=0;render();toast('已刪除範本')},
  lm:d=>{UI.L.m=d.v;renderSheet();shTop()},leq:d=>{UI.L.eq=d.v;renderSheet();shTop()},
  lpick:d=>{const L=UI.L;if(L.mode==='swap')L.sel=[d.id];else{const k=L.sel.indexOf(d.id);k<0?L.sel.push(d.id):L.sel.splice(k,1)}renderSheet()},
  libnew:()=>{Object.assign(UI.L,{create:true,cn:UI.L.q,cm:UI.L.m||'chest',ce:'db'});renderSheet()},
