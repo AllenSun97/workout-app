@@ -11,7 +11,7 @@
    COLOUR day: blue-to-white frosted glass; night: soft forest green; muted green / amber / coral for recovery
    TYPE SF Pro text + SF Pro Rounded for every number (system fonts, fallbacks elsewhere)
    LAYOUT one phone column up to 640px, glass nav bar on scroll, floating glass tab capsule */
-:root{color-scheme:light dark;--bg:light-dark(#eef3fa,#0a100d);--card:light-dark(rgb(255 255 255/.6),rgb(255 255 255/.045));--card2:light-dark(#fff,#1c2621);--ink:light-dark(#121a2a,#eaf2ec);--mute:light-dark(rgb(18 26 42/.56),rgb(226 238 230/.56));--line:light-dark(rgb(18 26 42/.12),rgb(255 255 255/.09));--fill:light-dark(rgb(50 90 160/.07),rgb(255 255 255/.07));--tile:var(--fill);--blue:light-dark(#3a6fb8,#9fd8b4);--tintbg:light-dark(rgb(58 111 184/.10),rgb(159 216 180/.14));--acc:var(--blue);--accbg:var(--tintbg);--ok:light-dark(#3f8f72,#8fd6a9);--okbg:light-dark(rgb(63 143 114/.13),rgb(143 214 169/.14));--warn:light-dark(#b98a2e,#e4c27a);--bad:light-dark(#c0604a,#eb9a86);--btn:var(--blue);--btnink:light-dark(#fff,#0c1712);--glass:light-dark(rgb(250 252 255/.62),rgb(22 32 27/.62));--glassline:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.10));--glassshadow:0 10px 30px light-dark(rgb(40 70 120/.10),rgb(0 0 0/.5)),0 1px 3px light-dark(rgb(40 70 120/.06),rgb(0 0 0/.35));--num:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",-apple-system,BlinkMacSystemFont,sans-serif;--ease:cubic-bezier(.32,.72,0,1);--cardline:light-dark(rgb(255 255 255/.95),rgb(255 255 255/.07));--cardsh:light-dark(rgb(40 70 120/.07),rgb(0 0 0/.22));--btnsh:light-dark(rgb(58 111 184/.25),rgb(159 216 180/.14))}
+:root{color-scheme:light dark;--bg:light-dark(#eef3fa,#0a100d);--card:light-dark(rgb(255 255 255/.6),rgb(255 255 255/.045));--card2:light-dark(#fff,#1c2621);--ink:light-dark(#121a2a,#eaf2ec);--mute:light-dark(rgb(18 26 42/.56),rgb(226 238 230/.56));--line:light-dark(rgb(18 26 42/.12),rgb(255 255 255/.09));--fill:light-dark(rgb(50 90 160/.07),rgb(255 255 255/.07));--tile:var(--fill);--blue:light-dark(#3a6fb8,#9fd8b4);--tintbg:light-dark(rgb(58 111 184/.10),rgb(159 216 180/.14));--acc:var(--blue);--accbg:var(--tintbg);--ok:light-dark(#3f8f72,#8fd6a9);--okbg:light-dark(rgb(63 143 114/.13),rgb(143 214 169/.14));--warn:light-dark(#b98a2e,#e4c27a);--bad:light-dark(#b8432f,#eb9a86);--btn:var(--blue);--btnink:light-dark(#fff,#0c1712);--glass:light-dark(rgb(250 252 255/.62),rgb(22 32 27/.62));--glassline:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.10));--glassshadow:0 10px 30px light-dark(rgb(40 70 120/.10),rgb(0 0 0/.5)),0 1px 3px light-dark(rgb(40 70 120/.06),rgb(0 0 0/.35));--num:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",-apple-system,BlinkMacSystemFont,sans-serif;--ease:cubic-bezier(.32,.72,0,1);--cardline:light-dark(rgb(255 255 255/.95),rgb(255 255 255/.07));--cardsh:light-dark(rgb(40 70 120/.07),rgb(0 0 0/.22));--btnsh:light-dark(rgb(58 111 184/.25),rgb(159 216 180/.14))}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -118,15 +118,17 @@ nav.tabs>div{position:relative}
 nav.tabs a{position:relative;z-index:1}
 nav.tabs a.on{color:var(--blue)}
 .tpill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/5);border-radius:999px;background:var(--fill);transform:translateX(calc(var(--ti,0)*100%));transition:transform .3s var(--ease)}
-/* page transitions: the old page (a snapshot under the new one) is gone in ~70ms, then the new one slides in */
+/* 過場照 iOS：分頁之間原地淡入淡出（舊頁先退、新頁接著浮現，不滑動）；
+   進出訓練頁、詳細頁是整頁從右邊推進來，舊頁往左退 30% 並變暗（JS 用 WAAPI 做，見 pageAnim / renderSheet） */
+:root{--ios:cubic-bezier(.32,.72,0,1)}
 #main{position:relative;z-index:1}
-.pgx{position:fixed;z-index:0;margin:0;pointer-events:none;animation:pout .12s cubic-bezier(0,0,.4,1) both}
-#main.p-fwd,#main.p-back{animation:pin .26s var(--ease) .07s both}
-#main.p-push,#main.p-pop{animation:pin .3s var(--ease) .07s both}
-#main.p-fwd{--dx:16px}#main.p-back{--dx:-16px}#main.p-push{--dx:min(30vw,120px)}#main.p-pop{--dx:-24px}
-.pgx.g-fwd{--dx:-16px}.pgx.g-back{--dx:16px}.pgx.g-push{--dx:-24px}.pgx.g-pop{--dx:min(30vw,120px)}
-@keyframes pin{from{opacity:0;transform:translateX(var(--dx))}}
-@keyframes pout{60%{opacity:0}to{opacity:0;transform:translateX(var(--dx))}}
+.pgx{position:fixed;z-index:0;margin:0;pointer-events:none}
+.pgx.g-fwd,.pgx.g-back{animation:xout .12s cubic-bezier(.4,0,1,1) both}
+#main.p-fwd,#main.p-back{animation:xin .26s cubic-bezier(.2,0,0,1) .06s both}
+@keyframes xin{from{opacity:0}}
+@keyframes xout{to{opacity:0}}
+.pgbg{position:fixed;inset:0;pointer-events:none;box-shadow:-14px 0 36px rgb(0 0 0/.14)}
+.pgdim{position:fixed;inset:0;pointer-events:none;background:#000;opacity:0}
 /* floating bars: fade in after the page; on push the tab bar and mini player sink away */
 #restbox.p-in .restbar,#minibox.p-in .mini,nav.tabs.p-in>div{animation:fin .28s ease-out .15s both}
 @keyframes fin{from{opacity:0}}
@@ -220,10 +222,26 @@ body:has(#sheets .sheet) .toast{top:auto;bottom:calc(env(safe-area-inset-bottom,
 .sheet{background:var(--bg);width:min(640px,100%);max-height:94%;border-radius:36px 36px 0 0;display:flex;flex-direction:column;animation:up .45s var(--ease);box-shadow:0 -8px 30px rgb(0 0 0/.12)}
 .sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--line);margin:7px auto 0;flex:none}
 @keyframes up{from{transform:translateY(100%)}}
-@keyframes pop{from{transform:scale(1.08);opacity:0}}.scrim.keep{animation:none}.sheet.swb>.shh,.sheet.swb>.shb,.sheet.swb>.shf{animation:fin .22s ease-out}
+@keyframes pop{from{transform:scale(1.08);opacity:0}}.scrim.keep,.scrim.keep>.sheet{animation:none}
+/* 詳細頁：整頁、從右邊推進來（跟主頁的換頁一樣），返回鍵在左上 */
+.scrim.pg{align-items:stretch;background:light-dark(rgb(0 0 0/.1),rgb(0 0 0/.4));animation:none}
+.scrim.pg>.sheet{max-height:none;height:100%;border-radius:0;animation:none;box-shadow:-14px 0 36px rgb(0 0 0/.14)}
+.scrim.pg>.sheet::before{display:none}
+.scrim.pg>.sheet>.shh{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
+.shg,.shg *{animation:none!important;pointer-events:none}
+/* 選單：從按下的按鈕長出來的玻璃小卡，點外面就縮回去 */
+.popc{position:fixed;inset:0;z-index:60}
+.pop{position:fixed;z-index:61;min-width:210px;max-width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 48px);overflow:auto;padding:6px;border-radius:24px;background:light-dark(rgb(255 255 255/.74),rgb(34 36 35/.76));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 12px 32px -10px light-dark(rgb(0 0 0/.16),rgb(0 0 0/.5)),inset 0 0 0 .5px light-dark(rgb(255 255 255/.7),rgb(255 255 255/.14));outline:none}
+.pop .poph{padding:8px 14px 4px;font-size:12px;color:light-dark(#6b6b70,#a1a1a6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pop button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 14px;border-radius:18px;font-size:15px;text-align:left;color:var(--ink);background:none}
+.pop button:active{background:var(--fill)}
+.pop button:focus-visible{outline:none;background:var(--fill)}
+.pop button.danger{color:var(--bad);background:none}
+.pop .pops{display:block;height:.5px;background:var(--line);margin:5px 14px}.sheet.swb>.shh,.sheet.swb>.shb,.sheet.swb>.shf{animation:fin .22s ease-out}
 @media (prefers-reduced-motion:reduce){.sheet,.modal,.scrim,.sheet.swb>*{animation:none}.pb i{transition:none}}
-.shh{display:flex;align-items:center;gap:10px;padding:6px 16px 8px}
-.shh h3{flex:1;text-align:center;margin:0;font-size:15px;font-weight:500}
+.shh{display:grid;grid-template-columns:minmax(46px,1fr) minmax(0,auto) minmax(46px,1fr);align-items:center;gap:10px;padding:6px 16px 8px}
+.shh>:first-child{justify-self:start}.shh>:last-child{justify-self:end}
+.shh h3{text-align:center;margin:0;font-size:16px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .shb{overflow-y:auto;padding:4px 16px calc(env(safe-area-inset-bottom,0px) + 20px);flex:1;overscroll-behavior:contain}
 .shf{padding:24px 16px calc(env(safe-area-inset-bottom,0px) + 14px);margin-top:-14px;position:relative;background:linear-gradient(to bottom,transparent,var(--bg) 14px)}
 .srch{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:999px;padding:0 14px;height:44px;color:var(--mute)}
@@ -1328,10 +1346,11 @@ const VIEWS={train:vTrain,log:vLog,plans:vPlans,recovery:vBody,coach:vCoach,work
 let lastRoute='';
 const ORD={train:0,log:1,plans:2,recovery:3,coach:4,workout:5},SCR={};
 /* snapshot the outgoing page so it can slide out while the new one slides in */
+let PGX=null;
 function pageOut(from,to,main){
- if(!from||from===to)return null;
+ PGX=null;if(!from||from===to)return null;
  const kind=to==='workout'?'push':from==='workout'?'pop':ORD[to]>ORD[from]?'fwd':'back';
- document.querySelectorAll('.pgx,.pgf').forEach(g=>g.remove());
+ document.querySelectorAll('.pgx,.pgf,.pgbg,.pgdim').forEach(g=>g.remove());
  SCR[from]=window.scrollY;if(from==='workout'&&!S.active)delete SCR.workout;
  // mid-transition (page still faded) or reduced motion: no snapshot, or it would flash a full-opacity copy
  if(matchMedia('(prefers-reduced-motion:reduce)').matches||/\bp-/.test(main.className))return kind;
@@ -1342,17 +1361,39 @@ function pageOut(from,to,main){
  g.querySelectorAll('[id]').forEach(e=>{if(!e.closest('svg'))e.removeAttribute('id')});
  g.querySelectorAll('[data-tick]').forEach(e=>e.removeAttribute('data-tick'));
  g.style.cssText=`top:${b.top}px;left:${b.left}px;width:${b.width}px`;
- const fl=[g];
+ const wh=g.querySelector('.wh');if(wh&&b.top<0)wh.style.cssText+=`;position:relative;top:${-b.top}px`;/* 黏在頂端的計時列，快照裡也要留在畫面上 */
+ const fl=[g],shc=!ST.length&&$('#sheets .scrim');
  if(kind==='push')for(const el of [$('nav.tabs'),$('#minibox .mini')]){if(!el)continue;const c=el.cloneNode(true);c.removeAttribute('data-go');c.classList.add('pgf');c.setAttribute('aria-hidden','true');c.inert=true;fl.push(c)}
+ let shTop=0;if(shc){const c=shc.cloneNode(true),ob=shc.querySelector('.shb');shTop=ob?ob.scrollTop:0;c.classList.add('keep','pgf');c.removeAttribute('data-act');c.querySelectorAll('[data-act]').forEach(e=>e.removeAttribute('data-act'));c.inert=true;c.setAttribute('aria-hidden','true');c.style.animation='xout .12s cubic-bezier(.4,0,1,1) both';c._sh=1;fl.push(c);UI.shSkip=true}
+ const shFix=()=>{const c=fl.find(c=>c._sh),b=c&&c.querySelector('.shb');if(b)b.scrollTop=shTop};
+ if(kind==='push'||kind==='pop'){fl.forEach(c=>{c.style.zIndex=kind==='push'?'0':'3';c.style.animation='none';document.body.appendChild(c)});shFix();PGX=fl;return kind}
  for(const c of fl){document.body.appendChild(c);c.addEventListener('animationend',e=>{if(e.target===c)c.remove()});setTimeout(()=>c.remove(),500)}
- return kind;
+ shFix();return kind;
 }
+/* iOS 推入／返回：新頁連同背景一起從右邊進來，舊頁往左退 30%、蓋一層淡淡的暗；返回時反過來 */
+function pageAnim(kind,main){const fl=PGX;PGX=null;if(!fl)return false;
+ const D=innerWidth,T={duration:480,easing:'cubic-bezier(.32,.72,0,1)'},push=kind==='push';
+ const bg=document.createElement('div'),dim=document.createElement('div');bg.className='pgbg';dim.className='pgdim';
+ bg.style.backgroundColor=getComputedStyle(document.body).backgroundColor;bg.style.backgroundImage=getComputedStyle(document.body,'::before').backgroundImage;
+ const bars=[$('nav.tabs'),$('#minibox .mini'),$('#restbox .restbar')].filter(e=>e&&getComputedStyle(e).display!=='none'),an=[];
+ const TF={...T,fill:'forwards'},mv=(e,x0,x1,keep)=>an.push(e.animate([{translate:x0+'px 0'},{translate:x1+'px 0'}],keep?TF:T));
+ if(push){/* 下層：舊頁快照（含舊的分頁列）→ 變暗層 → 新頁背景；最上面是新頁 */
+  dim.style.zIndex=bg.style.zIndex='0';fl[fl.length-1].after(dim,bg);
+  fl.forEach(c=>mv(c,0,-.3*D,1));an.push(dim.animate([{opacity:0},{opacity:.1}],TF));mv(bg,D,0,1);mv(main,D,0);
+  bars.forEach(e=>{e.style.zIndex='1';mv(e,D,0)})}
+ else{/* 新頁在下面從左邊 -30% 回來；舊頁快照連同背景往右滑出 */
+  dim.style.zIndex='2';bg.style.zIndex='3';fl[0].before(dim,bg);
+  an.push(dim.animate([{opacity:.1},{opacity:0}],TF));mv(main,-.3*D,0);bars.forEach(e=>{e.style.zIndex='1';mv(e,-.3*D,0)});
+  mv(bg,0,D,1);fl.forEach(c=>mv(c,0,D,1))}
+ let ok=0;const done=()=>{if(ok++)return;fl.forEach(e=>e.remove());bg.remove();dim.remove();bars.forEach(e=>e.style.zIndex='')};
+ Promise.all(an.map(x=>x.finished.catch(()=>{}))).then(done);setTimeout(done,1000);return true}
 function route(){let r=location.hash.slice(1)||'train';if(!VIEWS[r])r='train';if(r==='workout'&&!S.active)r='train';return r}
 function render(){
  const r=route(),main=$('#main'),keep=r===lastRoute?window.scrollY:0;
  const f=document.activeElement&&document.activeElement.id;
- const kind=pageOut(lastRoute,r,main);
+ let kind=pageOut(lastRoute,r,main);
  main.innerHTML=VIEWS[r]();
+ let pk=null;if((kind==='push'||kind==='pop')&&PGX){pk=kind;kind=null}
  if(kind){main.classList.remove('p-fwd','p-back','p-push','p-pop');void main.offsetWidth;main.classList.add('p-'+kind);for(const x of [$('#restbox'),$('#minibox'),...(kind==='pop'?[$('nav.tabs')]:[])]){x.classList.remove('p-in');void x.offsetWidth;x.classList.add('p-in');setTimeout(()=>x.classList.remove('p-in'),500)}main.addEventListener('animationend',function f(e){if(e.target!==main)return;main.classList.remove('p-'+kind);main.removeEventListener('animationend',f)})}
  document.body.classList.toggle('wo',r==='workout');
  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===r));
@@ -1360,7 +1401,7 @@ function render(){
  if(ORD[r]<5)$('nav.tabs>div').style.setProperty('--ti',ORD[r]);movePill();
  $('#minibox').innerHTML=S.active&&r!=='workout'?miniHtml():'';
  window.scrollTo(0,r!==lastRoute?(SCR[r]||0):keep);
- lastRoute=r;navSync();
+ lastRoute=r;navSync();if(pk)pageAnim(pk,main);
  if(f&&document.getElementById(f)&&f!=='wname'){const el=document.getElementById(f);el.focus({preventScroll:true})}
  const car=$('#car');if(car){ringFix(car);car.addEventListener('scroll',()=>{const i=Math.round(car.scrollLeft/car.clientWidth),l=$('#swl');if(l){const n=l.dataset.n.split('|');l.innerHTML=`<b>${esc(n[i]||'')}</b> · ${i+1}/${n.length}`}setRing(car,i)},{passive:true})}
  renderSheet();
@@ -1415,15 +1456,52 @@ setInterval(()=>{const a=S.active;if(!a)return;
 const ST=[];
 function openSheet(fn){ST.push(fn);renderSheet()}
 function closeSheet(){ST.pop();renderSheet()}
-function renderSheet(){const box=$('#sheets'),n=ST.length,n0=box._n||0;box._sc=box._sc||[];const prevB=box.querySelector('.shb');if(prevB&&n0)box._sc[n0-1]=prevB.scrollTop;box._n=n;
- if(!n){box.innerHTML='';box._sc=[];document.body.style.overflow='';return}
- const top=ST[n-1](),f=document.activeElement&&document.activeElement.id,sh=box.querySelector('.sheet'),hd=`${top.left||`<button class="ib" data-act="close" aria-label="關閉">${ic('x')}</button>`}<h3>${esc(top.title)}</h3>${top.right||'<span style="width:46px"></span>'}`;
- if(sh&&n<=n0){/* same sheet re-render or back to parent: update in place, no slide-up replay */
-  sh.setAttribute('aria-label',top.title);sh.querySelector('.shh').innerHTML=hd;const b=sh.querySelector('.shb'),hx=[...b.querySelectorAll('*')].filter(e=>e.scrollLeft>0).map(e=>[e.className,[...b.getElementsByClassName(e.className.split(' ')[0])].indexOf(e),e.scrollLeft]);b.innerHTML=top.body;if(n===n0)hx.forEach(([c,k,x])=>{const e=c&&b.getElementsByClassName(c.split(' ')[0])[k];if(e)e.scrollLeft=x});let ft=sh.querySelector('.shf');
+/* 每一層：詳細頁（page:true）從右邊推進來，編輯／選動作這類工作用的維持從下面升上來的表單。
+   換層時把舊的那層複製一份（.shg）留在畫面上做動畫：往下一層走時它墊在下面、往回走時它在上面滑走。 */
+function shGhost(box,above){const s=box.querySelector('.scrim');if(!s)return null;const g=s.cloneNode(true),b=s.querySelector('.shb');
+ g.classList.add('shg');g.removeAttribute('data-act');g.inert=true;g.setAttribute('aria-hidden','true');g.querySelectorAll('[id]').forEach(e=>{if(!e.closest('svg'))e.removeAttribute('id')});g.querySelectorAll('[data-act]').forEach(e=>e.removeAttribute('data-act'));
+ box.parentNode.insertBefore(g,above?box.nextSibling:box);const gb=g.querySelector('.shb');if(gb&&b)gb.scrollTop=b.scrollTop;return g}
+function renderSheet(){const box=$('#sheets'),n=ST.length,n0=box._n||0,k0=box._k||null;box._sc=box._sc||[];const prevB=box.querySelector('.shb');if(prevB&&n0)box._sc[n0-1]=prevB.scrollTop;box._n=n;
+ const top=n?ST[n-1]():null,k=top&&top.page?'pg':'sh',f=document.activeElement&&document.activeElement.id,sh=box.querySelector('.sheet');
+ const hd=top?`${top.left||(k==='pg'?`<button class="ib" data-act="close" aria-label="返回">${ic('back')}</button>`:`<button class="ib" data-act="close" aria-label="關閉">${ic('x')}</button>`)}<h3>${esc(top.title)}</h3>${top.right||'<span style="width:46px"></span>'}`:'';
+ if(top&&sh&&n===n0&&k===k0){/* same layer re-render: update in place */
+  sh.setAttribute('aria-label',top.title);sh.querySelector('.shh').innerHTML=hd;const b=sh.querySelector('.shb'),hx=[...b.querySelectorAll('*')].filter(e=>e.scrollLeft>0).map(e=>[e.className,[...b.getElementsByClassName(e.className.split(' ')[0])].indexOf(e),e.scrollLeft]);b.innerHTML=top.body;hx.forEach(([c,i,x])=>{const e=c&&b.getElementsByClassName(c.split(' ')[0])[i];if(e)e.scrollLeft=x});let ft=sh.querySelector('.shf');
   if(top.foot){if(!ft){ft=document.createElement('div');ft.className='shf';sh.appendChild(ft)}ft.innerHTML=top.foot}else if(ft)ft.remove();
-  if(n<n0){sh.classList.remove('swb');sh.offsetWidth;sh.classList.add('swb')}b.scrollTop=box._sc[n-1]||0}
- else{box.innerHTML=`<div class="scrim${sh?' keep':''}" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(top.title)}"><div class="shh">${hd}</div><div class="shb">${top.body}</div>${top.foot?`<div class="shf">${top.foot}</div>`:''}</div></div>`;box._sc.length=n-1}
- if(f&&document.getElementById(f))document.getElementById(f).focus({preventScroll:true});document.body.style.overflow='hidden'}
+  if(f&&document.getElementById(f))document.getElementById(f).focus({preventScroll:true});return}
+ const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(n>n0)UI.shAt=performance.now();
+ document.querySelectorAll('.shg').forEach(g=>g.remove());
+ const gU=sh&&n>n0&&n0?shGhost(box,false):null,gO=sh&&n<n0&&!rm&&!UI.shSkip?shGhost(box,true):null;UI.shSkip=false;
+ if(!n){box.innerHTML='';box._sc=[];box._k=null;document.body.style.overflow=''}
+ else{box.innerHTML=`<div class="scrim${k==='pg'?' pg':''}${n<=n0?' keep':''}" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(top.title)}"><div class="shh">${hd}</div><div class="shb">${top.body}</div>${top.foot?`<div class="shf">${top.foot}</div>`:''}</div></div>`;
+  const nb=box.querySelector('.shb');if(n<n0){if(nb)nb.scrollTop=box._sc[n-1]||0;box._sc.length=n}else box._sc.length=n-1;
+  box._k=k;document.body.style.overflow='hidden';if(f&&document.getElementById(f))document.getElementById(f).focus({preventScroll:true})}
+ if(rm)return;
+ const D=innerWidth,T={duration:480,easing:'cubic-bezier(.32,.72,0,1)'},ns=box.querySelector('.scrim'),nsh=ns&&ns.querySelector('.sheet');
+ const bgOf=e=>getComputedStyle(e).backgroundColor,clear='rgba(0,0,0,0)';
+ const base=()=>D<=700?[$('#main'),$('nav.tabs'),$('#minibox .mini'),$('#restbox .restbar')].filter(Boolean):[];
+ const mv=(e,x0,x1,t=T)=>e.animate([{translate:x0+'px 0'},{translate:x1+'px 0'}],t),TF={...T,fill:'forwards'};
+ if(n>n0&&k==='pg'){/* 推進詳細頁 */
+  mv(nsh,D,0);ns.animate([{backgroundColor:clear},{backgroundColor:bgOf(ns)}],T);
+  if(n0){if(gU)mv(gU.querySelector('.sheet'),0,-.3*D,TF)}else for(const e of base())mv(e,0,-.3*D)}
+ else if(n<n0&&gO){const gs=gO.querySelector('.sheet'),a=[];
+  if(k0==='pg'){/* 返回：這頁往右滑走，下一層從 -30% 回來 */
+   a.push(mv(gs,0,D,TF),gO.animate([{backgroundColor:bgOf(gO)},{backgroundColor:clear}],{...T,fill:'forwards'}));
+   for(const e of n?(nsh?[nsh]:[]):base())mv(e,-.3*D,0)}
+  else{/* 關掉表單：往下收 */
+   const t={duration:340,easing:'cubic-bezier(.4,0,.9,.55)',fill:'forwards'};
+   a.push(gs.animate([{translate:'0 0'},{translate:'0 100%'}],t),gO.animate([{backgroundColor:bgOf(gO)},{backgroundColor:clear}],t))}
+  Promise.all(a.map(x=>x.finished.catch(()=>{}))).then(()=>gO.remove());setTimeout(()=>gO.remove(),900)}
+}
+/* 詳細頁＝推進來的整頁；剛練完的「訓練完成」維持從下面升上來 */
+{const pg=f=>(...a)=>Object.assign(f(...a),{page:true});shTpl=pg(shTpl);shEx=pg(shEx);shMus=pg(shMus);shSrc=pg(shSrc);shMe=pg(shMe);
+ const w=shWorkout;shWorkout=(id,fresh)=>Object.assign(w(id,fresh),{page:fresh!==true})}
+/* 展開／收合：卡片高度順順地長高或縮回，內容跟著淡入；收合時舊內容留著被裁掉 */
+function accord(key,i,fn){const q=`section.ex[data-dl="${key}"][data-di="${i}"]`,o=document.querySelector(q),h0=o&&o.offsetHeight,old=o?[...o.children].slice(1).map(e=>e.cloneNode(true)):[];fn();
+ const el=document.querySelector(q);if(!el||!h0||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const h1=el.offsetHeight;if(Math.abs(h1-h0)<2)return;
+ const T={duration:420,easing:'cubic-bezier(.32,.72,0,1)'};el.style.overflow='hidden';
+ if(h1<h0){old.forEach(c=>{c.inert=true;c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.classList.add('acg');el.appendChild(c);c.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'})})}
+ else[...el.children].slice(1).forEach(c=>c.animate([{opacity:0,translate:'0 -6px'},{opacity:1,translate:'0 0'}],{duration:320,delay:70,easing:'ease-out',fill:'backwards'}));
+ const a=el.animate([{height:h0+'px'},{height:h1+'px'}],T),fin=()=>{el.style.overflow='';el.querySelectorAll('.acg').forEach(c=>c.remove())};a.finished.then(fin,fin)}
 /* ---------- long-press drag to reorder (templates, live workout, past edit) ---------- */
 const DG={t:0,on:null,sup:false};
 function dgMove(arr,f,t){const[x]=arr.splice(f,1);arr.splice(t,0,x);return x}
@@ -1473,7 +1551,26 @@ const shTop=()=>{const b=$('#sheets .shb');if(b)b.scrollTop=0};
 function lqRun(t){UI.L.q=t.value;const p=t.selectionStart;renderSheet();shTop();const n=$('#lq');if(n){n.focus({preventScroll:true});n.setSelectionRange(p,p)}}
 document.addEventListener('compositionend',ev=>{if(ev.target.id==='lq')lqRun(ev.target)});
 function ask(title,text,btns){return new Promise(res=>{const m=$('#modal');m.innerHTML=`<div class="scrim" style="align-items:center;z-index:50"><div class="modal" role="alertdialog" aria-modal="true"><h3>${esc(title)}</h3><p>${text}</p><div class="mb">${btns.map((b,i)=>`<button class="big ${b[1]||''}" style="${b[1]?'':'background:var(--tile)'}" data-i="${i}">${esc(b[0])}</button>`).join('')}</div></div></div>`;m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{m.innerHTML='';res(+b.dataset.i)})})}
-function menu(title,items){return new Promise(res=>{openSheet(()=>({title,body:`<div class="menu">${items.map((t,i)=>`<button data-act="menupick" data-i="${i}" class="${t[1]||''}">${esc(t[0])}</button>`).join('')}</div>`}));UI.menuRes=i=>{closeSheet();res(i)}})}
+function menu(title,items){return new Promise(res=>{
+ const anc=UI.anc&&UI.anc.isConnected?UI.anc:null,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ document.querySelectorAll('.popc,.pop').forEach(e=>e.remove());
+ const c=document.createElement('div'),p=document.createElement('div');c.className='popc';p.className='pop';p.setAttribute('role','menu');p.setAttribute('aria-label',title);
+ let sep=false;p.innerHTML=`${title?`<div class="poph">${esc(title)}</div>`:''}<div class="popi">${items.map((t,i)=>{const d=/danger/.test(t[1]||'');const h=(d&&!sep&&i?'<i class="pops"></i>':'')+`<button role="menuitem" data-i="${i}" class="${t[1]||''}">${esc(t[0])}</button>`;if(d)sep=true;return h}).join('')}</div>`;
+ document.body.append(c,p);
+ const W=innerWidth,H=innerHeight,w=p.offsetWidth,h=p.offsetHeight,r=anc?anc.getBoundingClientRect():{left:W/2-22,right:W/2+22,top:H/2-22,bottom:H/2+22,width:44,height:44};
+ const right=(r.left+r.right)/2>W/2;let x=right?r.right-w:r.left,y=r.top;if(y+h>H-12)y=r.bottom-h;y=Math.max(12,Math.min(H-12-h,y));x=Math.max(12,Math.min(W-12-w,x));
+ p.style.left=x+'px';p.style.top=y+'px';const ox=(r.left+r.right)/2-x,oy=(r.top+r.bottom)/2-y;p.style.transformOrigin=`${ox}px ${oy}px`;
+ const sx=Math.max(.12,r.width/w),sy=Math.max(.12,r.height/h),inner=p.querySelectorAll('.poph,.popi');
+ const mn=anc?(anc._mn=(anc._mn||0)+1):0,show=()=>{if(anc&&anc._mn===mn)anc.style.opacity=''};if(anc)anc.style.transition='opacity .12s',anc.style.opacity='0';
+ if(!rm){p.animate([{transform:`scale(${sx},${sy})`},{transform:'none'}],{duration:480,easing:'cubic-bezier(.32,1.12,.5,1)'});p.animate([{borderRadius:'999px',opacity:.5},{borderRadius:'24px',opacity:1}],{duration:300,easing:'ease-out'});
+  inner.forEach(e=>e.animate([{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0)'}],{duration:280,delay:90,easing:'ease-out',fill:'backwards'}))}
+ let shut=false;const close=i=>{if(shut)return;shut=true;UI.popClose=null;res(i);c.remove();
+  const end=()=>{p.remove();show()};if(rm)return end();
+  inner.forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}));
+  p.animate([{transform:'none',borderRadius:'24px',opacity:1},{transform:`scale(${sx},${sy})`,borderRadius:'999px',opacity:0}],{duration:300,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished.then(end,end);setTimeout(show,320)};
+ UI.popClose=()=>close(-1);c.addEventListener('pointerdown',e=>{e.preventDefault();close(-1)});c.addEventListener('click',e=>e.stopPropagation());
+ p.addEventListener('click',e=>{const b=e.target.closest('[data-i]');e.stopPropagation();if(b)close(+b.dataset.i)});
+ p.tabIndex=-1;const f=UI.kbd?p.querySelector('button'):p;f&&f.focus({preventScroll:true})})}
 let tt=0;function toast(t,ms,icon){let n=$('.toast');if(!n){n=document.createElement('div');n.className='toast';n.setAttribute('role','status');document.body.appendChild(n)}n.innerHTML=(icon?ic(icon):'')+esc(t);clearTimeout(tt);tt=setTimeout(()=>n.remove(),ms||2200)}
 
 /* ---------- workout actions ---------- */
@@ -1601,12 +1698,12 @@ const A={
  pnew:d=>pNew(d.k),pedit:d=>pEdit(d.id),psave:()=>pSave(),
  ptpl:async d=>{const P=UI.P,t=S.profile.tpls.find(t=>t.id===d.id);if(!t)return;if(P.ex.length&&P.tpl!==t.id&&await ask('換成這個範本？','目前填的動作會被取代。',[['取代','dark'],['取消']])!==0)return;const st=pStart(P);P.tpl=t.id;if(!P.name||P.name===P.an){P.name=t.name;P.an=t.name}P.ex=t.ex.map(x=>({id:x.id,block:x.block||'',rr:x.rr,sets:pSets(x.id,isNaN(st)?Date.now():st,x.sets)}));renderSheet()},
  pexdel:d=>{const[x]=UI.P.ex.splice(+d.i,1);renderSheet();if(x)toast('已移除 '+exById(x.id).n)},
- ptog:d=>{const x=UI.P.ex[+d.e];x.open=!x.open;renderSheet()},
+ ptog:d=>{const x=UI.P.ex[+d.e];accord('past',d.e,()=>{x.open=!x.open;renderSheet()})},
  paddset:d=>{const x=UI.P.ex[+d.e],l=x.sets[x.sets.length-1]||{r:'',kg:''};x.sets.push({r:l.r,kg:l.kg});renderSheet()},
  pdelset:d=>{const x=UI.P.ex[+d.e];if(x.sets.length>1){x.sets.pop();renderSheet()}},
  paddex:()=>openLib('past'),
  day:d=>{UI.day=d.k||null;render()},
- toggle:d=>{const x=S.active.ex[+d.e];x.open=!x.open;saveActive();render()},
+ toggle:d=>{const x=S.active.ex[+d.e];accord('act',d.e,()=>{x.open=!x.open;saveActive();render()})},
  check:d=>check(+d.e,+d.s),
  addset:d=>{const x=S.active.ex[+d.e],l=x.sets[x.sets.length-1]||{};x.sets.push({r:'',kg:'',pr:l.r||l.pr||'',pk:l.kg||l.pk||'',done:false,at:0,rest:null});saveActive();render()},
  delset:d=>{const x=S.active.ex[+d.e];if(x.sets.length>1){x.sets.pop();saveActive();render()}},
@@ -1623,7 +1720,7 @@ const A={
   else if(c===2&&await ask('放棄這次訓練？','已記錄的組都不會儲存。',[['放棄','danger'],['繼續訓練']])===0){S.active=null;saveActive(true);location.hash='train'}},
  finish,
  close:closeSheet,
- scrim:(d,b,ev)=>{if(ev.target===b)closeSheet()},
+ scrim:(d,b,ev)=>{if(ev.target===b&&!b.classList.contains('pg')&&performance.now()-(UI.shAt||0)>450)closeSheet()},
  menupick:d=>UI.menuRes&&UI.menuRes(+d.i),
  again:d=>{const w=S.workouts.find(w=>w.id===d.id);if(w)start(w.name,w.ex,w.tpl)},
  w2t:d=>{const w=S.workouts.find(w=>w.id===d.id);if(!w)return;const t=tplFromW(w);toast('已存成範本');ST.length=0;render();openSheet(()=>shTpl(t.id))},
@@ -1668,7 +1765,7 @@ const A={
   saveActive(true);closeSheet();render();setTimeout(()=>{const s=document.querySelectorAll('.ex');const n=L.mode==='swap'?s[L.target]:s[s.length-L.sel.length];n&&n.scrollIntoView({block:'center',behavior:'smooth'})},50)}
 };
 function curTpl(){const top=ST[ST.length-1];let t=null;for(let k=ST.length-1;k>=0;k--){const r=ST[k]();if(r.cur){t=S.profile.tpls.find(x=>x.id===r.cur);break}}return t||{ex:[],name:''}}
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act],[data-go]');if(!b)return;if(b.dataset.go){if(b.dataset.bm)UI.bm=b.dataset.bm;location.hash=b.dataset.go;return}const f=A[b.dataset.act];if(f){if(b.dataset.act!=='scrim')ev.stopPropagation();f(b.dataset,b,ev)}});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act],[data-go]');if(!b)return;if(b.dataset.go){if(b.dataset.bm)UI.bm=b.dataset.bm;location.hash=b.dataset.go;return}const f=A[b.dataset.act];if(f){UI.anc=b;UI.kbd=ev.detail===0;if(b.dataset.act!=='scrim')ev.stopPropagation();f(b.dataset,b,ev)}});
 document.addEventListener('input',ev=>{const t=ev.target;
  if(t.id==='bkurl'){const v=t.value.trim();clearTimeout(t._t);t._t=setTimeout(()=>{const was=bkOk(BKS.url);BKS.url=v;BKS.err='';bkSave();if(bkOk(v)&&!was)BKS.since=Date.now(),bkSave();if(bkOk(v)!==was){renderSheet();if(bkOk(v))S.workouts.length?bkUp(true):bkDown(true)}},500);return}
  if(t.dataset.in){const s=S.active.ex[+t.dataset.e].sets[+t.dataset.s];s[t.dataset.in]=t.value.replace(',','.').replace(/[^0-9.]/g,'');saveActive();return}
@@ -1683,7 +1780,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
  if(t.id==='mbw'||t.id==='minj'){const v=t.id==='mbw'?(+t.value.replace(',','.')>0?Math.round(+t.value.replace(',','.')*10)/10:''):t.value.slice(0,120);S.profile[t.id==='mbw'?'bw':'inj']=v;clearTimeout(t._t);t._t=setTimeout(()=>{saveProfile();if(route()==='coach'){const f=document.activeElement;$('#main').innerHTML=vCoach();f&&f.focus&&f.focus()}},600);return}
 });
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='bkfile'&&t.files&&t.files[0]){const f=t.files[0];f.text().then(x=>{let d;try{d=JSON.parse(x)}catch(e){toast('讀不懂這個檔案');return}const n=restoreFrom(d);if(n||d.app==='fitlog')toast(`已匯入，新增或更新 ${n} 筆紀錄`)});t.value='';return}if(UI.P&&(t.id==='pdate'||t.id==='ptime')){UI.P[t.id==='pdate'?'date':'time']=t.value;if(t.id==='ptime')return;const P=UI.P,st=pStart(P);if(!P.id&&!isNaN(st))P.ex.forEach(x=>{const pv=lastBefore(x.id,st);if(!pv)return;x.sets.forEach((z,j)=>{if(z.ed)return;const q=pv[Math.min(j,pv.length-1)];z.r=q.r===''||q.r==null?'':String(q.r);z.kg=q.kg===''||q.kg==null?'':fmtKg(q.kg)})});renderSheet();return}if(t.id==='cmus')UI.L.cm=t.value;if(t.id==='ceq')UI.L.ce=t.value;if(t.id==='ck')UI.L.ck=t.value;if(t.id==='mgoal'||t.id==='myrs'){S.profile[t.id==='mgoal'?'goal':'yrs']=t.value;saveProfile();render()}});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if($('#modal').innerHTML)return;if(ST.length)closeSheet()}
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(UI.popClose)return UI.popClose();if($('#modal').innerHTML)return;if(ST.length)closeSheet()}
  if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing&&ev.keyCode!==229&&ev.target.id==='cin'){ev.preventDefault();coachAsk(ev.target.value);return}
  const c=$('#car');if(c&&!ST.length&&route()==='train'&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')&&!/INPUT|SELECT/.test(document.activeElement.tagName))c.scrollBy({left:c.clientWidth*(ev.key==='ArrowLeft'?-1:1),behavior:'smooth'})});
 window.addEventListener('hashchange',()=>{ST.length=0;render();if(UI.after){const f=UI.after;UI.after=null;f()}});
