@@ -229,6 +229,9 @@ body:has(#sheets .sheet) .toast{top:auto;bottom:calc(env(safe-area-inset-bottom,
 .scrim.pg>.sheet::before{display:none}
 .scrim.pg>.sheet>.shh{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
 .shg,.shg *{animation:none!important;pointer-events:none}
+.dayp{display:flow-root}.dayp:empty{display:none}
+/* 動作資料庫：搜尋時結果多寡不同，表單高度固定，搜尋框不會上下跑 */
+.sheet:has(#lq){height:94%}
 /* 選單：從按下的按鈕長出來的玻璃小卡，點外面就縮回去 */
 .popc{position:fixed;inset:0;z-index:60}
 .pop{position:fixed;z-index:61;min-width:210px;max-width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 48px);overflow:auto;padding:6px;border-radius:24px;background:light-dark(rgb(255 255 255/.74),rgb(34 36 35/.76));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 12px 32px -10px light-dark(rgb(0 0 0/.16),rgb(0 0 0/.5)),inset 0 0 0 .5px light-dark(rgb(255 255 255/.7),rgb(255 255 255/.14));outline:none}
@@ -1110,9 +1113,9 @@ function vLog(){
  let cal='';
  for(let i=0;i<months;i++){const m=new Date(now.getFullYear(),now.getMonth()-i,1);const off=(m.getDay()+6)%7;const n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
   cal+=`<div class="mo"><h3>${m.getFullYear()} 年 ${m.getMonth()+1} 月</h3><div class="cal">${['週一','週二','週三','週四','週五','週六','週日'].map(d=>`<div class="wd">${d}</div>`).join('')}${'<div></div>'.repeat(off)}${Array.from({length:n},(_,j)=>{const t=new Date(m.getFullYear(),m.getMonth(),j+1).getTime(),k=dk(t),on=!!done[k];return `<button class="cd ${on?'on':''} ${k===today?'today':''} ${UI.day===k?'sel':''}" data-act="day" data-k="${k}" aria-label="${m.getMonth()+1} 月 ${j+1} 日${on?'，有訓練':''}">${on?ic('bb'):j+1}</button>`}).join('')}</div></div>`;
-  if(i===0){const sel=UI.day?(done[UI.day]||[]):null;cal+=sel?`<div class="h2"><h2>${UI.day.split('-').slice(1).join('/')} 的訓練</h2><button data-act="day" data-k="">顯示全部</button></div>${sel.length?`<div class="list">${sel.map(wRow).join('')}</div>`:'<div class="empty">這天沒有訓練。</div>'}${k2iso(UI.day)<=isoD(Date.now())?`<button class="big ghost" style="margin-top:10px" data-act="pnew" data-k="${UI.day}">${ic('plus')} 補登 ${UI.day.split('-').slice(1).join('/')} 的訓練</button>`:''}`:''}
+  if(i===0){const sel=UI.day?(done[UI.day]||[]):null;cal+=`<div class="dayp">`+(sel?`<div class="h2"><h2>${UI.day.split('-').slice(1).join('/')} 的訓練</h2><button data-act="day" data-k="">顯示全部</button></div>${sel.length?`<div class="list">${sel.map(wRow).join('')}</div>`:'<div class="empty">這天沒有訓練。</div>'}${k2iso(UI.day)<=isoD(Date.now())?`<button class="big ghost" style="margin-top:10px" data-act="pnew" data-k="${UI.day}">${ic('plus')} 補登 ${UI.day.split('-').slice(1).join('/')} 的訓練</button>`:''}`:'')+'</div>'}
  }
- return `<div class="top"><h1>紀錄</h1><button class="ib" data-act="blank" aria-label="開始空白訓練">${ic('plus')}</button></div>${UI.day?'':`<button class="big ghost" style="margin-top:4px" data-act="pnew">${ic('cal')} 補登過去的訓練</button><p class="mute" style="font-size:12px;margin:6px 4px 0;text-align:center">忘了當場記錄？也可以點日曆上的日期再補登。</p>`}${cal}
+ return `<div class="top"><h1>紀錄</h1><button class="ib" data-act="blank" aria-label="開始空白訓練">${ic('plus')}</button></div><button class="big ghost" style="margin-top:4px" data-act="pnew">${ic('cal')} 補登過去的訓練</button><p class="mute" style="font-size:12px;margin:6px 4px 0;text-align:center">忘了當場記錄？也可以點日曆上的日期再補登。</p>${cal}
  <div class="h2"><h2>全部訓練（${S.workouts.length}）</h2></div>${S.workouts.length?`<div class="list">${S.workouts.slice(0,60).map(wRow).join('')}</div>`:'<div class="empty">還沒有紀錄。按右上角＋或從範本開始第一次訓練。</div>'}`;
 }
 
@@ -1465,8 +1468,10 @@ function renderSheet(){const box=$('#sheets'),n=ST.length,n0=box._n||0,k0=box._k
  const top=n?ST[n-1]():null,k=top&&top.page?'pg':'sh',f=document.activeElement&&document.activeElement.id,sh=box.querySelector('.sheet');
  const hd=top?`${top.left||(k==='pg'?`<button class="ib" data-act="close" aria-label="返回">${ic('back')}</button>`:`<button class="ib" data-act="close" aria-label="關閉">${ic('x')}</button>`)}<h3>${esc(top.title)}</h3>${top.right||'<span style="width:46px"></span>'}`:'';
  if(top&&sh&&n===n0&&k===k0){/* same layer re-render: update in place */
-  sh.setAttribute('aria-label',top.title);sh.querySelector('.shh').innerHTML=hd;const b=sh.querySelector('.shb'),hx=[...b.querySelectorAll('*')].filter(e=>e.scrollLeft>0).map(e=>[e.className,[...b.getElementsByClassName(e.className.split(' ')[0])].indexOf(e),e.scrollLeft]);b.innerHTML=top.body;hx.forEach(([c,i,x])=>{const e=c&&b.getElementsByClassName(c.split(' ')[0])[i];if(e)e.scrollLeft=x});let ft=sh.querySelector('.shf');
+  const sh0=sh.offsetHeight;if(sh._ha){sh._ha.cancel();sh._ha=null}sh.setAttribute('aria-label',top.title);sh.querySelector('.shh').innerHTML=hd;const b=sh.querySelector('.shb'),hx=[...b.querySelectorAll('*')].filter(e=>e.scrollLeft>0).map(e=>[e.className,[...b.getElementsByClassName(e.className.split(' ')[0])].indexOf(e),e.scrollLeft]);b.innerHTML=top.body;hx.forEach(([c,i,x])=>{const e=c&&b.getElementsByClassName(c.split(' ')[0])[i];if(e)e.scrollLeft=x});let ft=sh.querySelector('.shf');
   if(top.foot){if(!ft){ft=document.createElement('div');ft.className='shf';sh.appendChild(ft)}ft.innerHTML=top.foot}else if(ft)ft.remove();
+  /* 內容變多變少時，表單高度順順地長高／縮回，不要一下跳上去 */
+  const sh1=sh.offsetHeight;if(k==='sh'&&Math.abs(sh1-sh0)>2&&!matchMedia('(prefers-reduced-motion:reduce)').matches){sh._ha=sh.animate([{height:sh0+'px'},{height:sh1+'px'}],{duration:440,easing:'cubic-bezier(.32,.72,0,1)'})}
   if(f&&document.getElementById(f))document.getElementById(f).focus({preventScroll:true});return}
  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(n>n0)UI.shAt=performance.now();
  document.querySelectorAll('.shg').forEach(g=>g.remove());
@@ -1496,12 +1501,13 @@ function renderSheet(){const box=$('#sheets'),n=ST.length,n0=box._n||0,k0=box._k
 {const pg=f=>(...a)=>Object.assign(f(...a),{page:true});shTpl=pg(shTpl);shEx=pg(shEx);shMus=pg(shMus);shSrc=pg(shSrc);shMe=pg(shMe);
  const w=shWorkout;shWorkout=(id,fresh)=>Object.assign(w(id,fresh),{page:fresh!==true})}
 /* 展開／收合：卡片高度順順地長高或縮回，內容跟著淡入；收合時舊內容留著被裁掉 */
-function accord(key,i,fn){const q=`section.ex[data-dl="${key}"][data-di="${i}"]`,o=document.querySelector(q),h0=o&&o.offsetHeight,old=o?[...o.children].slice(1).map(e=>e.cloneNode(true)):[];fn();
- const el=document.querySelector(q);if(!el||!h0||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const h1=el.offsetHeight;if(Math.abs(h1-h0)<2)return;
+function accord(key,i,fn){grow(`section.ex[data-dl="${key}"][data-di="${i}"]`,1,fn)}
+function grow(q,keep,fn){const o=document.querySelector(q),h0=o?o.offsetHeight:0,old=o?[...o.children].slice(keep).map(e=>e.cloneNode(true)):[];fn();
+ const el=document.querySelector(q);if(!el||!o||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const h1=el.offsetHeight;if(Math.abs(h1-h0)<2)return;
  const T={duration:420,easing:'cubic-bezier(.32,.72,0,1)'};el.style.overflow='hidden';
- if(h1<h0){old.forEach(c=>{c.inert=true;c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.classList.add('acg');el.appendChild(c);c.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'})})}
- else[...el.children].slice(1).forEach(c=>c.animate([{opacity:0,translate:'0 -6px'},{opacity:1,translate:'0 0'}],{duration:320,delay:70,easing:'ease-out',fill:'backwards'}));
- const a=el.animate([{height:h0+'px'},{height:h1+'px'}],T),fin=()=>{el.style.overflow='';el.querySelectorAll('.acg').forEach(c=>c.remove())};a.finished.then(fin,fin)}
+ if(h1<h0){if(!el.offsetHeight)el.style.display='flow-root';old.forEach(c=>{c.inert=true;c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.classList.add('acg');el.appendChild(c);c.animate([{opacity:1},{opacity:0}],{duration:120,easing:'ease-out',fill:'forwards'})})}
+ else[...el.children].slice(keep).forEach(c=>c.animate([{opacity:0,translate:'0 -6px'},{opacity:1,translate:'0 0'}],{duration:320,delay:70,easing:'ease-out',fill:'backwards'}));
+ const a=el.animate([{height:h0+'px'},{height:h1+'px'}],{...T,fill:'forwards'}),fin=()=>{el.querySelectorAll('.acg').forEach(c=>c.remove());el.style.overflow='';el.style.display='';a.cancel()};a.finished.then(fin,()=>{el.querySelectorAll('.acg').forEach(c=>c.remove());el.style.overflow='';el.style.display=''})}
 /* ---------- long-press drag to reorder (templates, live workout, past edit) ---------- */
 const DG={t:0,on:null,sup:false};
 function dgMove(arr,f,t){const[x]=arr.splice(f,1);arr.splice(t,0,x);return x}
@@ -1702,7 +1708,7 @@ const A={
  paddset:d=>{const x=UI.P.ex[+d.e],l=x.sets[x.sets.length-1]||{r:'',kg:''};x.sets.push({r:l.r,kg:l.kg});renderSheet()},
  pdelset:d=>{const x=UI.P.ex[+d.e];if(x.sets.length>1){x.sets.pop();renderSheet()}},
  paddex:()=>openLib('past'),
- day:d=>{UI.day=d.k||null;render()},
+ day:d=>{grow('.dayp',0,()=>{UI.day=d.k||null;render()})},
  toggle:d=>{const x=S.active.ex[+d.e];accord('act',d.e,()=>{x.open=!x.open;saveActive();render()})},
  check:d=>check(+d.e,+d.s),
  addset:d=>{const x=S.active.ex[+d.e],l=x.sets[x.sets.length-1]||{};x.sets.push({r:'',kg:'',pr:l.r||l.pr||'',pk:l.kg||l.pk||'',done:false,at:0,rest:null});saveActive();render()},
