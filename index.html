@@ -717,6 +717,29 @@ nav.tabs a.on{color:light-dark(var(--dacc),#eafff2)}
 .dgi.dg-on{position:relative;z-index:30;background-color:light-dark(#f7f9f8,#1a3628);transition:box-shadow .2s,scale .2s;scale:1.025;box-shadow:0 18px 36px -12px light-dark(rgb(20 40 30/.35),rgb(0 0 0/.7)),0 0 0 1.5px light-dark(rgb(31 122 85/.35),rgb(143 214 169/.45)),0 0 0 6px light-dark(transparent,rgb(160 240 200/.06))}
 body.dragging,body.dragging *{cursor:grabbing!important}
 @media (prefers-reduced-motion:reduce){.dgi.dg-sib,.dgi.dg-on{transition:none}}
+
+/* 12/10b: 補登 date/time — aligned columns, iOS Safari date/time inputs no longer overflow */
+.pf,.pf.n{grid-template-columns:minmax(0,1fr) 132px}
+.pf .fld{min-width:0}
+.fld input[type=date],.fld input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;line-height:48px;text-align:left}
+.fld input[type=date]::-webkit-date-and-time-value,.fld input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
+.fld input[type=date]::-webkit-datetime-edit,.fld input[type=time]::-webkit-datetime-edit{padding:0}
+
+/* 12/10c: 補登 exercises start collapsed */
+.exh .ptg{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center;text-align:left;padding:4px 0;min-height:44px}
+.exh .ptg b,.exh .ptg small{grid-column:1}.exh .ptg .chv{grid-column:2;grid-row:1/3;width:18px;height:18px;color:var(--mute);transform:rotate(90deg);transition:transform .2s var(--ease)}
+.exh .ptg[aria-expanded=true] .chv{transform:rotate(-90deg)}
+.fld input[type=date],.fld input[type=time]{display:block;height:48px}
+@media (prefers-reduced-motion:reduce){.exh .ptg .chv{transition:none}}
+.exh .ptg{margin-right:10px}
+#sheets .exh .del{width:44px;height:44px;margin-right:-6px;opacity:.6}
+#sheets .exh .del:hover,#sheets .exh .del:focus-visible{opacity:1}
+/* 12/10d: sheets stay put — no page drag into blank space, no sideways pan, no rubber-band */
+.scrim{touch-action:none;overscroll-behavior:none}
+.shb{touch-action:pan-y;overflow-x:hidden;overscroll-behavior:none}
+.shb .chips,.shb .chips *{touch-action:pan-x pan-y}
+html:has(#sheets .scrim){overflow:hidden;overscroll-behavior:none}
+
 </style>
 </head>
 <body>
@@ -1351,6 +1374,15 @@ document.addEventListener('pointerup',()=>{clearTimeout(DG.t);DG.t=0;dgEnd(false
 document.addEventListener('pointercancel',()=>{clearTimeout(DG.t);DG.t=0;dgEnd(true)});
 document.addEventListener('touchmove',ev=>{if(DG.on)ev.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',ev=>{if(DG.on||ev.target.closest('[data-dh]'))ev.preventDefault()});
+/* sheets stay put on iOS: only let the sheet body scroll when it can actually scroll that way */
+let shY=0,shX=0;
+document.addEventListener('touchstart',e=>{shY=e.touches[0].clientY;shX=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchmove',e=>{if(DG.on||!document.querySelector('#sheets .scrim')||e.touches.length>1)return;
+ const t=e.touches[0],dy=t.clientY-shY,dx=t.clientX-shX;shY=t.clientY;shX=t.clientX;const el=e.target.closest?e.target:e.target.parentElement;
+ if(el.closest('textarea'))return;if(el.closest('.chips')&&Math.abs(dx)>Math.abs(dy))return;
+ const b=el.closest('#sheets .shb');if(!b){e.cancelable&&e.preventDefault();return}
+ const top=b.scrollTop<=0,bot=b.scrollTop+b.clientHeight>=b.scrollHeight-1;
+ if(((dy>0&&top)||(dy<0&&bot))&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('click',ev=>{if(DG.sup){DG.sup=false;ev.stopPropagation();ev.preventDefault()}},true);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&DG.on){ev.stopImmediatePropagation();dgEnd(true)}},true);
 const shTop=()=>{const b=$('#sheets .shb');if(b)b.scrollTop=0};
@@ -1405,6 +1437,9 @@ function pStart(P){const t=new Date(P.date+'T'+(P.time||'00:00')).getTime();retu
 function lastBefore(id,t,skip){for(const w of S.workouts){if(w.id===skip||w.start>=t)continue;const x=w.ex.find(x=>x.id===id);if(x&&x.sets.length)return x.sets}return null}
 function pSets(id,t,tplSets){const prev=lastBefore(id,t,UI.P&&UI.P.id),e=exById(id),base=tplSets&&tplSets.length?tplSets:prev||[{r:e.u==='s'?30:10,kg:''},{r:e.u==='s'?30:10,kg:''},{r:e.u==='s'?30:10,kg:''}];
  return base.map((s,j)=>{const p=prev&&prev[j];const r=p?p.r:s.r,kg=p?p.kg:s.kg;return {r:r===''||r==null?'':String(r),kg:kg===''||kg==null?'':fmtKg(kg)}})}
+function pSum(x,e){const f=x.sets.filter(s=>+s.r>0),n=f.length,miss=x.sets.length-n,u=e.u==='s'?' 秒':' 下';
+ if(!n)return `${x.sets.length} 組 · 還沒填`;const r=f.map(s=>+s.r),k=f.map(s=>parseFloat(s.kg)).filter(v=>v>0),lo=Math.min(...r),hi=Math.max(...r);
+ return `${n} 組 · ${lo===hi?lo:lo+'–'+hi}${u}${k.length?' · '+fmtKg(Math.max(...k))+' kg':e.eq!=='bw'?' · 重量未填':''}${miss?` · ${miss} 組未填`:''}`}
 function pNew(k){const today=isoD(Date.now());let date=k?k2iso(k):today;if(date>today)date=today;
  const dr=UI.P&&!UI.P.id&&UI.P.ex.length?UI.P:null,P=dr||{id:null,name:'',tpl:null,min:'60',ex:[]};
  if(!dr||dr.date!==date){if(date===today){const t=new Date(Date.now()-60*6e4);t.setMinutes(Math.floor(t.getMinutes()/15)*15,0,0);P.time=isoD(t.getTime())===today?hm(t.getTime()):'00:00'}else P.time='18:00'}
@@ -1413,9 +1448,9 @@ function pEdit(id){const w=S.workouts.find(w=>w.id===id);if(!w)return;
  UI.P={id:w.id,name:w.name,tpl:w.tpl||null,date:isoD(w.start),time:hm(w.start),min:String(Math.max(1,Math.round(((w.end||w.start)-w.start)/6e4))),ex:w.ex.map(x=>({id:x.id,block:x.block||'',rr:x.rr,sets:x.sets.map(s=>({r:String(s.r??''),kg:s.kg===''||s.kg==null?'':fmtKg(s.kg),rest:s.rest}))}))};openSheet(shPast)}
 function shPast(){const P=UI.P,today=isoD(Date.now()),t0=pStart(P);
  const tp=S.profile.tpls.filter(t=>t.ex.length).sort((x,y)=>(y.last||0)-(x.last||0)||(x.sample-y.sample));
- const exh=P.ex.map((x,i)=>{const e=exById(x.id),un=e.u==='s'?'秒數':'次數';return `<section class="ex dgi" data-dl="past" data-di="${i}"><div class="exh" data-dh><button class="tb" style="border-radius:16px" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><small>${esc(e.p.map(m=>M[m]).join('、'))}</small></div><button class="del" data-act="pexdel" data-i="${i}" aria-label="移除 ${esc(e.n)}">${ic('x')}</button></div>
-  <div class="sets"><div class="sr p hd"><span>組</span><span>${un}</span><span>kg</span></div>${x.sets.map((s,j)=>`<div class="sr p"><span class="sn">${j+1}</span><input id="pr-${i}-${j}" inputmode="numeric" pattern="[0-9]*" data-pin="r" data-e="${i}" data-s="${j}" value="${esc(s.r)}" placeholder="0" aria-label="${esc(e.n)} 第 ${j+1} 組${un}"><input id="pk-${i}-${j}" inputmode="decimal" data-pin="kg" data-e="${i}" data-s="${j}" value="${esc(s.kg)}" placeholder="${e.eq==='bw'?'徒手':'–'}" aria-label="${esc(e.n)} 第 ${j+1} 組重量"></div>`).join('')}
-  <div class="sf"><button data-act="paddset" data-e="${i}">新增一組</button>${x.sets.length>1?`<button data-act="pdelset" data-e="${i}">刪除一組</button>`:''}</div></div></section>`}).join('');
+ const exh=P.ex.map((x,i)=>{const e=exById(x.id),un=e.u==='s'?'秒數':'次數';return `<section class="ex dgi" data-dl="past" data-di="${i}"><div class="exh" data-dh><button class="tb" style="border-radius:16px" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><button class="t ptg" data-act="ptog" data-e="${i}" aria-expanded="${!!x.open}"><b>${esc(e.n)}</b><small>${x.open?esc(e.p.map(m=>M[m]).join('、')):esc(pSum(x,e))}</small>${ic('next','i chv')}</button><button class="del" data-act="pexdel" data-i="${i}" aria-label="移除 ${esc(e.n)}">${ic('x')}</button></div>
+  ${x.open?`<div class="sets"><div class="sr p hd"><span>組</span><span>${un}</span><span>kg</span></div>${x.sets.map((s,j)=>`<div class="sr p"><span class="sn">${j+1}</span><input id="pr-${i}-${j}" inputmode="numeric" pattern="[0-9]*" data-pin="r" data-e="${i}" data-s="${j}" value="${esc(s.r)}" placeholder="0" aria-label="${esc(e.n)} 第 ${j+1} 組${un}"><input id="pk-${i}-${j}" inputmode="decimal" data-pin="kg" data-e="${i}" data-s="${j}" value="${esc(s.kg)}" placeholder="${e.eq==='bw'?'徒手':'–'}" aria-label="${esc(e.n)} 第 ${j+1} 組重量"></div>`).join('')}
+  <div class="sf"><button data-act="paddset" data-e="${i}">新增一組</button>${x.sets.length>1?`<button data-act="pdelset" data-e="${i}">刪除一組</button>`:''}</div></div>`:''}</section>`}).join('');
  return {title:P.id?'編輯紀錄':'補登訓練',body:`<div class="pf"><label class="fld">日期<input type="date" id="pdate" max="${today}" value="${esc(P.date)}"></label><label class="fld">開始時間<input type="time" id="ptime" value="${esc(P.time)}"></label></div>
  <div class="pf n"><label class="fld">名稱<input id="pname" value="${esc(P.name)}" placeholder="${esc('自由訓練 '+(isNaN(t0)?'':fmtD(t0)))}"></label><label class="fld">分鐘<input id="pmin" inputmode="numeric" pattern="[0-9]*" value="${esc(P.min)}"></label></div>
  ${S.active&&!P.id?'<p class="pmsg">進行中的訓練會另外記錄，這裡不用重複填。</p>':''}${P.id?'':`<div class="h2 ps"><h2>從範本帶入</h2></div><div class="chips">${tp.map(t=>`<button class="${P.tpl===t.id?'on':''}" data-act="ptpl" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>`}
@@ -1481,7 +1516,8 @@ const A={
  wdetail:d=>openSheet(()=>shWorkout(d.id)),
  pnew:d=>pNew(d.k),pedit:d=>pEdit(d.id),psave:()=>pSave(),
  ptpl:async d=>{const P=UI.P,t=S.profile.tpls.find(t=>t.id===d.id);if(!t)return;if(P.ex.length&&P.tpl!==t.id&&await ask('換成這個範本？','目前填的動作會被取代。',[['取代','dark'],['取消']])!==0)return;const st=pStart(P);P.tpl=t.id;if(!P.name||P.name===P.an){P.name=t.name;P.an=t.name}P.ex=t.ex.map(x=>({id:x.id,block:x.block||'',rr:x.rr,sets:pSets(x.id,isNaN(st)?Date.now():st,x.sets)}));renderSheet()},
- pexdel:d=>{UI.P.ex.splice(+d.i,1);renderSheet()},
+ pexdel:d=>{const[x]=UI.P.ex.splice(+d.i,1);renderSheet();if(x)toast('已移除 '+exById(x.id).n)},
+ ptog:d=>{const x=UI.P.ex[+d.e];x.open=!x.open;renderSheet()},
  paddset:d=>{const x=UI.P.ex[+d.e],l=x.sets[x.sets.length-1]||{r:'',kg:''};x.sets.push({r:l.r,kg:l.kg});renderSheet()},
  pdelset:d=>{const x=UI.P.ex[+d.e];if(x.sets.length>1){x.sets.pop();renderSheet()}},
  paddex:()=>openLib('past'),
@@ -1540,7 +1576,7 @@ const A={
  libback:()=>{UI.L.create=false;renderSheet()},
  cmake:()=>{const L=UI.L,n=($('#cname').value||'').trim();if(!n){toast('請輸入名稱');return}const e={id:uid('c'),n,eq:$('#ceq').value,p:[$('#cmus').value],s:[],k:$('#ck').value||'c'};S.profile.custom.push(e);saveProfile();L.create=false;L.q='';if(L.mode==='swap')L.sel=[e.id];else L.sel.push(e.id);renderSheet()},
  ladd:()=>{const L=UI.L;if(!L.sel.length)return;
-  if(L.mode==='past'){const P=UI.P;if(P){const st=pStart(P);L.sel.forEach(id=>P.ex.push({id,block:'',sets:pSets(id,isNaN(st)?Date.now():st)}))}const k=L.sel.length;closeSheet();if(k)setTimeout(()=>{const s=document.querySelectorAll('#sheets .ex'),n=s[s.length-k];n&&n.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},120);return}
+  if(L.mode==='past'){const P=UI.P;if(P){const st=pStart(P);L.sel.forEach(id=>P.ex.push({id,block:'',open:true,sets:pSets(id,isNaN(st)?Date.now():st)}))}const k=L.sel.length;closeSheet();if(k)setTimeout(()=>{const s=document.querySelectorAll('#sheets .ex'),n=s[s.length-k];n&&n.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},120);return}
   if(L.mode==='tpl'){const t=S.profile.tpls.find(t=>t.id===L.target);if(t&&!t.sample){const b=t.ex.length?t.ex[t.ex.length-1].block:'';L.sel.forEach(id=>{const p=lastOf(id),e=exById(id),rr=doseR(e),r=e.u==='s'?rr[0]:rr[1];t.ex.push({id,block:b,sets:p?p.sets.map(s=>({r:s.r,kg:s.kg})):[{r,kg:''},{r,kg:''},{r,kg:''}]})});t.sample=false;saveProfile()}closeSheet();render();return}
   const a=S.active;if(!a){closeSheet();return}
   if(L.mode==='swap'){const x=a.ex[L.target];a.ex[L.target]=Object.assign(newEx(L.sel[0],x.block,null,null,true))}
