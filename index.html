@@ -686,6 +686,30 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .pmsg{color:light-dark(#176846,var(--blue))}
 .restbar button{min-height:44px}
 .card,.tc,.ex,.list,.cal,.plist,.empty,.trow,.kpi>div{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* ===== 12/9c: sliding liquid droplet + tighter nav corners (Allen comment) ===== */
+nav.tabs>div{border-radius:22px}
+nav.tabs a,nav.tabs a.on{border-radius:16px;background:none;box-shadow:none;border-color:transparent}
+nav.tabs .tpill{display:block;position:absolute;left:0;top:0;bottom:auto;z-index:0;width:var(--pw,56px);height:var(--ph,52px);border-radius:16px;border:1px solid transparent;pointer-events:none;
+ transform:translate(var(--px,0px),var(--py,0px)) scale(var(--psx,1),var(--psy,1));transform-origin:center;
+ transition:transform .36s cubic-bezier(.34,1.25,.5,1),width .36s cubic-bezier(.34,1.25,.5,1);
+ background:radial-gradient(90% 70% at 30% 12%,light-dark(#fff,rgb(255 255 255/.42)),transparent 70%) padding-box,linear-gradient(180deg,light-dark(rgb(255 255 255/.85),rgb(225 255 238/.24)),light-dark(rgb(240 245 242/.55),rgb(225 255 238/.10))) padding-box,var(--g-rim) border-box;
+ box-shadow:inset 0 1px 0 light-dark(#fff,rgb(255 255 255/.3)),inset 0 -1.5px 2px light-dark(rgb(20 40 30/.06),rgb(0 0 0/.3)),0 1px 2px light-dark(rgb(20 40 30/.10),transparent),0 7px 14px -6px light-dark(rgb(20 40 30/.32),rgb(0 0 0/.7))}
+nav.tabs .tpill.st{transition:transform .16s cubic-bezier(.4,0,.6,1),width .16s cubic-bezier(.4,0,.6,1)}
+nav.tabs .tpill.nt{transition:none}
+nav.tabs a{transition:color .25s}
+nav.tabs a.on{color:light-dark(var(--dacc),#eafff2)}
+@media (prefers-reduced-motion:reduce){nav.tabs .tpill,nav.tabs .tpill.st{transition:none}}
+/* ===== 12/9d: fixed home ring, sliding text only ===== */
+@property --rc0{syntax:'<color>';inherits:true;initial-value:#e8962a}
+@property --rc1{syntax:'<color>';inherits:true;initial-value:#f8d27c}
+.rfix{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:0;pointer-events:none;--gl:var(--rc0);transition:--rc0 .6s var(--ease),--rc1 .6s var(--ease)}
+.rfix .l-fill,.rfix .l-body,.rfix .l-spec{transition:stroke-dasharray .7s cubic-bezier(.3,.9,.3,1)}
+.rfix svg.liq linearGradient[id^=rg-] stop:first-child{stop-color:var(--rc0)}
+.rfix svg.liq linearGradient[id^=rg-] stop:last-child{stop-color:var(--rc1)}
+.rfix.nt,.rfix.nt .l-fill,.rfix.nt .l-body,.rfix.nt .l-spec{transition:none}
+.dial .car{position:relative;z-index:1}.dial .sw{position:relative;z-index:2}.dial .car{--mk:radial-gradient(circle at 50% calc(14px + var(--rw)/2),#000 calc(var(--rw)*.34),transparent calc(var(--rw)*.41));-webkit-mask-image:var(--mk);mask-image:var(--mk)}.rfix::before{background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--gl),#fff 35%) var(--hao),transparent) 0%,color-mix(in srgb,color-mix(in oklab,var(--gl),#fff 35%) calc(var(--hao)*.5),transparent) 55%,transparent 100%)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .rfix{--hao:16%}}:root[data-theme=dark] .rfix{--hao:16%}
+.ring.gh::before{display:none}
+@media (prefers-reduced-motion:reduce){.rfix,.rfix .l-fill,.rfix .l-body,.rfix .l-spec{transition:none}}
 </style>
 </head>
 <body>
@@ -924,7 +948,7 @@ function curEx(a){let bi=-1,bt=0;a.ex.forEach((x,i)=>x.sets.forEach(s=>{if(s.don
 const ARC='M42.02 157.98A82 82 0 1 1 157.98 157.98';
 function vTrain(){
  const rec=recovery();const list=MK.map(k=>Object.assign({k},rec[k])).sort((a,b)=>a.pct-b.pct||(b.last-a.last));
- const show=list.slice(0,6);const slides=show.map(o=>`<div class="slide" data-go="recovery" data-bm="rec"><div class="ring" style="--gl:${RG(o.pct)[0]}"><svg class="tube" viewBox="0 0 200 200" aria-hidden="true"><defs><mask id="tm-${o.k}" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><path d="${ARC}" stroke="#fff" stroke-width="${TW+2}" fill="none" stroke-linecap="round"/><path d="${ARC}" stroke="#000" stroke-width="${TW}" fill="none" stroke-linecap="round"/></mask><linearGradient id="hg-${o.k}" gradientUnits="userSpaceOnUse" ${HL(82+TW/2-2).g}><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="hi-${o.k}" gradientUnits="userSpaceOnUse" ${HL(82-TW/2+1.5).g}><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path class="t-body" d="${ARC}" pathLength="100" style="stroke-width:${TW}px"/><path class="t-rim" d="${ARC}" style="stroke-width:${TW+2}px" mask="url(#tm-${o.k})"/><path class="t-hi" d="${HL(82+TW/2-2).d}" style="stroke:url(#hg-${o.k})"/><path class="t-hi2" d="${HL(82-TW/2+1.5).d}" style="stroke:url(#hi-${o.k})"/></svg><svg class="liq" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="rg-${o.k}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${RG(o.pct)[0]}"/><stop offset="1" stop-color="${RG(o.pct)[1]}"/></linearGradient><linearGradient id="lg-${o.k}" gradientUnits="userSpaceOnUse" ${HL(87).g}><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path class="l-fill" d="${ARC}" pathLength="100" style="stroke:url(#rg-${o.k});stroke-dasharray:${Math.max(o.pct,.001)} 200"/><path class="l-body" d="${ARCR(86.5)}" pathLength="100" style="stroke-dasharray:${Math.max(o.pct-1.5,0)} 200;stroke-dashoffset:-.8"/>${(()=>{const v=Math.min(1,Math.max(0,(o.pct-5.6)/33.3))*100;return v>0?`<path class="l-spec" d="${HL(87).d}" pathLength="100" style="stroke:url(#lg-${o.k});stroke-dasharray:${v} 200"/>`:''})()}</svg><div class="rt"><b>${M[o.k]}</b><strong>${o.pct}<em>%</em></strong><span><i style="color:var(${o.pct>=100?'--s-ok':o.pct>=60?'--s-mid':'--s-low'})">${o.pct>=100?'已恢復':o.pct>=60?'恢復中':'還很累'}</i><u>${o.pct<100?`約 ${o.left} 小時`:'可以練了'}</u></span></div></div></div>`).join('');
+ const show=list.slice(0,6);const slides=show.map(o=>`<div class="slide" data-go="recovery" data-bm="rec" data-p="${o.pct}"><div class="ring" style="--gl:${RG(o.pct)[0]}"><svg class="tube" viewBox="0 0 200 200" aria-hidden="true"><defs><mask id="tm-${o.k}" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><path d="${ARC}" stroke="#fff" stroke-width="${TW+2}" fill="none" stroke-linecap="round"/><path d="${ARC}" stroke="#000" stroke-width="${TW}" fill="none" stroke-linecap="round"/></mask><linearGradient id="hg-${o.k}" gradientUnits="userSpaceOnUse" ${HL(82+TW/2-2).g}><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="hi-${o.k}" gradientUnits="userSpaceOnUse" ${HL(82-TW/2+1.5).g}><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path class="t-body" d="${ARC}" pathLength="100" style="stroke-width:${TW}px"/><path class="t-rim" d="${ARC}" style="stroke-width:${TW+2}px" mask="url(#tm-${o.k})"/><path class="t-hi" d="${HL(82+TW/2-2).d}" style="stroke:url(#hg-${o.k})"/><path class="t-hi2" d="${HL(82-TW/2+1.5).d}" style="stroke:url(#hi-${o.k})"/></svg><svg class="liq" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="rg-${o.k}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${RG(o.pct)[0]}"/><stop offset="1" stop-color="${RG(o.pct)[1]}"/></linearGradient><linearGradient id="lg-${o.k}" gradientUnits="userSpaceOnUse" ${HL(87).g}><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path class="l-fill" d="${ARC}" pathLength="100" style="stroke:url(#rg-${o.k});stroke-dasharray:${Math.max(o.pct,.001)} 200"/><path class="l-body" d="${ARCR(86.5)}" pathLength="100" style="stroke-dasharray:${Math.max(o.pct-1.5,0)} 200;stroke-dashoffset:-.8"/>${(()=>{const v=Math.min(1,Math.max(0,(o.pct-5.6)/33.3))*100;return `<path class="l-spec" d="${HL(87).d}" pathLength="100" style="stroke:url(#lg-${o.k});stroke-dasharray:${v} 200"/>`})()}</svg><div class="rt"><b>${M[o.k]}</b><strong>${o.pct}<em>%</em></strong><span><i style="color:var(${o.pct>=100?'--s-ok':o.pct>=60?'--s-mid':'--s-low'})">${o.pct>=100?'已恢復':o.pct>=60?'恢復中':'還很累'}</i><u>${o.pct<100?`約 ${o.left} 小時`:'可以練了'}</u></span></div></div></div>`).join('');
  const ws=weekStart(Date.now()),today=dk(Date.now());const done=new Set(S.workouts.filter(w=>w.start>=ws).map(w=>dk(w.start)));
  const days=Array.from({length:7},(_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return d});
  const wk=S.workouts.filter(w=>w.start>=ws);
@@ -1219,16 +1243,35 @@ function render(){
  document.body.classList.toggle('wo',r==='workout');
  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===r));
  $('#restbox').innerHTML=r==='workout'?restHtml():'';
- if(ORD[r]<5)$('nav.tabs>div').style.setProperty('--ti',ORD[r]);
+ if(ORD[r]<5)$('nav.tabs>div').style.setProperty('--ti',ORD[r]);movePill();
  $('#minibox').innerHTML=S.active&&r!=='workout'?miniHtml():'';
  window.scrollTo(0,r!==lastRoute?(SCR[r]||0):keep);
  lastRoute=r;navSync();
  if(f&&document.getElementById(f)&&f!=='wname'){const el=document.getElementById(f);el.focus({preventScroll:true})}
- const car=$('#car');if(car)car.addEventListener('scroll',()=>{const i=Math.round(car.scrollLeft/car.clientWidth),l=$('#swl');if(l){const n=l.dataset.n.split('|');l.innerHTML=`<b>${esc(n[i]||'')}</b> · ${i+1}/${n.length}`}},{passive:true});
+ const car=$('#car');if(car){ringFix(car);car.addEventListener('scroll',()=>{const i=Math.round(car.scrollLeft/car.clientWidth),l=$('#swl');if(l){const n=l.dataset.n.split('|');l.innerHTML=`<b>${esc(n[i]||'')}</b> · ${i+1}/${n.length}`}setRing(car,i)},{passive:true})}
  renderSheet();
  requestAnimationFrame(fitRing);
 }
 /* size the home ring so 我的一星期 ends just above the nav (Allen 12/7) */
+/* Nav droplet: stretch toward the new tab like liquid, then settle on it. */
+let pillAt=null,pillT=0;
+function movePill(instant){const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpill'),a=nav&&nav.querySelector('a.on');if(!p||!a)return;if(!a.offsetWidth){pillAt=null;return}
+ const x1=a.offsetLeft,y=a.offsetTop,w=a.offsetWidth,h=a.offsetHeight,set=(x,ww,sy)=>{p.style.setProperty('--px',x+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',ww+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psy',sy)};
+ clearTimeout(pillT);const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(instant||pillAt===null||rm||Math.abs(pillAt-x1)<1){p.classList.add('nt');set(x1,w,1);p.offsetWidth;p.classList.remove('nt');pillAt=x1;return}
+ const x0=pillAt;if(Math.abs(x1-x0)<=w+8){set(x1,w,1);pillAt=x1;return}p.classList.add('st');set(Math.min(x0,x1),Math.abs(x1-x0)+w,.88);pillAt=x1;
+ pillT=setTimeout(()=>{p.classList.remove('st');set(x1,w,1)},160)}
+addEventListener('resize',()=>movePill(true));document.fonts&&document.fonts.ready.then(()=>movePill(true));
+/* Home dial: one fixed ring; only the text slides. The arc and colour animate to the shown muscle's recovery. */
+function ringFix(car){const first=car.querySelector('.ring');if(!first||car.parentNode.querySelector('.rfix'))return;
+ const fx=first.cloneNode(true);fx.querySelector('.rt')?.remove();fx.classList.add('rfix');fx.style.removeProperty('--gl');fx.setAttribute('aria-hidden','true');
+ car.parentNode.insertBefore(fx,car);car.querySelectorAll('.ring').forEach(r=>{r.querySelectorAll('svg').forEach(v=>v.remove());r.classList.add('gh')});
+ car._ri=-1;setRing(car,0,true)}
+function setRing(car,i,now){const sl=car.children[i],fx=car.parentNode.querySelector('.rfix');if(!sl||!fx||car._ri===i)return;car._ri=i;
+ const p=+sl.dataset.p||0,[c0,c1]=RG(p),v=Math.min(1,Math.max(0,(p-5.6)/33.3))*100;
+ if(now)fx.classList.add('nt');fx.style.setProperty('--rc0',c0);fx.style.setProperty('--rc1',c1);
+ const q=c=>fx.querySelector(c);q('.l-fill').style.strokeDasharray=`${Math.max(p,.001)} 200`;q('.l-body').style.strokeDasharray=`${Math.max(p-1.5,0)} 200`;const sp=q('.l-spec');if(sp)sp.style.strokeDasharray=`${v} 200`;
+ if(now){fx.offsetWidth;fx.classList.remove('nt')}}
 function fitRing(){const ring=$('.ring'),wk=$('#wk'),nav=$('nav.tabs>div');if(!ring||!wk||!nav)return;
  const root=document.documentElement,mx=Math.min(innerWidth*.88,440);
  for(let k=0;k<3;k++){const cur=ring.getBoundingClientRect().width,sv=$('#svh'),nt=nav.getBoundingClientRect().top,navTop=sv?sv.offsetHeight-(innerHeight-nt):nt,avail=navTop-14-(wk.getBoundingClientRect().bottom+scrollY);
@@ -1381,7 +1424,7 @@ function openLib(mode,target){UI.L={mode,target,q:'',m:'',eq:'',sel:[]};openShee
 /* ---------- events ---------- */
 const A={
  blank:()=>start('自由訓練 '+fmtD(Date.now()),[],null),
- car:d=>{const c=$('#car');if(!c)return;const n=c.children.length,i=Math.round(c.scrollLeft/c.clientWidth),j=(i+ +d.d+n)%n;c.scrollTo({left:c.clientWidth*j,behavior:Math.abs(j-i)>1?'auto':'smooth'})},
+ car:d=>{const c=$('#car');if(!c)return;const n=c.children.length,r=Math.round(c.scrollLeft/c.clientWidth),i=c._tt&&Date.now()-c._tt<700?c._ti:r,j=(i+ +d.d+n)%n;c._ti=j;c._tt=Date.now();c.scrollTo({left:c.clientWidth*j,behavior:Math.abs(j-i)>1?'auto':'smooth'})},
  tpl:d=>openSheet(()=>shTpl(d.id)),
  newtpl:()=>{const t={id:uid('t'),name:'新範本',last:0,ex:[]};S.profile.tpls.unshift(t);saveProfile();render();openSheet(()=>shTpl(t.id))},
  wdetail:d=>openSheet(()=>shWorkout(d.id)),
