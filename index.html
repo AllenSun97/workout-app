@@ -229,7 +229,7 @@ body:has(#sheets .sheet) .toast{top:auto;bottom:calc(env(safe-area-inset-bottom,
 .scrim.pg>.sheet::before{display:none}
 .scrim.pg>.sheet>.shh{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
 .shg,.shg *{animation:none!important;pointer-events:none}
-.dayp{display:flow-root}.dayp:empty{display:none}#main .dayp .list>*{content-visibility:visible}
+.dayp{display:flow-root}.dayp:empty{display:none}#main .dayp .list>*,.pgx .dayp .list>*{content-visibility:visible}
 /* 效能：畫面外的列和月份先不畫，滑到才畫，開資料庫、切到紀錄頁不會卡一下（月份留出陰影的空間，免得陰影被裁掉） */
 .plist>:nth-child(n+13),.list>:not(.dgi){content-visibility:auto;contain-intrinsic-size:auto 64px}
 .mo{content-visibility:auto;contain-intrinsic-size:auto 400px;padding:0 16px 34px;margin:0 -16px -34px}
@@ -868,7 +868,9 @@ html{overflow-x:clip}
 .pick .tb .thumb:not(.art) svg{width:30px;height:30px}
 .pick .tb .thumb i{left:6px;top:6px;right:auto;bottom:auto}
 /* 12/9 紀錄頁月份由舊到新：上方月份不能用估計高度，否則往上滑會跳（iOS 沒有捲動錨定） */
-#main .mo{content-visibility:visible}
+#main .mo,.pgx .mo{content-visibility:visible}
+/* 12/9 Allen：紀錄頁一進來不能看到上一個月從導覽列底下透出來 → 紀錄頁導覽列不透明（同 iOS 行事曆） */
+body.rlog .navbar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;transition:none}
 </style>
 </head>
 <body>
@@ -1395,6 +1397,7 @@ function pageOut(from,to,main){
  g.querySelectorAll('[id]').forEach(e=>{if(!e.closest('svg'))e.removeAttribute('id')});
  g.querySelectorAll('[data-tick]').forEach(e=>e.removeAttribute('data-tick'));
  g.style.cssText=`top:${b.top}px;left:${b.left}px;width:${b.width}px`;
+ if(from==='log'&&$('#navbar').classList.contains('on')){const nh=$('#navbar').offsetHeight;g.style.clipPath=`inset(${-b.top+nh}px 0 0 0)`}/* 12/9 不透明導覽列淡出時，舊頁快照上緣（上一個月）不能透出來 */
  const wh=g.querySelector('.wh');if(wh&&b.top<0)wh.style.cssText+=`;position:relative;top:${-b.top}px`;/* 黏在頂端的計時列，快照裡也要留在畫面上 */
  const fl=[g],shc=!ST.length&&$('#sheets .scrim');
  if(kind==='push')for(const el of [$('nav.tabs'),$('#minibox .mini')]){if(!el)continue;const c=el.cloneNode(true);c.removeAttribute('data-go');c.classList.add('pgf');c.setAttribute('aria-hidden','true');c.inert=true;fl.push(c)}
@@ -1422,7 +1425,7 @@ function pageAnim(kind,main){const fl=PGX;PGX=null;if(!fl)return false;
  let ok=0;const done=()=>{if(ok++)return;fl.forEach(e=>e.remove());bg.remove();dim.remove();bars.forEach(e=>e.style.zIndex='')};
  Promise.all(an.map(x=>x.finished.catch(()=>{}))).then(done);setTimeout(done,1000);return true}
 function route(){let r=location.hash.slice(1)||'train';if(!VIEWS[r])r='train';if(r==='workout'&&!S.active)r='train';return r}
-function homeScroll(r){if(r!=='log')return 0;let e=$('#main .mo[data-mo="0"] h3'),y=0;if(!e)return 0;while(e){y+=e.offsetTop;e=e.offsetParent}const nb=$('#navbar');return Math.max(0,y-(nb?nb.offsetHeight:56)-36)}
+function homeScroll(r){if(r!=='log')return 0;let e=$('#main .mo[data-mo="0"] h3'),y=0;if(!e)return 0;while(e){y+=e.offsetTop;e=e.offsetParent}const nb=$('#navbar');return Math.max(0,y-(nb?nb.offsetHeight:56)-12)}
 function render(){
  const r=route(),main=$('#main'),keep=r===lastRoute?window.scrollY:0;
  const f=document.activeElement&&document.activeElement.id;
@@ -1430,7 +1433,7 @@ function render(){
  main.innerHTML=VIEWS[r]();
  let pk=null;if((kind==='push'||kind==='pop')&&PGX){pk=kind;kind=null}
  if(kind){main.classList.remove('p-fwd','p-back','p-push','p-pop');void main.offsetWidth;main.classList.add('p-'+kind);for(const x of (kind==='pop'?[$('nav.tabs')]:[])){x.classList.remove('p-in');void x.offsetWidth;x.classList.add('p-in');setTimeout(()=>x.classList.remove('p-in'),500)}main.addEventListener('animationend',function f(e){if(e.target!==main)return;main.classList.remove('p-'+kind);main.removeEventListener('animationend',f)})}
- document.body.classList.toggle('wo',r==='workout');
+ document.body.classList.toggle('wo',r==='workout');document.body.classList.toggle('rlog',r==='log');
  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===r));
  {const rb=$('#restbox'),h=r==='workout'?restHtml():'';if(r!=='workout')rb.innerHTML='';const cur=rb.querySelector('.restbar:not(.out)');
   if(!h){if(cur){if(RM())cur.remove();else{cur.classList.remove('rin');cur.classList.add('out');cur.inert=true;setTimeout(()=>cur.remove(),230)}}}
