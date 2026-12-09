@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>健身計時記錄</title>
 <style>
 /* VOICE everyday tool, glanceable between sets with sweaty hands
@@ -931,6 +936,10 @@ body.hasmini .app{padding-bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 .restbar .tt{margin-left:auto;flex:none;font-family:var(--num);font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
 /* 休息條後面的內容淡出，跟分頁列同一種做法 */
 #restbox:has(.restbar:not(.out))::before{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(118px + env(safe-area-inset-bottom,0px));z-index:14;pointer-events:none;background:linear-gradient(to top,light-dark(var(--bg),#0c0c0d) 62%,light-dark(rgb(255 255 255/0),rgb(12 12 13/0)))}
+/* 狀態列那一塊跟頁面同色（iOS 加到主畫面時不會變黑） */
+html{background:var(--bg)}
+/* 捲動後的頂部列：跟狀態列（theme-color）同色，後面的字蓋掉 */
+.navbar{background:light-dark(rgb(243 245 244/.97),rgb(14 14 15/.94));-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
 </style>
 </head>
 <body>
@@ -963,7 +972,7 @@ body.hasmini .app{padding-bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 </g>
 </svg>
 <div id="svh" aria-hidden="true" style="position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none"></div><header class="navbar" id="navbar"><div><b id="navt"></b><span class="nb" id="navb"></span></div></header>
-<main class="app" id="main"><div class="top"><h1>健身運動</h1></div><p class="mute">載入中…</p></main>
+<main class="app" id="main"><div class="top"><h1>Workout</h1></div><p class="mute">載入中…</p></main>
 <div id="restbox"></div>
 <nav class="tabs" aria-label="主選單"><div>
 <i class="tpill" aria-hidden="true"></i>
@@ -1186,7 +1195,7 @@ function vTrain(){
  const wk=S.workouts.filter(w=>w.start>=ws);
  const a=S.active;
  const tp=S.profile.tpls.filter(t=>!t.sample).sort((x,y)=>(y.last||0)-(x.last||0));
- return `<div class="top"><h1>健身運動</h1><button class="ib" data-go="log" aria-label="日曆">${ic('cal')}</button><button class="ib" data-act="blank" aria-label="開始空白訓練">${ic('plus')}</button></div>
+ return `<div class="top"><h1>Workout</h1><button class="ib" data-go="log" aria-label="日曆">${ic('cal')}</button><button class="ib" data-act="blank" aria-label="開始空白訓練">${ic('plus')}</button></div>
   <div class="dial"><div class="car" id="car">${slides}</div><div class="sw"${show.length<2?' data-one':''}><button data-act="car" data-d="-1" aria-label="上一個部位">${ic('back')}</button><span id="swl" data-go="recovery" data-bm="rec" role="link" style="cursor:pointer;flex:1;text-align:center" data-n="${esc(show.map(o=>M[o.k]).join('|'))}"><b>${esc(M[show[0].k])}</b>${show.length>1?' · 1/'+show.length:''}</span><button data-act="car" data-d="1" aria-label="下一個部位">${ic('next')}</button></div></div>
  <div class="kpi"><div><span>連續週數</span><b>${streak()}<em>週</em></b></div><div><span>本週訓練</span><b>${wk.length}<em>次</em></b></div><div><span>本週總量 (kg)</span><b>${fmtVol(wk.reduce((s,w)=>s+vol(w),0))}</b></div></div>
  <div class="btns"><button class="big dark" data-act="blank">空白訓練</button><button class="big accb" data-go="plans">從範本開始</button></div>
@@ -1558,7 +1567,7 @@ document.fonts&&document.fonts.ready.then(()=>fitRing());
 function miniHtml(){const a=S.active,i=curEx(a),x=a.ex[i],e=x?exById(x.id):null,prev=x&&lastOf(x.id);const r=a.rest;const el=r?(Date.now()-r.at)/1000:(Date.now()-a.start)/1000;
  return `<button class="mini" data-go="workout">${e?thumb(e):`<div class="thumb">${ic('db')}</div>`}<div class="t"><b>${esc(e?e.n:a.name)}</b><span>${prev?'上次：'+fmtSet(bestSet(prev.sets),e):r?'休息中':'訓練中'}</span></div><span class="cw"><small>${r?'休息':'已進行'}</small><span class="c ${r&&el>r.target?'over':''}" data-tick="${r?'rest':'el'}">${mmss(el)}</span></span></button>`}
 
-const NT={train:'健身運動',log:'紀錄',plans:'範本',recovery:'部位',coach:'教練'};
+const NT={train:'Workout',log:'紀錄',plans:'範本',recovery:'部位',coach:'教練'};
 function navSync(){const r=route();$('#navt').textContent=NT[r]||'';$('#navb').innerHTML=[...document.querySelectorAll('#main .top .ib')].map(b=>b.outerHTML).join('');$('#navbar').classList.toggle('on',r!=='workout'&&window.scrollY>44)}
 window.addEventListener('scroll',()=>$('#navbar').classList.toggle('on',route()!=='workout'&&window.scrollY>44),{passive:true});
 /* ---------- timers & sound ---------- */
