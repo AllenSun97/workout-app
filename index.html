@@ -889,6 +889,8 @@ body.hasmini .app{padding-bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 #main .cd.sel{box-shadow:0 0 0 2px var(--card2),0 0 0 4px var(--ink)}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]){--g-lift:0 1px 2px rgb(20 40 30/.08)}:root:not([data-theme=dark]) .seg{background:rgb(20 40 30/.06)}:root:not([data-theme=dark]) .seg button.on{background:#fff;border:.5px solid rgb(20 40 30/.12);box-shadow:0 1px 2px rgb(20 40 30/.08);font-weight:600}}
 :root[data-theme=light]{--g-lift:0 1px 2px rgb(20 40 30/.08)}:root[data-theme=light] .seg{background:rgb(20 40 30/.06)}:root[data-theme=light] .seg button.on{background:#fff;border:.5px solid rgb(20 40 30/.12);box-shadow:0 1px 2px rgb(20 40 30/.08);font-weight:600}
+/* 動作插圖：Open Exercise Art 單色輪廓 */
+.art .k,.exart .k{fill:var(--ln);stroke:var(--ln);stroke-width:.35}.thumb.art .k{stroke-width:.25}.exart .ox{max-height:240px}.mini .thumb.art{padding:7px}
 </style>
 </head>
 <body>
@@ -997,9 +999,9 @@ const vol=w=>w.ex.reduce((a,x)=>exById(x.id).u==='s'?a:a+x.sets.reduce((b,s)=>b+
 const nSets=w=>w.ex.reduce((a,x)=>a+x.sets.length,0);
 const fmtVol=v=>v>=10000?(v/1000).toFixed(1)+'k':Math.round(v).toLocaleString();
 const ago=t=>{if(!t||t<1e12)return '–';const d=Math.floor((Date.now()-t)/864e5);if(d<1)return '今天';if(d<2)return '昨天';if(d<30)return d+' 天前';if(d<365)return Math.floor(d/30)+' 個月前';return Math.floor(d/365)+' 年前'};
-/* line-art exercise drawings (art.json: id -> [start svg, end svg]) */
+/* exercise illustrations (art.json: id -> [svg]; Open Exercise Art, CC BY-SA 4.0) */
 let ART=null;
-fetch('art.json').then(r=>r.ok?r.json():null).then(j=>{if(j){ART=j;render()}}).catch(()=>{});
+fetch('art.json?v=oea2').then(r=>r.ok?r.json():null).then(j=>{if(j){ART=j;render()}}).catch(()=>{});
 const TH0=new Set(['bench','incbench','cgbench']);
 const artSvg=(id,f,thumb)=>{const a=ART&&ART[id];if(!a)return '';if(thumb)f=TH0.has(id)?0:1;const v=a[Math.min(f,a.length-1)];return thumb?v.replace(/viewBox="[^"]+"/,'viewBox="'+(v.match(/data-tb="([^"]+)"/)||[])[1]+'"'):v};
 const thumb=e=>{const a=artSvg(e.id,1,true);return a?`<div class="thumb art" aria-hidden="true">${a}</div>`:`<div class="thumb">${ic(e.eq)}<i style="background:${MC[e.p[0]]||'#999'}"></i></div>`};
@@ -1357,7 +1359,7 @@ function bkSec(){const on=bkOk(BKS.url),st=BKS.err?`<span style="color:var(--s-l
  <details class="bkd"><summary>${on?'Apps Script 程式碼（重新設定時用）':'看程式碼'}</summary><textarea readonly rows="8">${esc(bkCode())}</textarea>${on?`<button class="lnk" data-act="bkcode">複製程式碼</button>`:''}</details></div>
  <div class="card bk"><b>備份檔</b><p class="mute">手動存一份檔案，或把 Claude 版、別台裝置的紀錄搬過來。要用 Drive 裡較舊的備份，先下載那個檔案再按「匯入備份檔」。</p><div class="bkb"><button class="big" data-act="bkexp">匯出備份檔</button><button class="big" data-act="bkimp">匯入備份檔</button></div><input type="file" id="bkfile" accept=".json,application/json" hidden></div>`}
 function shSrc(){return {title:'資料來源與算法',body:`<div class="src">
- <h4>動作線稿</h4><p>依 free-exercise-db（github.com/yuhonas/free-exercise-db，Unlicense 公眾領域授權）的示範照片，自動描成線稿。照片的原始拍攝出處沒有標明，無法確認。</p>
+ <h4>動作插圖</h4><p>Open Exercise Art，作者 Alex Mollard，CC BY-SA 4.0 授權（creativecommons.org/licenses/by-sa/4.0）。原始專案：github.com/AlexMollard/Open-Exercise-Art。插圖由 AI 生成，再經作者審閱。本 App 做了裁切，並把線條改成配合淺色、深色模式的單色；少數動作沒有對應的圖，改用最接近的動作圖。</p>
  <h4>人體肌肉圖</h4><p>react-native-body-highlighter，作者 ELABBASSI Hicham，MIT 授權。授權全文如下。</p>
  <pre>MIT License
 
