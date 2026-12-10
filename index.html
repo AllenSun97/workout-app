@@ -940,6 +940,18 @@ body.hasmini .app{padding-bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 html{background:var(--bg)}
 /* 捲動後的頂部列：跟狀態列（theme-color）同色，後面的字蓋掉 */
 .navbar{background:light-dark(rgb(243 245 244/.97),rgb(14 14 15/.94));-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+/* 分頁列：加寬、更圓、液態玻璃（12/9 Allen） */
+html:not(#_) nav.tabs>div{width:min(520px,calc(100% - 28px));border-radius:30px;padding:6px;gap:0;
+ --g-f1:light-dark(rgb(255 255 255/.56),rgb(52 52 56/.62));--g-f2:light-dark(rgb(248 250 249/.46),rgb(26 26 28/.72));
+ --g-rim:linear-gradient(160deg,light-dark(rgb(255 255 255/.95),rgb(255 255 255/.34)),light-dark(rgb(255 255 255/.35),rgb(255 255 255/.06)) 45%,light-dark(rgb(255 255 255/.7),rgb(255 255 255/.16)));
+ -webkit-backdrop-filter:blur(14px) saturate(200%) brightness(1.06);backdrop-filter:blur(14px) saturate(200%) brightness(1.06);
+ box-shadow:inset 0 1px 1px light-dark(rgb(255 255 255/.9),rgb(255 255 255/.22)),inset 0 -1px 2px light-dark(rgb(255 255 255/.45),rgb(255 255 255/.06)),0 1px 2px light-dark(rgb(20 40 30/.06),rgb(0 0 0/.3)),0 12px 32px -10px light-dark(rgb(20 40 30/.22),rgb(0 0 0/.6))}
+html:not(#_) nav.tabs a{flex:1 1 0;width:auto;border-radius:24px;height:60px;gap:3px;font-size:12px}
+html:not(#_) nav.tabs a svg{width:27px;height:27px}
+html:not(#_) nav.tabs .tpill{border-radius:24px}
+html:not(#_) nav.tabs::before,html:not(#_) body.hasmini nav.tabs::before{height:calc(env(safe-area-inset-bottom,0px) + 92px);background:linear-gradient(to top,light-dark(var(--bg),#0c0c0d) calc(env(safe-area-inset-bottom,0px) + 50px),light-dark(rgb(243 245 244/0),rgb(12 12 13/0)))}
+html:not(#_) .mini{bottom:calc(env(safe-area-inset-bottom,0px) + 96px);width:min(520px,calc(100% - 28px))}
+html:not(#_) .comp{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 </style>
 </head>
 <body>
@@ -1529,6 +1541,7 @@ function render(){
  restSync();
  if(ORD[r]<5)$('nav.tabs>div').style.setProperty('--ti',ORD[r]);movePill();
  {const mb=$('#minibox'),h=S.active&&r!=='workout'?miniHtml():'';document.body.classList.toggle('hasmini',!!h);if(mb._h!==h||!mb.firstElementChild!==!h){mb.innerHTML=h;mb._h=h}}
+ fitRing();/* 新頁第一幀就用對的圓環大小 */
  window.scrollTo(0,r!==lastRoute?(r in SCR?SCR[r]:homeScroll(r)):keep);
  lastRoute=r;navSync();
  {const nv=$('#navbar');if(nv&&(kind||pk)&&!RM()){nv.classList.add('nvx');nv.getAnimations().forEach(a=>a.cancel());if(kind&&nv.classList.contains('on')){const fo=[{opacity:0},{opacity:1}],fx={duration:260,delay:120,easing:'cubic-bezier(.2,0,0,1)',fill:'backwards'};if(document.body.classList.contains('rlog'))nv.querySelectorAll('#navt,#navb').forEach(e=>{e.getAnimations().forEach(a=>a.cancel());e.animate(fo,fx)});else nv.animate(fo,fx)};clearTimeout(nv._t);nv._t=setTimeout(()=>nv.classList.remove('nvx'),450)}}
@@ -1560,8 +1573,8 @@ function setRing(car,i,now){const sl=car.children[i],fx=car.parentNode.querySele
  if(now){fx.offsetWidth;fx.classList.remove('nt')}}
 function fitRing(){const ring=$('.ring'),wk=$('#wk'),nav=$('nav.tabs>div');if(!ring||!wk||!nav)return;
  const root=document.documentElement,mx=Math.min(innerWidth*.88,440);
- for(let k=0;k<3;k++){const cur=ring.getBoundingClientRect().width,sv=$('#svh'),nt=nav.getBoundingClientRect().top,navTop=sv?sv.offsetHeight-(innerHeight-nt):nt,avail=navTop-14-(wk.getBoundingClientRect().bottom+scrollY);
-  const nx=Math.max(200,Math.min(mx,Math.floor(cur+avail/.845)));if(Math.abs(nx-cur)<1)break;root.style.setProperty('--rw',nx+'px')}}
+ for(let k=0;k<3;k++){const cur=ring.getBoundingClientRect().width,sv=$('#svh'),mn=$('#minibox .mini'),nt=Math.min(nav.getBoundingClientRect().top,mn&&mn.offsetWidth?mn.getBoundingClientRect().top:1e9),navTop=sv?sv.offsetHeight-(innerHeight-nt):nt,avail=navTop-14-(wk.getBoundingClientRect().bottom+scrollY);
+  const nx=Math.max(180,Math.min(mx,Math.floor(cur+avail/.845)));if(Math.abs(nx-cur)<1)break;root.style.setProperty('--rw',nx+'px')}}
 let frT=0,frW=innerWidth;addEventListener('resize',()=>{if(innerWidth===frW)return;frW=innerWidth;clearTimeout(frT);frT=setTimeout(fitRing,120)});
 document.fonts&&document.fonts.ready.then(()=>fitRing());
 function miniHtml(){const a=S.active,i=curEx(a),x=a.ex[i],e=x?exById(x.id):null,prev=x&&lastOf(x.id);const r=a.rest;const el=r?(Date.now()-r.at)/1000:(Date.now()-a.start)/1000;
