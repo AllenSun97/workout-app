@@ -9,6 +9,8 @@
    想讓畫面更緊或更鬆，只要改這裡的數字，全部會一起變。
    括號裡是改之前的大小（這次整體縮小約 12%）。 */
 :root{
+  /* 底部分頁列離螢幕底邊的距離：比 Home 指示條的安全區少 12px，讓分頁列更貼近底部（沒有指示條的裝置留 10px） */
+  --tabb:max(10px,calc(env(safe-area-inset-bottom,0px) - 12px));
   --space-xs:7px;   /* 最小：列表項目、小提示之間（原 8px） */
   --space-s:9px;    /* 小：一般列、卡片內的段落（原 10px） */
   --space-m:11px;   /* 中：按鈕列、說明文字（原 12px） */
@@ -116,7 +118,7 @@ svg.i{width:22px;height:22px;flex:none}
 .mini .cw small{font-size:12px;color:var(--mute);font-weight:500;margin-bottom:2px}
 .mini .c{font-family:var(--num);font-size:25px;font-weight:700;color:var(--blue);white-space:nowrap;font-variant-numeric:tabular-nums}
 .mini .c.over{color:var(--bad)}
-nav.tabs{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:21;display:flex;justify-content:center;pointer-events:none}
+nav.tabs{position:fixed;left:0;right:0;bottom:var(--tabb);z-index:21;display:flex;justify-content:center;pointer-events:none}
 nav.tabs>div{pointer-events:auto;width:min(440px,calc(100% - 24px));border-radius:999px;padding:5px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 6px;color:var(--ink);text-decoration:none;font-size:11px;font-weight:500;border-radius:999px;transition:background .2s,color .2s}
 nav.tabs a svg{width:24px;height:24px}
@@ -956,6 +958,6 @@ html:not(#_) nav.tabs a{flex:1 1 0;width:auto;border-radius:24px;height:60px;gap
 html:not(#_) nav.tabs a svg{width:27px;height:27px}
 html:not(#_) nav.tabs .tpill{border-radius:24px}
 /* 只在分頁列下緣以下淡出（Home 指示條那段），不墊在分頁列後面，保留透明 */
-html:not(#_) nav.tabs::before,html:not(#_) body.hasmini nav.tabs::before{height:calc(env(safe-area-inset-bottom,0px) + 14px);background:linear-gradient(to top,light-dark(var(--bg),#0c0c0d) 50%,light-dark(rgb(243 245 244/0),rgb(12 12 13/0)))}
-html:not(#_) .mini{bottom:calc(env(safe-area-inset-bottom,0px) + 96px);width:min(520px,calc(100% - 28px))}
-html:not(#_) .comp{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
+html:not(#_) nav.tabs::before,html:not(#_) body.hasmini nav.tabs::before{bottom:calc(0px - var(--tabb));height:calc(var(--tabb) + 2px);background:linear-gradient(to top,light-dark(var(--bg),#0c0c0d) 50%,light-dark(rgb(243 245 244/0),rgb(12 12 13/0)))}
+html:not(#_) .mini{bottom:calc(var(--tabb) + 84px);width:min(520px,calc(100% - 28px))}
+html:not(#_) .comp{bottom:calc(var(--tabb) + 84px)}
