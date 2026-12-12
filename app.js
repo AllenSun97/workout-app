@@ -766,15 +766,26 @@ function menu(title,items){return new Promise(res=>{
  document.body.append(c,p);
  const W=innerWidth,H=innerHeight,w=p.offsetWidth,h=p.offsetHeight,r=anc?anc.getBoundingClientRect():{left:W/2-22,right:W/2+22,top:H/2-22,bottom:H/2+22,width:44,height:44};
  const right=(r.left+r.right)/2>W/2;let x=right?r.right-w:r.left,y=r.top;if(y+h>H-12)y=r.bottom-h;y=Math.max(12,Math.min(H-12-h,y));x=Math.max(12,Math.min(W-12-w,x));
- p.style.left=x+'px';p.style.top=y+'px';const ox=(r.left+r.right)/2-x,oy=(r.top+r.bottom)/2-y;p.style.transformOrigin=`${ox}px ${oy}px`;
- const sx=Math.max(.12,r.width/w),sy=Math.max(.12,r.height/h),inner=p.querySelectorAll('.poph,.popi');
+ p.style.left=x+'px';p.style.top=y+'px';p.style.transformOrigin='0 0';
+ /* 12/12 Allen：液態玻璃變形。＋ 先變成一滴玻璃，邊移動邊變大成圓，再攤開成選單；關掉時倒著縮回按鈕。
+    Safari 做不出真的折射，用位移＋縮放＋圓角＋亮邊光暈去接近。減少動態時只淡入淡出。 */
+ const inner=p.querySelectorAll('.poph,.popi'),bx=(r.left+r.right)/2,by=(r.top+r.bottom)/2,bs=Math.max(20,Math.min(r.width,r.height)),mx=x+w/2,my=y+h/2;
+ const at=(t,sw,sh)=>{const cx=bx+(mx-bx)*t,cy=by+(my-by)*t;return `translate(${(cx-sw/2-x).toFixed(1)}px,${(cy-sh/2-y).toFixed(1)}px) scale(${(sw/w).toFixed(4)},${(sh/h).toFixed(4)})`};
+ const D=Math.min(Math.max(w,h),Math.min(w,h)*1.12);
+ const K=[{offset:0,transform:at(0,bs,bs),borderRadius:'50%'},{offset:.2,transform:at(.28,bs*1.75,bs*1.5),borderRadius:'50%'},{offset:.5,transform:at(.82,D,D*.97),borderRadius:'50%'},{offset:.78,transform:at(1,w*1.025,h*1.03),borderRadius:'30px'},{offset:1,transform:'none',borderRadius:'30px'}];
+ const sh0=getComputedStyle(p).boxShadow,none0='inset 0 0 0 0 rgb(0 0 0/0),inset 0 0 0 0 rgb(0 0 0/0)',glow='inset 0 0 22px 2px rgb(180 232 200/.5),inset 0 1px 2px rgb(255 255 255/.95)';
+ const G=sh0&&sh0!=='none'?[`${glow},${sh0}`,`${none0},${sh0}`]:null,gk=g=>G?{boxShadow:g}:{};
  const mn=anc?(anc._mn=(anc._mn||0)+1):0,show=()=>{if(anc&&anc._mn===mn)anc.style.opacity=''};if(anc)anc.style.transition='opacity .12s',anc.style.opacity='0';
- if(!rm){p.animate([{transform:`scale(${sx},${sy})`},{transform:'none'}],{duration:480,easing:'cubic-bezier(.32,1.12,.5,1)'});p.animate([{borderRadius:'999px',opacity:.5},{borderRadius:'30px',opacity:1}],{duration:300,easing:'ease-out'});
-  inner.forEach(e=>e.animate([{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0)'}],{duration:280,delay:90,easing:'ease-out',fill:'backwards'}))}
+ const mo=!rm&&w>0&&h>0;
+ if(!mo)p.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease-out'});
+ else{p.animate(K,{duration:560,easing:'cubic-bezier(.3,.7,.2,1)'});
+  p.animate([{opacity:.35,...gk(G&&G[0])},{offset:.25,opacity:1,...gk(G&&G[0])},{offset:.6,...gk(G&&G[0])},{opacity:1,...gk(G&&G[1])}],{duration:620,easing:'ease-out'});
+  inner.forEach(e=>e.animate([{opacity:0,filter:'blur(10px)'},{offset:.45,opacity:.55,filter:'blur(8px)'},{opacity:1,filter:'blur(0)'}],{duration:560,easing:'ease-out',fill:'backwards'}))}
  let shut=false;const close=i=>{if(shut)return;shut=true;UI.popClose=null;res(i);c.remove();
-  const end=()=>{p.remove();show()};if(rm)return end();
-  inner.forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}));
-  p.animate([{transform:'none',borderRadius:'30px',opacity:1},{transform:`scale(${sx},${sy})`,borderRadius:'999px',opacity:0}],{duration:300,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished.then(end,end);setTimeout(show,320)};
+  const end=()=>{p.remove();show()};
+  if(!mo){p.animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'}).finished.then(end,end);setTimeout(end,220);return}
+  inner.forEach(e=>e.animate([{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(8px)'}],{duration:180,fill:'forwards'}));
+  p.animate([{transform:'none',borderRadius:'30px',opacity:1},{offset:.4,transform:at(.85,D*.9,D*.88),borderRadius:'50%',opacity:1},{offset:.8,transform:at(.15,bs*1.35,bs*1.25),borderRadius:'50%',opacity:.9},{transform:at(0,bs,bs),borderRadius:'50%',opacity:0}],{duration:400,easing:'cubic-bezier(.4,0,.25,1)',fill:'forwards'}).finished.then(end,end);setTimeout(show,360);setTimeout(()=>{if(p.isConnected)end()},700)};
  UI.popClose=()=>close(-1);c.addEventListener('pointerdown',e=>{e.preventDefault();close(-1)});c.addEventListener('click',e=>e.stopPropagation());
  p.addEventListener('click',e=>{const b=e.target.closest('[data-i]');e.stopPropagation();if(b)close(+b.dataset.i)});
  p.tabIndex=-1;const f=UI.kbd?p.querySelector('button'):p;f&&f.focus({preventScroll:true})})}
