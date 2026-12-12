@@ -234,7 +234,7 @@ function vLog(){
   cal+=`<div class="mo" data-mo="${i}"><h3>${m.getFullYear()} 年 ${m.getMonth()+1} 月</h3><div class="cal">${['週一','週二','週三','週四','週五','週六','週日'].map(d=>`<div class="wd">${d}</div>`).join('')}${'<div></div>'.repeat(off)}${Array.from({length:n},(_,j)=>{const t=new Date(m.getFullYear(),m.getMonth(),j+1).getTime(),k=dk(t),on=!!done[k];return `<button class="cd ${on?'on':''} ${k===today?'today':''} ${UI.day===k?'sel':''}" data-act="day" data-k="${k}" aria-label="${m.getMonth()+1} 月 ${j+1} 日${on?'，有訓練':''}">${on?ic('bb'):j+1}</button>`}).join('')}</div></div>`;
   {const sel=UI.day&&i===selM?(done[UI.day]||[]):null;cal+=`<div class="dayp" data-m="${i}">`+(sel?`<div class="h2"><h2>${UI.day.split('-').slice(1).join('/')} 的訓練</h2><button data-act="day" data-k="">顯示全部</button></div>${sel.length?`<div class="list">${sel.map(wRow).join('')}</div>`:'<div class="empty">這天沒有訓練。</div>'}${k2iso(UI.day)<=isoD(Date.now())?`<button class="big ghost" style="margin-top:var(--space-s)" data-act="pnew" data-k="${UI.day}">${ic('plus')} 補登 ${UI.day.split('-').slice(1).join('/')} 的訓練</button>`:''}`:'')+'</div>'}
  }
- return `<div class="top"><h1>紀錄</h1><button class="ib" data-act="blank" aria-label="開始空白訓練">${ic('plus')}</button></div>${cal}<p class="mute" style="font-size:12.5px;line-height:18px;margin:var(--space-s) 4px 0;text-align:center">往上滑看更早的月份 · 點日期可查看或補登</p>
+ return `<div class="top"><h1>紀錄</h1><button class="ib" data-act="lplus" aria-label="新增訓練" aria-haspopup="menu">${ic('plus')}</button></div>${cal}<p class="mute" style="font-size:12.5px;line-height:18px;margin:var(--space-s) 4px 0;text-align:center">往上滑看更早的月份 · 點日期可查看或補登</p>
  <div class="h2"><h2>全部訓練（${S.workouts.length}）</h2></div>${S.workouts.length?`<div class="list">${S.workouts.slice(0,60).map(wRow).join('')}</div>`:'<div class="empty">還沒有紀錄。按右上角＋或從範本開始第一次訓練。</div>'}</div>`;
 }
 
@@ -761,19 +761,20 @@ function menu(title,items){return new Promise(res=>{
  const anc=UI.anc&&UI.anc.isConnected?UI.anc:null,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  document.querySelectorAll('.popc,.pop').forEach(e=>e.remove());
  const c=document.createElement('div'),p=document.createElement('div');c.className='popc';p.className='pop';p.setAttribute('role','menu');p.setAttribute('aria-label',title);
- let sep=false;p.innerHTML=`${title?`<div class="poph">${esc(title)}</div>`:''}<div class="popi">${items.map((t,i)=>{const d=/danger/.test(t[1]||'');const h=(d&&!sep&&i?'<i class="pops"></i>':'')+`<button role="menuitem" data-i="${i}" class="${t[1]||''}">${esc(t[0])}</button>`;if(d)sep=true;return h}).join('')}</div>`;
+ /* 12/12：每列可帶圖示（第三個值），class 有 sep 時在這列上面加分隔線；第一個 danger 上面也自動加 */
+ let sep=false;p.innerHTML=`${title?`<div class="poph">${esc(title)}</div>`:''}<div class="popi">${items.map((t,i)=>{const d=/danger/.test(t[1]||''),g=/\bsep\b/.test(t[1]||'');const h=(i&&(g||(d&&!sep))?'<i class="pops"></i>':'')+`<button role="menuitem" data-i="${i}" class="${t[1]||''}">${t[2]?ic(t[2]):''}<span>${esc(t[0])}</span></button>`;if(d)sep=true;return h}).join('')}</div>`;
  document.body.append(c,p);
  const W=innerWidth,H=innerHeight,w=p.offsetWidth,h=p.offsetHeight,r=anc?anc.getBoundingClientRect():{left:W/2-22,right:W/2+22,top:H/2-22,bottom:H/2+22,width:44,height:44};
  const right=(r.left+r.right)/2>W/2;let x=right?r.right-w:r.left,y=r.top;if(y+h>H-12)y=r.bottom-h;y=Math.max(12,Math.min(H-12-h,y));x=Math.max(12,Math.min(W-12-w,x));
  p.style.left=x+'px';p.style.top=y+'px';const ox=(r.left+r.right)/2-x,oy=(r.top+r.bottom)/2-y;p.style.transformOrigin=`${ox}px ${oy}px`;
  const sx=Math.max(.12,r.width/w),sy=Math.max(.12,r.height/h),inner=p.querySelectorAll('.poph,.popi');
  const mn=anc?(anc._mn=(anc._mn||0)+1):0,show=()=>{if(anc&&anc._mn===mn)anc.style.opacity=''};if(anc)anc.style.transition='opacity .12s',anc.style.opacity='0';
- if(!rm){p.animate([{transform:`scale(${sx},${sy})`},{transform:'none'}],{duration:480,easing:'cubic-bezier(.32,1.12,.5,1)'});p.animate([{borderRadius:'999px',opacity:.5},{borderRadius:'24px',opacity:1}],{duration:300,easing:'ease-out'});
+ if(!rm){p.animate([{transform:`scale(${sx},${sy})`},{transform:'none'}],{duration:480,easing:'cubic-bezier(.32,1.12,.5,1)'});p.animate([{borderRadius:'999px',opacity:.5},{borderRadius:'30px',opacity:1}],{duration:300,easing:'ease-out'});
   inner.forEach(e=>e.animate([{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0)'}],{duration:280,delay:90,easing:'ease-out',fill:'backwards'}))}
  let shut=false;const close=i=>{if(shut)return;shut=true;UI.popClose=null;res(i);c.remove();
   const end=()=>{p.remove();show()};if(rm)return end();
   inner.forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}));
-  p.animate([{transform:'none',borderRadius:'24px',opacity:1},{transform:`scale(${sx},${sy})`,borderRadius:'999px',opacity:0}],{duration:300,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished.then(end,end);setTimeout(show,320)};
+  p.animate([{transform:'none',borderRadius:'30px',opacity:1},{transform:`scale(${sx},${sy})`,borderRadius:'999px',opacity:0}],{duration:300,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished.then(end,end);setTimeout(show,320)};
  UI.popClose=()=>close(-1);c.addEventListener('pointerdown',e=>{e.preventDefault();close(-1)});c.addEventListener('click',e=>e.stopPropagation());
  p.addEventListener('click',e=>{const b=e.target.closest('[data-i]');e.stopPropagation();if(b)close(+b.dataset.i)});
  p.tabIndex=-1;const f=UI.kbd?p.querySelector('button'):p;f&&f.focus({preventScroll:true})})}
@@ -901,6 +902,15 @@ function openLib(mode,target){UI.L={mode,target,q:'',m:'',eq:'',sel:[]};openShee
 /* ---------- events ---------- */
 const A={
  blank:()=>start('自由訓練 '+fmtD(Date.now()),[],null),
+ /* 12/12 Allen：紀錄頁右上角＋先跳選單。日曆選的是今天（或沒選、或選到未來的日子）→ 開始新的訓練；選的是過去的日子 → 補登那天的訓練 */
+ lplus:async()=>{const today=isoD(Date.now()),k=UI.day,past=!!k&&k2iso(k)<today,lb=past?k.split('-').slice(1).join('/'):'';
+  const c=await menu(past?`${lb} 的訓練`:'今天',past?[[`補登空白訓練`,'','hist'],['從範本補登','','tpl']]:[['開始空白訓練','','bb'],['從範本開始','','tpl']]);
+  if(c===0){past?pNew(k):A.blank();return}if(c!==1)return;
+  const tp=S.profile.tpls.filter(t=>t.ex.length).sort((x,y)=>(y.last||0)-(x.last||0)||(x.sample-y.sample));
+  if(!tp.length){location.hash='plans';return}
+  const j=await menu(past?`用哪個範本補登 ${lb}`:'用哪個範本開始',tp.map(t=>[t.name,'','tpl']).concat([['看全部範本','sep','list']]));if(j==null||j<0)return;
+  if(j===tp.length){location.hash='plans';return}const t=tp[j];
+  if(past){pNew(k);A.ptpl({id:t.id})}else start(t.name,t.ex,t.id)},
  car:d=>{const c=$('#car');if(!c)return;const n=c.children.length,r=Math.round(c.scrollLeft/c.clientWidth),i=c._tt&&Date.now()-c._tt<700?c._ti:r,j=(i+ +d.d+n)%n;c._ti=j;c._tt=Date.now();c.scrollTo({left:c.clientWidth*j,behavior:Math.abs(j-i)>1?'auto':'smooth'})},
  tpl:d=>openSheet(()=>shTpl(d.id)),
  newtpl:()=>{const t={id:uid('t'),name:'新範本',last:0,ex:[]};S.profile.tpls.unshift(t);saveProfile();render();openSheet(()=>shTpl(t.id))},
@@ -928,12 +938,12 @@ const A={
  restadj:d=>{const r=S.active.rest;r.target=Math.max(5,r.target+ +d.d);const x=r.e!=null&&S.active.ex[r.e];if(x)x.rest=r.target;r.beeped=(Date.now()-r.at)/1000>r.target;saveActive();render()},
  restskip:()=>{S.active.rest=null;saveActive();render()},
  addex:()=>openLib('w'),
- exmenu:async d=>{const i=+d.e,a=S.active;const c=await menu(exById(a.ex[i].id).n,[['動作說明'],['上移'],['下移'],['更換動作'],['刪除這個動作','danger']]);
+ exmenu:async d=>{const i=+d.e,a=S.active;const c=await menu(exById(a.ex[i].id).n,[['動作說明','','info'],['上移','','up'],['下移','','down'],['更換動作','','swap'],['刪除這個動作','danger','trash']]);
   if(c===0){openSheet(()=>shEx(a.ex[i].id));return}
   const sv=()=>{saveActive(true);render()};
   if(c===1&&i>0)flipSwap('act',i,i-1,()=>{keepRest(a,()=>{[a.ex[i-1],a.ex[i]]=[a.ex[i],a.ex[i-1]]});sv()});else if(c===2&&i<a.ex.length-1)flipSwap('act',i,i+1,()=>{keepRest(a,()=>{[a.ex[i+1],a.ex[i]]=[a.ex[i],a.ex[i+1]]});sv()});else if(c===3){openLib('swap',i)}else if(c===4){if(a.ex[i].sets.some(s=>s.done)&&await ask('刪除這個動作？','已完成的組也會一起刪掉。',[['刪除','danger'],['取消']])!==0)return;const y=a.ex[i];rowOut(document.querySelector(`section.ex[data-dl="act"][data-di="${i}"]`),()=>{keepRest(a,()=>{const k=a.ex.indexOf(y);if(k>=0)a.ex.splice(k,1)});sv()})}},
  wdown:()=>{if(UI.wfrom&&UI.wfrom!=='workout'&&history.length>1)history.back();else location.replace('#train')},
- wmenu:async()=>{const a=S.active;const c=await menu('這次訓練',[['存成範本'],['全部展開'],['放棄這次訓練','danger']]);
+ wmenu:async()=>{const a=S.active;const c=await menu('這次訓練',[['存成範本','','tpl'],['全部展開','','expand'],['放棄這次訓練','danger','trash']]);
   if(c===0){tplFromW({name:a.name,ex:a.ex.map(x=>({id:x.id,block:x.block,sets:x.sets.map(s=>({r:s.r||s.pr||10,kg:s.kg||s.pk||''}))}))});toast('已存成範本')}
   else if(c===1){accordMany('act',a.ex.map((x,k)=>x.open?-1:k).filter(k=>k>=0),()=>{a.ex.forEach(x=>x.open=true);saveActive();render()})}
   else if(c===2&&await ask('放棄這次訓練？','已記錄的組都不會儲存。',[['放棄','danger'],['繼續訓練']])===0){S.active=null;saveActive(true);location.hash='train'}},
@@ -960,7 +970,7 @@ const A={
  bkexp:()=>bkExport(),
  bkimp:()=>{const f=$('#bkfile');f&&f.click()},
  sugadd:async d=>{const ts=S.profile.tpls.filter(t=>!t.sample).sort((a,b)=>(b.last||0)-(a.last||0));const e=exById(d.id);
-  const c=await menu(`把「${e.n}」加入…`,ts.map(t=>[t.name]).concat([['新範本']]));if(c==null||c<0)return;
+  const c=await menu(`把「${e.n}」加入…`,ts.map(t=>[t.name,'','tpl']).concat([['新範本',ts.length?'sep':'','plus']]));if(c==null||c<0)return;
   let t=ts[c];if(t&&t.ex.some(x=>x.id===e.id)){toast(`已經在「${t.name}」裡了`);return}if(!t){t={id:uid('t'),name:'補強 '+M[e.p[0]],last:0,ex:[]};S.profile.tpls.unshift(t)}
   const rr=doseR(e),r=e.u==='s'?rr[0]:Math.round((rr[0]+rr[1])/2);t.ex.push({id:e.id,block:'',rr,sets:[{r,kg:''},{r,kg:''},{r,kg:''}]});t.sample=false;saveProfile();render();toast(`已加入「${t.name}」`)},
  cq:d=>{let q=QS[+d.i];if(+d.i===3){const t=S.profile.tpls.slice().sort((a,b)=>(b.last||0)-(a.last||0))[0];if(t)q=`幫我把「${t.name}」這個範本壓到 45 分鐘內`}coachAsk(q)},
