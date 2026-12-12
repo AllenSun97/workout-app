@@ -246,10 +246,11 @@ body:has(#sheets .sheet) .toast{top:auto;bottom:calc(env(safe-area-inset-bottom,
 /* 選單：從按下的按鈕長出來的玻璃小卡，點外面就縮回去 */
 .popc{position:fixed;inset:0;z-index:60}
 /* 12/12 Allen：彈出選單改成半透明毛玻璃面板，每列左邊有圖示、列高加大、群組之間細分隔線（照他給的參考截圖的方向，用 App 自己的配色） */
-.pop{position:fixed;z-index:61;min-width:236px;max-width:min(310px,calc(100vw - 24px));max-height:calc(100vh - 48px);overflow:auto;padding:8px;border-radius:30px;
- background:light-dark(color-mix(in srgb,var(--dacc,#1f7a55) 7%,rgb(250 252 251/.66)),color-mix(in srgb,#b5e3c8 6%,rgb(26 36 31/.72)));
- -webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);
- box-shadow:0 18px 44px -12px light-dark(rgb(20 40 30/.22),rgb(0 0 0/.6)),0 2px 8px light-dark(rgb(20 40 30/.06),rgb(0 0 0/.3)),inset 0 0 0 .5px light-dark(rgb(255 255 255/.85),rgb(255 255 255/.12)),inset 0 1px 0 light-dark(rgb(255 255 255/.9),rgb(255 255 255/.08));outline:none}
+.pop{position:fixed;z-index:61;min-width:236px;max-width:min(310px,calc(100vw - 24px));max-height:calc(100vh - 48px);overflow:auto;padding:8px;border-radius:30px;outline:none;
+ border:1px solid transparent;
+ background:var(--gc-sheen) padding-box,linear-gradient(180deg,var(--gc-p1),var(--gc-p2)) padding-box,var(--gc-rim) border-box;
+ -webkit-backdrop-filter:var(--gc-blur);backdrop-filter:var(--gc-blur);
+ box-shadow:var(--gc-in),var(--gc-lift)}
 .pop .poph{padding:8px 16px 4px;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pop button{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 16px;border-radius:22px;font-size:16.5px;text-align:left;color:var(--ink);background:none}
 .pop button svg.i{width:23px;height:23px;flex:none}
@@ -259,7 +260,7 @@ body:has(#sheets .sheet) .toast{top:auto;bottom:calc(env(safe-area-inset-bottom,
 .pop button.danger{color:var(--bad);background:none}
 .pop button.danger:active,.pop button.danger:focus-visible{background:light-dark(rgb(184 67 47/.08),rgb(235 154 134/.10))}
 .pop .pops{display:block;height:.5px;background:light-dark(rgb(20 40 30/.14),rgb(255 255 255/.12));margin:6px 18px}
-@media(prefers-reduced-transparency:reduce){.pop{background:light-dark(#f7f9f8,#1a241f);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce){.pop{background:light-dark(#f7f9f8,#1f1f21);-webkit-backdrop-filter:none;backdrop-filter:none}}
 .sheet.swb>.shh,.sheet.swb>.shb,.sheet.swb>.shf{animation:fin .22s ease-out}
 @media (prefers-reduced-motion:reduce){.sheet,.modal,.scrim,.sheet.swb>*{animation:none}.pb i{transition:none}}
 .shh{display:grid;grid-template-columns:minmax(46px,1fr) minmax(0,auto) minmax(46px,1fr);align-items:center;gap:10px;padding:6px 16px 8px}
@@ -970,3 +971,25 @@ html:not(#_) nav.tabs .tpill{border-radius:24px}
 html:not(#_) nav.tabs::before,html:not(#_) body.hasmini nav.tabs::before{bottom:calc(0px - var(--tabb));height:calc(var(--tabb) + 2px);background:linear-gradient(to top,light-dark(var(--bg),#0c0c0d) 50%,light-dark(rgb(243 245 244/0),rgb(12 12 13/0)))}
 html:not(#_) .mini{bottom:calc(var(--tabb) + 84px);width:min(520px,calc(100% - 28px))}
 html:not(#_) .comp{bottom:calc(var(--tabb) + 84px)}
+/* ===== 12/12 Allen：清透玻璃（照他給的參考截圖）=====
+   同一種玻璃材質：模糊少一點（14px）、比較透明、亮白的邊，後面的顏色會透出來。
+   分頁列本來就是這種玻璃，選單、按鈕、卡片、提示、休息列都改成跟它一致。
+   想更透明：把下面 --gc-p1 / --gc-p2 等的透明度數字（/.xx）改小；想更霧：把 blur 的數字改大。
+   深色模式的卡片和按鈕本來就很透明，只有選單跟著換。 */
+:root{
+ --gc-blur:blur(14px) saturate(200%) brightness(1.06);
+ --gc-p1:light-dark(rgb(255 255 255/.50),rgb(52 52 56/.56));  /* 彈出選單 */
+ --gc-p2:light-dark(rgb(248 250 249/.38),rgb(26 26 28/.66));
+ --gc-rim:linear-gradient(160deg,light-dark(rgb(255 255 255/.95),rgb(255 255 255/.34)),light-dark(rgb(255 255 255/.35),rgb(255 255 255/.06)) 45%,light-dark(rgb(255 255 255/.7),rgb(255 255 255/.16)));
+ --gc-sheen:linear-gradient(172deg,light-dark(rgb(255 255 255/.55),rgb(255 255 255/.07)) 0%,transparent 30%);
+ --gc-in:inset 0 1px 1px light-dark(rgb(255 255 255/.9),rgb(255 255 255/.22)),inset 0 -1px 2px light-dark(rgb(255 255 255/.45),rgb(255 255 255/.06));
+ --gc-lift:0 1px 2px light-dark(rgb(20 40 30/.06),rgb(0 0 0/.3)),0 14px 36px -10px light-dark(rgb(20 40 30/.22),rgb(0 0 0/.6))}
+/* 卡片：字多，留多一點白；捲動時不加模糊（原本就關掉，iPhone 比較順） */
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .card,:root:not([data-theme=dark]) .tc,:root:not([data-theme=dark]) .ex,:root:not([data-theme=dark]) .list,:root:not([data-theme=dark]) .cal,:root:not([data-theme=dark]) .plist,:root:not([data-theme=dark]) .empty,:root:not([data-theme=dark]) .trow,:root:not([data-theme=dark]) .kpi>div,:root:not([data-theme=dark]) .seg{--g-f1:rgb(255 255 255/.66);--g-f2:rgb(250 252 251/.50);--g-rim:var(--gc-rim);--g-sheen:var(--gc-sheen)}}
+:root[data-theme=light] .card,:root[data-theme=light] .tc,:root[data-theme=light] .ex,:root[data-theme=light] .list,:root[data-theme=light] .cal,:root[data-theme=light] .plist,:root[data-theme=light] .empty,:root[data-theme=light] .trow,:root[data-theme=light] .kpi>div,:root[data-theme=light] .seg{--g-f1:rgb(255 255 255/.66);--g-f2:rgb(250 252 251/.50);--g-rim:var(--gc-rim);--g-sheen:var(--gc-sheen)}
+/* 浮在上面的圓鈕、切換列、次要按鈕：跟選單一樣清透 */
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .ib:not(.exh .ib),:root:not([data-theme=dark]) .accb,:root:not([data-theme=dark]) .sw{--g-f1:rgb(255 255 255/.52);--g-f2:rgb(248 250 249/.38);--g-rim:var(--gc-rim);--g-sheen:var(--gc-sheen);-webkit-backdrop-filter:var(--gc-blur);backdrop-filter:var(--gc-blur)}}
+:root[data-theme=light] .ib:not(.exh .ib),:root[data-theme=light] .accb,:root[data-theme=light] .sw{--g-f1:rgb(255 255 255/.52);--g-f2:rgb(248 250 249/.38);--g-rim:var(--gc-rim);--g-sheen:var(--gc-sheen);-webkit-backdrop-filter:var(--gc-blur);backdrop-filter:var(--gc-blur)}
+/* 提示和休息倒數：蓋在內容上，字要清楚，所以透明少一點 */
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .toast,:root:not([data-theme=dark]) .restbar{--g-f1:rgb(255 255 255/.74);--g-f2:rgb(248 250 249/.64);--g-rim:var(--gc-rim);--g-sheen:var(--gc-sheen);-webkit-backdrop-filter:var(--gc-blur);backdrop-filter:var(--gc-blur)}}
+:root[data-theme=light] .toast,:root[data-theme=light] .restbar{--g-f1:rgb(255 255 255/.74);--g-f2:rgb(248 250 249/.64);--g-rim:var(--gc-rim);--g-sheen:var(--gc-sheen);-webkit-backdrop-filter:var(--gc-blur);backdrop-filter:var(--gc-blur)}
