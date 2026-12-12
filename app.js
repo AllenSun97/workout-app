@@ -26,7 +26,6 @@ const restFor=e=>({C:150,c:120,i:75,a:60})[e.k]||90;
 const planRest=(x,s)=>s&&s.rt!=null?s.rt:(x.rest||restFor(exById(x.id)));
 function nextRow(a,i,j){const x=a.ex[i];if(x){for(let k=j+1;k<x.sets.length;k++)if(!x.sets[k].done)return [i,k];for(let k=0;k<x.sets.length;k++)if(!x.sets[k].done)return [i,k]}
  for(let k=i+1;k<a.ex.length;k++){const y=a.ex[k].sets.findIndex(z=>!z.done);if(y>=0)return [k,y]}for(let k=0;k<a.ex.length;k++){const y=a.ex[k].sets.findIndex(z=>!z.done);if(y>=0)return [k,y]}return null}
-const restLeft=r=>r.target-(Date.now()-r.at)/1000,restTxt=r=>{const v=restLeft(r);return v>0?mmss(Math.ceil(v-1e-6)):'+'+mmss(-v)};
 /* older data used one 'delts' group: map it to the split heads */
 const DELTS={delts:['fdelt','sdelt']};
 const fixMus=a=>a.flatMap(m=>DELTS[m]||[m]).filter((m,i,x)=>M[m]&&x.indexOf(m)===i);
@@ -88,7 +87,6 @@ function lastOf(id,skip){for(const w of S.workouts){if(w.id===skip)continue;cons
 const e1rm=(id,s)=>{const e=exById(id),r=+s.r||0,kg=loadKg(id,s.kg);if(!kg||!r||r>10||e.u==='s')return 0;return r===1?kg:kg*(1+r/30)};
 const canE1=e=>(e.k==='C'||e.k==='c')&&e.u!=='s';
 function bestOf(id,skip){let b=null;for(const w of S.workouts){if(w.id===skip)continue;const x=w.ex.find(x=>x.id===id);if(!x)continue;for(const s of x.sets){const v=e1rm(id,s);if(v&&(!b||v>b.v))b={v,s,w}}}return b}
-function maxReps(id,kg,skip){let b=0;for(const w of S.workouts){if(w.id===skip)continue;const x=w.ex.find(x=>x.id===id);if(!x)continue;for(const s of x.sets)if((+s.kg||0)===(+kg||0)&&(+s.r||0)>b)b=+s.r}return b}
 /* rep ranges for double progression */
 const RR=[[4,6],[6,8],[8,12],[10,15],[12,20]],RRS=[[20,40],[30,60],[45,90]];
 const rrFor=(e,r)=>{if(e.u==='s')return r<=30?[20,40]:r<=60?[30,60]:[45,90];r=+r||10;return r<=5?[4,6]:r<=8?[6,8]:r<=11?[8,12]:r<=14?[10,15]:[12,20]};
@@ -104,7 +102,7 @@ const bestSet=sets=>sets.reduce((b,s)=>((+s.kg||0)>(+b.kg||0)||((+s.kg||0)===(+b
 /* ---------- storage ---------- */
 function migrate(){const p=S.profile;p.custom=p.custom||[];p.tpls=p.tpls||[];
  p.custom.forEach(e=>{e.p=fixMus(e.p||[]);e.s=fixMus(e.s||[]);if(!e.p.length)e.p=['chest']});
- if((p.sv||0)<SV){const old=new Map(p.tpls.filter(t=>t.sample).map(t=>[t.id,t]));const nu=JSON.parse(JSON.stringify(STARTER));nu.forEach(t=>{const o=old.get(t.id);if(o)t.last=o.last||0});const ids=new Set(nu.map(t=>t.id));p.tpls=p.tpls.filter(t=>!t.sample).concat(nu);p.sv=SV}
+ if((p.sv||0)<SV){const old=new Map(p.tpls.filter(t=>t.sample).map(t=>[t.id,t]));const nu=JSON.parse(JSON.stringify(STARTER));nu.forEach(t=>{const o=old.get(t.id);if(o)t.last=o.last||0});p.tpls=p.tpls.filter(t=>!t.sample).concat(nu);p.sv=SV}
  /* 範例不能刪：少了哪個就照原本的順序補回來 */
  {const sid=new Set(STARTER.map(t=>t.id));p.tpls.forEach(t=>{if(!t.sample&&sid.has(t.id))t.id=uid('t')})}
  {const have=new Map(p.tpls.filter(t=>t.sample).map(t=>[t.id,t]));if(STARTER.some(t=>!have.has(t.id))){const ids=new Set(STARTER.map(t=>t.id));p.tpls=p.tpls.filter(t=>!t.sample).concat(STARTER.map(t=>have.get(t.id)||JSON.parse(JSON.stringify(t))),[...have.values()].filter(t=>!ids.has(t.id)))}}}
@@ -191,7 +189,6 @@ const RG=p=>p>=100?['#22b37a','#7fe3b9']:p>=60?['#e8962a','#f8d27c']:['#e5484d',
 const HL=r=>{const c=Math.cos(Math.PI/6)*r,h=r/2,f=v=>v.toFixed(2);return {d:`M${f(100-c)} ${f(100+h)}A${r} ${r} 0 0 1 ${f(100-h)} ${f(100-c)}`,g:`x1="${f(100-c)}" y1="${f(100+h)}" x2="${f(100-h)}" y2="${f(100-c)}"`}};
 const TW=21;
 const ARCR=r=>{const k=r*Math.SQRT1_2;return `M${(100-k).toFixed(2)} ${(100+k).toFixed(2)}A${r} ${r} 0 1 1 ${(100+k).toFixed(2)} ${(100+k).toFixed(2)}`};
-const recCol=p=>p>=100?'var(--ok)':p>=60?'var(--warn)':'var(--bad)';
 function weekStart(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
 function streak(){const ws=new Set(S.workouts.map(w=>weekStart(w.start)));let k=weekStart(Date.now());if(!ws.has(k)){const d=new Date(k);d.setDate(d.getDate()-7);k=d.getTime()}let n=0;while(ws.has(k)){n++;const d=new Date(k);d.setDate(d.getDate()-7);k=d.getTime()}return n}
 function curEx(a){let bi=-1,bt=0;a.ex.forEach((x,i)=>x.sets.forEach(s=>{if(s.done&&s.at>bt){bt=s.at;bi=i}}));if(bi>=0&&a.ex[bi].sets.some(s=>!s.done))return bi;const i=a.ex.findIndex(x=>x.sets.some(s=>!s.done));return i>=0?i:Math.max(0,bi)}
@@ -205,7 +202,6 @@ function vTrain(){
  const ws=weekStart(Date.now()),today=dk(Date.now());const done=new Set(S.workouts.filter(w=>w.start>=ws).map(w=>dk(w.start)));
  const days=Array.from({length:7},(_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return d});
  const wk=S.workouts.filter(w=>w.start>=ws);
- const a=S.active;
  const tp=S.profile.tpls.filter(t=>!t.sample).sort((x,y)=>(y.last||0)-(x.last||0));
  return `<div class="top home"><h1>Workout</h1><button class="ib" data-go="log" aria-label="日曆">${ic('cal')}</button><button class="ib" data-act="lplus" data-today="1" aria-label="新增訓練" aria-haspopup="menu">${ic('plus')}</button></div>
   <div class="dial"><div class="car" id="car">${slides}</div><div class="sw"${show.length<2?' data-one':''}><button data-act="car" data-d="-1" aria-label="上一個部位">${ic('back')}</button><span id="swl" data-go="recovery" data-bm="rec" role="link" style="cursor:pointer;flex:1;text-align:center" data-n="${esc(show.map(o=>M[o.k]).join('|'))}"><b>${esc(M[show[0].k])}</b>${show.length>1?' · 1/'+show.length:''}</span><button data-act="car" data-d="1" aria-label="下一個部位">${ic('next')}</button></div></div>
@@ -839,7 +835,7 @@ const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())}
 function k2iso(k){const [y,m,d]=k.split('-');return y+'-'+p2(m)+'-'+p2(d)}
 function pStart(P){const t=new Date(P.date+'T'+(P.time||'00:00')).getTime();return isNaN(t)?NaN:t}
 function lastBefore(id,t,skip){for(const w of S.workouts){if(w.id===skip||w.start>=t)continue;const x=w.ex.find(x=>x.id===id);if(x&&x.sets.length)return x.sets}return null}
-function pSets(id,t,tplSets){const prev=lastBefore(id,t,UI.P&&UI.P.id),e=exById(id),base=tplSets&&tplSets.length?tplSets:prev||[{r:'',kg:''},{r:'',kg:''},{r:'',kg:''}];
+function pSets(id,t,tplSets){const prev=lastBefore(id,t,UI.P&&UI.P.id),base=tplSets&&tplSets.length?tplSets:prev||[{r:'',kg:''},{r:'',kg:''},{r:'',kg:''}];
  return base.map((s,j)=>{const p=prev&&prev[j];const r=p?p.r:s.r,kg=p?p.kg:s.kg;return {r:r===''||r==null?'':String(r),kg:kg===''||kg==null?'':fmtKg(kg)}})}
 function pSum(x,e){const f=x.sets.filter(s=>+s.r>0),n=f.length,miss=x.sets.length-n,u=e.u==='s'?' 秒':' 下';
  if(!n)return `${x.sets.length} 組 · 還沒填`;const r=f.map(s=>+s.r),k=f.map(s=>parseFloat(s.kg)).filter(v=>v>0),lo=Math.min(...r),hi=Math.max(...r);
@@ -1010,7 +1006,7 @@ const A={
    const k0=a.ex.length-L.sel.length;setTimeout(()=>{const s=document.querySelectorAll('section.ex[data-dl="act"]'),n=s[k0];if(n){rowIn(n,420);n.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})}},60);return}
   saveActive(true);closeSheet();render();setTimeout(()=>{const s=document.querySelectorAll('.ex');const n=L.mode==='swap'?s[L.target]:s[s.length-L.sel.length];n&&n.scrollIntoView({block:'center',behavior:'smooth'})},50)}
 };
-function curTpl(){const top=ST[ST.length-1];let t=null;for(let k=ST.length-1;k>=0;k--){const r=ST[k]();if(r.cur){t=S.profile.tpls.find(x=>x.id===r.cur);break}}return t||{ex:[],name:''}}
+function curTpl(){let t=null;for(let k=ST.length-1;k>=0;k--){const r=ST[k]();if(r.cur){t=S.profile.tpls.find(x=>x.id===r.cur);break}}return t||{ex:[],name:''}}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act],[data-go]');if(!b)return;if(b.dataset.go){if(b.dataset.bm)UI.bm=b.dataset.bm;location.hash=b.dataset.go;return}const f=A[b.dataset.act];if(f){UI.anc=b;UI.kbd=ev.detail===0;if(b.dataset.act!=='scrim')ev.stopPropagation();f(b.dataset,b,ev)}});
 document.addEventListener('input',ev=>{const t=ev.target;
  if(t.id==='bkurl'){const v=t.value.trim();clearTimeout(t._t);t._t=setTimeout(()=>{const was=bkOk(BKS.url);BKS.url=v;BKS.err='';bkSave();if(bkOk(v)&&!was)BKS.since=Date.now(),bkSave();if(bkOk(v)!==was){renderSheet();if(bkOk(v))S.workouts.length?bkUp(true):bkDown(true)}},500);return}
