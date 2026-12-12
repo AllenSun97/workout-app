@@ -1,6 +1,6 @@
 if('scrollRestoration' in history)history.scrollRestoration='manual';/* 返回時瀏覽器不要自己還原捲動（會讓舊頁快照跳） */
 {
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s),RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=(n,c='i')=>`<svg class="${c}"><use href="#i-${n}"/></svg>`;
 const M={chest:'胸',lats:'背闊肌',traps:'斜方肌',lowback:'下背',fdelt:'肩膀前束',sdelt:'肩膀中束',rdelt:'肩膀後束',biceps:'二頭肌',triceps:'三頭肌',forearm:'前臂',abs:'核心',quads:'股四頭肌',hams:'腿後肌',glutes:'臀肌',abd:'外展肌',add:'內收肌',calves:'小腿',hipflex:'髖屈肌'};
@@ -43,7 +43,7 @@ T0('s-la','下肢 A','ul',[['squat',4,6],['rdl',3,8],['legext',3,12],['lcurl',3,
 T0('s-ub','上肢 B','ul',[['incdb',3,10],['csrow',3,10],['pullup',3,8],['lat',4,15],['facepull',3,15],['cohext',3,12],['hammer',3,12]]),
 T0('s-lb','下肢 B','ul',[['trapdl',3,6],['bss',3,10],['thrust',3,10],['nordic',3,6],['scalf',3,15],['hlr',3,12]])];
 const SV=3;
-const fresh=()=>({profile:{tpls:JSON.parse(JSON.stringify(STARTER)),custom:[],del:[],t:0,sv:SV},active:null,activeT:0,workouts:[]});
+const clone=o=>JSON.parse(JSON.stringify(o)),fresh=()=>({profile:{tpls:clone(STARTER),custom:[],del:[],t:0,sv:SV},active:null,activeT:0,workouts:[]});
 const S=Object.assign(fresh(),{mode:'local',uid:null,db:null,note:'只存在這台裝置的瀏覽器'});
 const UI={day:null,L:null};
 const CK='fitlog.v1';
@@ -76,11 +76,12 @@ fetch('body.json').then(r=>r.ok?r.json():null).then(j=>{if(j){BODY=j;render()}})
 const BSKIP=new Set(['hair','head','hands','feet','ankles','knees','neck','tibialis']);
 const M2S={chest:{f:['chest']},lats:{b:['upper-back']},traps:{f:['trapezius'],b:['trapezius']},lowback:{b:['lower-back']},fdelt:{f:['deltoids']},sdelt:{f:['deltoids'],b:['deltoids']},rdelt:{b:['deltoids']},biceps:{f:['biceps']},triceps:{f:['triceps'],b:['triceps']},forearm:{f:['forearm'],b:['forearm']},abs:{f:['abs','obliques']},quads:{f:['quadriceps']},hams:{b:['hamstring']},glutes:{b:['gluteal']},abd:{b:['gluteal']},add:{f:['adductors'],b:['adductors']},calves:{f:['calves'],b:['calves']},hipflex:{}};
 const S2M={f:{chest:'chest',trapezius:'traps',deltoids:'sdelt',biceps:'biceps',triceps:'triceps',forearm:'forearm',abs:'abs',obliques:'abs',quadriceps:'quads',adductors:'add',calves:'calves'},b:{trapezius:'traps',deltoids:'rdelt','upper-back':'lats',triceps:'triceps','lower-back':'lowback',forearm:'forearm',gluteal:'glutes',adductors:'add',hamstring:'hams',calves:'calves'}};
-function bodySvg(side,cls,tap){if(!BODY)return '';const f=side==='f',d=BODY[f?'front':'back'];
- return `<svg class="bm" viewBox="${f?'0 0 724 1448':'724 0 724 1448'}" aria-hidden="true"><path class="ol" d="${BODY.outline[f?0:1]}"/>${d.map(q=>{const m=S2M[side][q.s],c=BSKIP.has(q.s)?'k':(m&&cls(m))||'';return q.d.map(x=>`<path d="${x}" class="${c}"${tap&&m?` data-act="mus" data-m="${m}"`:''}/>`).join('')}).join('')}</svg>`}
+// 身體圖：pc(區塊) 回傳 [class, 額外屬性]
+function bmSvg(side,pc){if(!BODY)return '';const f=side==='f',d=BODY[f?'front':'back'];
+ return `<svg class="bm" viewBox="${f?'0 0 724 1448':'724 0 724 1448'}" aria-hidden="true"><path class="ol" d="${BODY.outline[f?0:1]}"/>${d.map(q=>{const [c,a]=pc(q);return q.d.map(x=>`<path d="${x}" class="${c}"${a}/>`).join('')}).join('')}</svg>`}
+function bodySvg(side,cls,tap){return bmSvg(side,q=>{const m=S2M[side][q.s];return [BSKIP.has(q.s)?'k':(m&&cls(m))||'',tap&&m?` data-act="mus" data-m="${m}"`:'']})}
 function exBody(e,side){const sl=ms=>new Set(ms.flatMap(m=>(M2S[m]&&M2S[m][side])||[]));const P=sl(e.p),Q=sl(e.s);
- if(!BODY)return '';const f=side==='f',d=BODY[f?'front':'back'];
- return `<svg class="bm" viewBox="${f?'0 0 724 1448':'724 0 724 1448'}" aria-hidden="true"><path class="ol" d="${BODY.outline[f?0:1]}"/>${d.map(q=>{const c=BSKIP.has(q.s)?'k':P.has(q.s)?'p':Q.has(q.s)?'s':'';return q.d.map(x=>`<path d="${x}" class="${c}"/>`).join('')}).join('')}</svg>`}
+ return bmSvg(side,q=>[BSKIP.has(q.s)?'k':P.has(q.s)?'p':Q.has(q.s)?'s':'',''])}
 const musc=e=>e.p.concat(e.s).filter((m,i,a)=>a.indexOf(m)===i).map(m=>M[m]).filter(Boolean).join('、');
 function lastOf(id,skip){for(const w of S.workouts){if(w.id===skip)continue;const x=w.ex.find(x=>x.id===id);if(x&&x.sets.length)return {w,sets:x.sets}}return null}
 /* estimated 1RM (Epley); only meaningful for compound lifts at 10 reps or fewer */
@@ -94,18 +95,18 @@ const incFor=e=>e.eq==='bw'?0:e.eq==='db'||e.eq==='kb'?2:(e.p.some(m=>m==='quads
 /* progression suggestion from the last session of this exercise */
 function progress(id,rr){const e=exById(id),p=lastOf(id);if(!p||!rr)return null;const [lo,hi]=rr;const work=p.sets.filter(s=>+s.r>0);if(!work.length)return null;
  const allTop=work.every(s=>+s.r>=hi),inc=incFor(e),kg=Math.max(...work.map(s=>+s.kg||0));
- if(allTop&&inc&&kg>0)return {up:true,kg:kg+inc,lo,txt:`上次每組都做到 ${hi} ${e.u==='s'?'秒':'下'}，這次加重到 ${fmtKg(kg+inc)} kg，從 ${lo} ${e.u==='s'?'秒':'下'}開始`};
+ if(allTop&&inc&&kg>0)return {up:true,kg:kg+inc,lo,txt:`上次每組都做到 ${hi} ${unit(e)}，這次加重到 ${fmtKg(kg+inc)} kg，從 ${lo} ${unit(e)}開始`};
  if(allTop)return {up:true,lo,txt:e.u==='s'?`上次每組都撐到 ${hi} 秒，這次每組加 10 秒`:`上次每組都做到 ${hi} 下，這次加負重或改難一點的變化`};
- return {up:false,txt:`每組都做到 ${hi} ${e.u==='s'?'秒':'下'}，下次就加重`}}
+ return {up:false,txt:`每組都做到 ${hi} ${unit(e)}，下次就加重`}}
 const bestSet=sets=>sets.reduce((b,s)=>((+s.kg||0)>(+b.kg||0)||((+s.kg||0)===(+b.kg||0)&&(+s.r||0)>(+b.r||0)))?s:b,sets[0]);
 
 /* ---------- storage ---------- */
 function migrate(){const p=S.profile;p.custom=p.custom||[];p.tpls=p.tpls||[];
  p.custom.forEach(e=>{e.p=fixMus(e.p||[]);e.s=fixMus(e.s||[]);if(!e.p.length)e.p=['chest']});
- if((p.sv||0)<SV){const old=new Map(p.tpls.filter(t=>t.sample).map(t=>[t.id,t]));const nu=JSON.parse(JSON.stringify(STARTER));nu.forEach(t=>{const o=old.get(t.id);if(o)t.last=o.last||0});p.tpls=p.tpls.filter(t=>!t.sample).concat(nu);p.sv=SV}
+ if((p.sv||0)<SV){const old=new Map(p.tpls.filter(t=>t.sample).map(t=>[t.id,t]));const nu=clone(STARTER);nu.forEach(t=>{const o=old.get(t.id);if(o)t.last=o.last||0});p.tpls=p.tpls.filter(t=>!t.sample).concat(nu);p.sv=SV}
  /* 範例不能刪：少了哪個就照原本的順序補回來 */
  {const sid=new Set(STARTER.map(t=>t.id));p.tpls.forEach(t=>{if(!t.sample&&sid.has(t.id))t.id=uid('t')})}
- {const have=new Map(p.tpls.filter(t=>t.sample).map(t=>[t.id,t]));if(STARTER.some(t=>!have.has(t.id))){const ids=new Set(STARTER.map(t=>t.id));p.tpls=p.tpls.filter(t=>!t.sample).concat(STARTER.map(t=>have.get(t.id)||JSON.parse(JSON.stringify(t))),[...have.values()].filter(t=>!ids.has(t.id)))}}}
+ {const have=new Map(p.tpls.filter(t=>t.sample).map(t=>[t.id,t]));if(STARTER.some(t=>!have.has(t.id))){const ids=new Set(STARTER.map(t=>t.id));p.tpls=p.tpls.filter(t=>!t.sample).concat(STARTER.map(t=>have.get(t.id)||clone(t)),[...have.values()].filter(t=>!ids.has(t.id)))}}}
 function cache(){try{localStorage.setItem(CK,JSON.stringify({profile:S.profile,active:S.active,activeT:S.activeT,workouts:S.workouts}))}catch(e){}}
 function loadCache(){try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c){if(c.profile)S.profile=c.profile;S.active=c.active||null;S.activeT=c.activeT||0;S.workouts=c.workouts||[]}}catch(e){}migrate()}
 const Q={};
@@ -128,11 +129,11 @@ async function connect(){
   if(got==='timeout'){S.note='雲端暫時連不上，先存在這台裝置';render();return}
   const [p,a,ws]=got;S.mode='db';
   const dp=p.exists?p.data():null;
-  if(dp&&(dp.t||0)>=(S.profile.t||0))S.profile=JSON.parse(JSON.stringify(dp));else if(S.profile.t)put('profile',S.profile);migrate();
+  if(dp&&(dp.t||0)>=(S.profile.t||0))S.profile=clone(dp);else if(S.profile.t)put('profile',S.profile);migrate();
   const da=a.exists?a.data():null;
-  if(da&&(da.t||0)>=S.activeT){S.active=da.a?JSON.parse(JSON.stringify(da.a)):null;S.activeT=da.t||0}else if(S.activeT)put('active',{a:S.active,t:S.activeT});
+  if(da&&(da.t||0)>=S.activeT){S.active=da.a?clone(da.a):null;S.activeT=da.t||0}else if(S.activeT)put('active',{a:S.active,t:S.activeT});
   const del=new Set(S.profile.del||[]);const map=new Map();
-  ws.docs.forEach(d=>{const w=JSON.parse(JSON.stringify(d.data()));w.id=d.id;if(!del.has(w.id))map.set(w.id,w)});
+  ws.docs.forEach(d=>{const w=clone(d.data());w.id=d.id;if(!del.has(w.id))map.set(w.id,w)});
   S.workouts.forEach(w=>{if(del.has(w.id))return;const r=map.get(w.id);if(!r||(w.t||0)>(r.t||0)){map.set(w.id,w);put(w.id,Object.assign({kind:'w'},w))}});
   S.workouts=[...map.values()].sort((x,y)=>y.start-x.start);
   S.note='已同步到你的 Claude 帳號，換裝置也看得到';cache();render();
@@ -202,7 +203,7 @@ function vTrain(){
  const ws=weekStart(Date.now()),today=dk(Date.now());const done=new Set(S.workouts.filter(w=>w.start>=ws).map(w=>dk(w.start)));
  const days=Array.from({length:7},(_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return d});
  const wk=S.workouts.filter(w=>w.start>=ws);
- const tp=S.profile.tpls.filter(t=>!t.sample).sort((x,y)=>(y.last||0)-(x.last||0));
+ const tp=S.profile.tpls.filter(t=>!t.sample).sort(byLast);
  return `<div class="top home"><h1>Workout</h1><button class="ib" data-go="log" aria-label="日曆">${ic('cal')}</button><button class="ib" data-act="lplus" data-today="1" aria-label="新增訓練" aria-haspopup="menu">${ic('plus')}</button></div>
   <div class="dial"><div class="car" id="car">${slides}</div><div class="sw"${show.length<2?' data-one':''}><button data-act="car" data-d="-1" aria-label="上一個部位">${ic('back')}</button><span id="swl" data-go="recovery" data-bm="rec" role="link" style="cursor:pointer;flex:1;text-align:center" data-n="${esc(show.map(o=>M[o.k]).join('|'))}"><b>${esc(M[show[0].k])}</b>${show.length>1?' · 1/'+show.length:''}</span><button data-act="car" data-d="1" aria-label="下一個部位">${ic('next')}</button></div></div>
  <div class="kpi"><div><span>連續週數</span><b>${streak()}<em>週</em></b></div><div><span>本週訓練</span><b>${wk.length}<em>次</em></b></div><div><span>本週總量 (kg)</span><b>${fmtVol(wk.reduce((s,w)=>s+vol(w),0))}</b></div></div>
@@ -321,9 +322,9 @@ const RULES=`你是專業健身教練，也是運動科學博士，在使用者�
 ・拉與推的組數約 1：1；股四頭與腿後組數比不超過約 1.5。`;
 function coachData(){const p=S.profile,v=weekVol(),rec=recovery(),now=Date.now();
  const e1={};S.workouts.filter(w=>w.start>=now-90*DAY).slice().reverse().forEach(w=>w.ex.forEach(x=>{const e=exById(x.id);if(!canE1(e))return;const b=Math.max(0,...x.sets.map(s=>e1rm(x.id,s)));if(!b)return;(e1[e.n]=e1[e.n]||[]).push(fmtD(w.start)+' '+Math.round(b))}));
- const tp=p.tpls.slice().sort((a,b)=>(b.last||0)-(a.last||0));
+ const tp=p.tpls.slice().sort(byLast);
  return {today:fmtD(now),profile:{bodyweight_kg:p.bw||'未填',goal:p.goal||'未填',experience:p.yrs||'未填',injuries:p.inj||'無'},
-  workouts_last_28_days:wIn(28).slice(0,24).map(w=>({date:fmtD(w.start),minutes:Math.round(((w.end||w.start)-w.start)/6e4),exercises:w.ex.map(x=>{const e=exById(x.id);return e.n+'：'+x.sets.map(s=>s.kg!==''&&+s.kg>0?`${s.r}${e.u==='s'?'秒':''}×${fmtKg(s.kg)}kg`:`${s.r}${e.u==='s'?'秒':'下'}`).join('、')})})),
+  workouts_last_28_days:wIn(28).slice(0,24).map(w=>({date:fmtD(w.start),minutes:Math.round(((w.end||w.start)-w.start)/6e4),exercises:w.ex.map(x=>{const e=exById(x.id);return e.n+'：'+x.sets.map(s=>s.kg!==''&&+s.kg>0?`${s.r}${e.u==='s'?'秒':''}×${fmtKg(s.kg)}kg`:`${s.r}${unit(e)}`).join('、')})})),
   weekly_effective_sets:enough()?VK.map(m=>`${M[m]} ${fmtKg(Math.round(v[m]*10)/10)} 組（建議 ${VOL[m][0]}–${VOL[m][1]}，${VST[vstat(m,v[m])]}）`):'近兩週少於 2 次訓練，資料不足',
   recovery:MK.filter(m=>rec[m].pct<100).map(m=>`${M[m]} ${rec[m].pct}%，約 ${rec[m].left} 小時後恢復`),
   balance_4_weeks:(balance()||[]).map(b=>`${b.n}：${b.v}（${b.s==='ok'?'OK':'需要調整'}）`),
@@ -400,7 +401,7 @@ function restoreFrom(d,quiet){if(!d||d.app!=='fitlog'||!Array.isArray(d.workouts
  for(const w of d.workouts){if(!w||!w.id||del.has(w.id))continue;const o=map.get(w.id);if(!o||(w.t||0)>(o.t||0)){map.set(w.id,w);n++;put(w.id,Object.assign({kind:'w'},w))}}
  for(const id of del)if(map.has(id)){map.delete(id);put(id,DEL);n++}
  S.workouts=[...map.values()].sort((x,y)=>y.start-x.start);
- let pc=false;if(d.profile&&(d.profile.t||0)>(S.profile.t||0)){S.profile=JSON.parse(JSON.stringify(d.profile));migrate();pc=true}
+ let pc=false;if(d.profile&&(d.profile.t||0)>(S.profile.t||0)){S.profile=clone(d.profile);migrate();pc=true}
  const dl=S.profile.del||[];if(del.size>dl.length){S.profile.del=[...del];pc=true}if(pc)put('profile',S.profile);
  if(n||pc){cache();render()}return n}
 async function bkDown(first){if(!bkOk(BKS.url)){toast('先貼上 Apps Script 的網址');return}
@@ -451,7 +452,7 @@ function vWorkout(){
  const a=S.active;restFix(a);let html='',blk=null;
  a.ex.forEach((x,i)=>{
   if((x.block||'')!==blk){blk=x.block||'';if(blk)html+=`<div class="blk">${esc(blk)}</div>`}
-  const e=exById(x.id),prev=lastOf(x.id),rr=x.rr||rrFor(e,prev?prev.sets[0].r:10),pg=progress(x.id,rr),un=e.u==='s'?'秒':'下';
+  const e=exById(x.id),prev=lastOf(x.id),rr=x.rr||rrFor(e,prev?prev.sets[0].r:10),pg=progress(x.id,rr),un=unit(e);
   html+=`<section class="ex dgi" data-dl="act" data-di="${i}"><div class="exh" data-dh><button style="display:flex;align-items:center;gap:14px;flex:1;text-align:left" data-act="toggle" data-e="${i}" aria-expanded="${!!x.open}">${thumb(e)}<div class="t"><b>${esc(e.n)}</b><div class="dash">${x.sets.map(s=>`<i class="${s.done?'d':''}"></i>`).join('')}</div>${!x.open&&prev?`<small>上次：${fmtSet(bestSet(prev.sets),e)}</small>`:''}</div></button><button class="ib" style="box-shadow:none;background:none" data-act="exmenu" data-e="${i}" aria-label="動作選項">${ic('more')}</button></div>`;
   if(x.open){
    html+=`<div class="sets"><div class="hint ${pg&&pg.up?'up':''}"><button class="rrb" data-act="rrcyc" data-e="${i}" aria-label="目標次數範圍，按一下更換">${rr[0]}–${rr[1]} ${un}</button><span>${pg?esc(pg.txt):`第一次做：選一個剛好能做 ${rr[1]} ${un}的${e.u==='s'?'難度':'重量'}`}</span></div><div class="sr hd"><span>組</span><span>休息</span><span>${e.u==='s'?'秒數':'次數'}</span><span>kg</span><span>${ic('check')}</span></div>${x.sets.map((s,j)=>`<div class="sr ${s.done?'d':''}"><span class="sn">${j+1}</span>${restCell(a,x,s,i,j)}<input id="r-${i}-${j}" inputmode="numeric" pattern="[0-9]*" data-in="r" data-e="${i}" data-s="${j}" value="${esc(s.r)}" placeholder="${esc(s.pr??'')}" aria-label="第 ${j+1} 組次數"><input id="k-${i}-${j}" inputmode="decimal" data-in="kg" data-e="${i}" data-s="${j}" value="${esc(s.kg)}" placeholder="${esc(s.pk??'')}" aria-label="第 ${j+1} 組重量"><button class="ck" data-act="check" data-e="${i}" data-s="${j}" aria-label="完成第 ${j+1} 組">${ic('check')}</button></div>`).join('')}
@@ -483,7 +484,7 @@ function pageOut(from,to,main){
  document.querySelectorAll('.pgx,.pgf,.pgbg,.pgdim').forEach(g=>g.remove());
  SCR[from]=window.scrollY;if(from==='workout'&&!S.active)delete SCR.workout;
  // mid-transition (page still faded) or reduced motion: no snapshot, or it would flash a full-opacity copy
- if(matchMedia('(prefers-reduced-motion:reduce)').matches||/\bp-/.test(main.className))return kind;
+ if(RM()||/\bp-/.test(main.className))return kind;
  const b=main.getBoundingClientRect(),g=main.cloneNode(true);
  const vals=[...main.querySelectorAll('input')].map(i=>i.value);
  g.querySelectorAll('input').forEach((i,k)=>i.setAttribute('value',vals[k]));
@@ -552,7 +553,7 @@ function render(){
 let pillAt=null,pillT=0;
 function movePill(instant){const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpill'),a=nav&&nav.querySelector('a.on');if(!p||!a)return;if(!a.offsetWidth){pillAt=null;return}
  const x1=a.offsetLeft,y=a.offsetTop,w=a.offsetWidth,h=a.offsetHeight,set=(x,ww,sy)=>{p.style.setProperty('--px',x+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',ww+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psy',sy)};
- clearTimeout(pillT);const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ clearTimeout(pillT);const rm=RM();
  if(instant||pillAt===null||rm||Math.abs(pillAt-x1)<1){p.classList.add('nt');set(x1,w,1);p.offsetWidth;p.classList.remove('nt');pillAt=x1;return}
  const x0=pillAt;if(Math.abs(x1-x0)<=w+8){set(x1,w,1);pillAt=x1;return}p.classList.add('st');set(Math.min(x0,x1),Math.abs(x1-x0)+w,.88);pillAt=x1;
  pillT=setTimeout(()=>{p.classList.remove('st');set(x1,w,1)},160)}
@@ -618,9 +619,9 @@ function renderSheet(){const box=$('#sheets'),n=ST.length,n0=box._n||0,k0=box._k
   const sh0=sh.offsetHeight;if(sh._ha){sh._ha.cancel();sh._ha=null}sh.setAttribute('aria-label',top.title);sh.querySelector('.shh').innerHTML=hd;const b=sh.querySelector('.shb'),hx=[...b.querySelectorAll('*')].filter(e=>e.scrollLeft>0).map(e=>[e.className,[...b.getElementsByClassName(e.className.split(' ')[0])].indexOf(e),e.scrollLeft]);b.innerHTML=top.body;hx.forEach(([c,i,x])=>{const e=c&&b.getElementsByClassName(c.split(' ')[0])[i];if(e)e.scrollLeft=x});let ft=sh.querySelector('.shf');
   if(top.foot){if(!ft){ft=document.createElement('div');ft.className='shf';sh.appendChild(ft)}ft.innerHTML=top.foot}else if(ft)ft.remove();
   /* 內容變多變少時，表單高度順順地長高／縮回，不要一下跳上去 */
-  const sh1=sh.offsetHeight;if(k==='sh'&&Math.abs(sh1-sh0)>2&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const ly=[...sh.children];ly.forEach(e=>e.style.willChange='transform');sh._ha=sh.animate([{height:sh0+'px'},{height:sh1+'px'}],{duration:440,easing:'cubic-bezier(.32,.72,0,1)'});const un=()=>ly.forEach(e=>e.style.willChange='');sh._ha.finished.then(un,un)}
+  const sh1=sh.offsetHeight;if(k==='sh'&&Math.abs(sh1-sh0)>2&&!RM()){const ly=[...sh.children];ly.forEach(e=>e.style.willChange='transform');sh._ha=sh.animate([{height:sh0+'px'},{height:sh1+'px'}],{duration:440,easing:'cubic-bezier(.32,.72,0,1)'});const un=()=>ly.forEach(e=>e.style.willChange='');sh._ha.finished.then(un,un)}
   if(f&&document.getElementById(f))document.getElementById(f).focus({preventScroll:true});return}
- const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(n>n0||rep)UI.shAt=performance.now();
+ const rm=RM();if(n>n0||rep)UI.shAt=performance.now();
  document.querySelectorAll('.shg').forEach(g=>g.remove());
  const gU=sh&&(n>n0||rep)&&n0?shGhost(box,false):null,gO=sh&&n<n0&&!rm&&!UI.shSkip?shGhost(box,true):null;UI.shSkip=false;
  if(!n){box.innerHTML='';box._sc=[];box._k=null;document.body.style.overflow=''}
@@ -653,7 +654,7 @@ function liveSr(key,i){return [...document.querySelectorAll(`section.ex[data-dl=
 function lastSr(key,i){const l=liveSr(key,i);return l[l.length-1]||null}
 function accord(key,i,fn){grow(`section.ex[data-dl="${key}"][data-di="${i}"]`,1,fn)}
 function grow(q,keep,fn){const o=document.querySelector(q),h0=o?o.offsetHeight:0,old=o?[...o.children].slice(keep).map(e=>e.cloneNode(true)):[];fn();
- const el=document.querySelector(q);if(!el||!o||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const h1=el.offsetHeight;if(Math.abs(h1-h0)<2)return;
+ const el=document.querySelector(q);if(!el||!o||RM())return;const h1=el.offsetHeight;if(Math.abs(h1-h0)<2)return;
  const T={duration:420,easing:'cubic-bezier(.32,.72,0,1)'};el.style.overflow='hidden';
  /* 下面被推動的區塊先各自成層：動畫中只移動位置、不用每格重畫（手機上才跑得到滿 fps） */
  const mov=[];for(let n=el;n&&n.parentElement&&!n.matches('#main,.shb');n=n.parentElement){let x=n.nextElementSibling;while(x&&mov.length<40){const r=x.getBoundingClientRect();if(r.top>innerHeight*1.6)break;if(r.bottom>-100)mov.push(x);x=x.nextElementSibling}}
@@ -661,7 +662,7 @@ function grow(q,keep,fn){const o=document.querySelector(q),h0=o?o.offsetHeight:0
  const nw=[...el.children].slice(keep);nw.forEach(c=>c.animate([{opacity:0,translate:'0 -6px'},{opacity:1,translate:'0 0'}],{duration:320,delay:70,easing:'ease-out',fill:'backwards'}));
  if(h1<h0){if(!el.offsetHeight)el.style.display='flow-root';old.forEach(c=>{c.inert=true;c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.classList.add('acg');el.appendChild(c);c.animate([{opacity:1},{opacity:0}],{duration:120,easing:'ease-out',fill:'forwards'})})}
  const a=el.animate([{height:h0+'px'},{height:h1+'px'}],{...T,fill:'forwards'}),fin=()=>{el.querySelectorAll('.acg').forEach(c=>c.remove());el.style.overflow='';el.style.display='';mov.forEach(e=>e.style.willChange='');a.cancel()};a.finished.then(fin,()=>{el.querySelectorAll('.acg').forEach(c=>c.remove());el.style.overflow='';el.style.display='';mov.forEach(e=>e.style.willChange='')})}
-const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,IOS='cubic-bezier(.32,.72,0,1)';
+const IOS='cubic-bezier(.32,.72,0,1)';
 /* 好幾張卡片同時展開／收合（例如做完一個動作自動換下一個、全部展開） */
 function accordMany(key,ids,fn){ids.reduceRight((f,i)=>()=>accord(key,i,f),fn)()}
 /* 一列消失：先把高度收到 0 再改資料，下面的東西跟著順順地往上補 */
@@ -715,7 +716,7 @@ function dgEnd(cancel){const d=DG.on;if(!d)return;if(!cancel)dgLayout();DG.on=nu
  DG.sup=true;setTimeout(()=>DG.sup=false,350);const mv=!cancel&&d.to!==d.from,gap=d.step-d.R[d.from].h;let off=0;
  if(mv){if(d.to>d.from)for(let j=d.from+1;j<=d.to;j++)off+=d.R[j].h+gap;else for(let j=d.to;j<d.from;j++)off-=d.R[j].h+gap}
  const fin=()=>{document.body.classList.remove('dg-col');document.querySelectorAll('.dg-pad').forEach(e=>e.remove());d.all.forEach(e=>{e.classList.remove('dg-sib','dg-on');e.style.transform='';e.style.transition=''});if(mv)dgCommit(d.key,d.from,d.to,d.it)};
- if(matchMedia('(prefers-reduced-motion:reduce)').matches)return fin();
+ if(RM())return fin();
  d.it.style.transition='transform .24s cubic-bezier(.32,.72,0,1),scale .24s cubic-bezier(.32,.72,0,1),box-shadow .24s';d.it.style.transform=`translateY(${off}px)`;d.it.classList.add('dg-drop');setTimeout(fin,240)}
 document.addEventListener('pointerdown',ev=>{if(ev.button>0||DG.on)return;const h=ev.target.closest('[data-dh]');if(!h||ev.target.closest('input,select,textarea'))return;
  clearTimeout(DG.t);const x=ev.clientX,y=ev.clientY,pid=ev.pointerId;DG.p={x,y};DG.t=setTimeout(()=>{DG.t=0;dgStart(h,x,y,pid)},420)});
@@ -754,7 +755,7 @@ function wheelPick(sec,anc){return new Promise(res=>{const m=$('#modal'),H=40,mm
  m.querySelector('.wp').addEventListener('keydown',e=>{if(e.key==='Escape')done(null)});m.querySelector('.wpok').focus({preventScroll:true});
 })}
 function menu(title,items){return new Promise(res=>{
- const anc=UI.anc&&UI.anc.isConnected?UI.anc:null,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const anc=UI.anc&&UI.anc.isConnected?UI.anc:null,rm=RM();
  document.querySelectorAll('.popc,.pop').forEach(e=>e.remove());
  const c=document.createElement('div'),p=document.createElement('div');c.className='popc';p.className='pop';p.setAttribute('role','menu');p.setAttribute('aria-label',title);
  /* 12/12：每列可帶圖示（第三個值），class 有 sep 時在這列上面加分隔線；第一個 danger 上面也自動加 */
@@ -792,6 +793,10 @@ function toast(t,ms,icon){const old=document.querySelectorAll('.toast:not(.out)'
 /* ---------- workout actions ---------- */
 function mkSets(id,tplSets,rr){const prev=lastOf(id);const base=tplSets&&tplSets.length?tplSets:(prev?prev.sets:[{r:10,kg:''},{r:10,kg:''},{r:10,kg:''}]);const pg=rr&&progress(id,rr);
  return base.map((s,j)=>{const p=prev&&prev.sets[j];let pr=p?p.r:(s.r??''),pk=p?(p.kg!==''&&p.kg!=null?fmtKg(p.kg):''):(s.kg!==''&&s.kg!=null?fmtKg(s.kg):'');if(pg&&pg.up&&pg.kg){pk=fmtKg(pg.kg);pr=pg.lo}return {r:'',kg:'',pr,pk,done:false,at:0,rest:null}})}
+const unit=e=>e.u==='s'?'秒':'下',numIn=v=>v.replace(',','.').replace(/[^0-9.]/g,''),
+ byLast=(a,b)=>(b.last||0)-(a.last||0),tplsUsed=()=>S.profile.tpls.filter(t=>t.ex.length).sort((x,y)=>byLast(x,y)||(x.sample-y.sample)),
+ nextRR=(e,cur)=>{const o=e.u==='s'?RRS:RR,k=o.findIndex(r=>r[0]===cur[0]&&r[1]===cur[1]);return o[(k+1)%o.length]},
+ reTarget=(r,v)=>{r.target=v;r.beeped=(Date.now()-r.at)/1000>v};
 const newEx=(id,block,sets,rr0,open)=>{const e=exById(id),prev=lastOf(id),rr=rr0||rrFor(e,(sets&&sets[0]&&sets[0].r)||(prev&&prev.sets[0].r)||(e&&e.k==='i'?12:10));return {id,block:block||'',rest:restFor(e),rr,open:!!open,sets:mkSets(id,sets,rr)}};
 async function start(name,ex,tpl){
  if(S.active){const c=await ask('已有進行中的訓練',`「${esc(S.active.name)}」還沒結束。`,[['回到目前的訓練','dark'],['放棄它，開始新的'],['取消']]);if(c===0){location.hash='workout';return}if(c===2)return}
@@ -847,7 +852,7 @@ function pNew(k){const today=isoD(Date.now());let date=k?k2iso(k):today;if(date>
 function pEdit(id){const w=S.workouts.find(w=>w.id===id);if(!w)return;
  UI.P={id:w.id,name:w.name,tpl:w.tpl||null,date:isoD(w.start),time:hm(w.start),min:String(Math.max(1,Math.round(((w.end||w.start)-w.start)/6e4))),ex:w.ex.map(x=>({id:x.id,block:x.block||'',rr:x.rr,sets:x.sets.map(s=>({r:String(s.r??''),kg:s.kg===''||s.kg==null?'':fmtKg(s.kg),rest:s.rest}))}))};openSheet(shPast)}
 function shPast(){const P=UI.P,today=isoD(Date.now()),t0=pStart(P);
- const tp=S.profile.tpls.filter(t=>t.ex.length).sort((x,y)=>(y.last||0)-(x.last||0)||(x.sample-y.sample));
+ const tp=tplsUsed();
  const exh=P.ex.map((x,i)=>{const e=exById(x.id),un=e.u==='s'?'秒數':'次數';return `<section class="ex dgi" data-dl="past" data-di="${i}"><div class="exh" data-dh><button class="tb" style="border-radius:16px" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><button class="t ptg" data-act="ptog" data-e="${i}" aria-expanded="${!!x.open}"><b>${esc(e.n)}</b><small>${x.open?esc(e.p.map(m=>M[m]).join('、')):esc(pSum(x,e))}</small>${ic('next','i chv')}</button><button class="del" data-act="pexdel" data-i="${i}" aria-label="移除 ${esc(e.n)}">${ic('x')}</button></div>
   ${x.open?`<div class="sets"><div class="sr p hd"><span>組</span><span>${un}</span><span>kg</span></div>${x.sets.map((s,j)=>`<div class="sr p"><span class="sn">${j+1}</span><input id="pr-${i}-${j}" inputmode="numeric" pattern="[0-9]*" data-pin="r" data-e="${i}" data-s="${j}" value="${esc(s.r)}" placeholder="0" aria-label="${esc(e.n)} 第 ${j+1} 組${un}"><input id="pk-${i}-${j}" inputmode="decimal" data-pin="kg" data-e="${i}" data-s="${j}" value="${esc(s.kg)}" placeholder="${e.eq==='bw'?'徒手':'–'}" aria-label="${esc(e.n)} 第 ${j+1} 組重量"></div>`).join('')}
   <div class="sf"><button data-act="paddset" data-e="${i}">新增一組</button>${x.sets.length>1?`<button data-act="pdelset" data-e="${i}">刪除一組</button>`:''}</div></div>`:''}</section>`}).join('');
@@ -888,10 +893,10 @@ function shWorkout(id,fresh){
 function shTpl(id){
  const t=S.profile.tpls.find(t=>t.id===id);if(!t)return {title:'範本',body:'<div class="empty">找不到這個範本。</div>'};
  if(t.sample){const pr=PROG[t.prog];return {title:'範例範本',body:`<h3 class="tsh">${esc(t.name)}</h3><p class="pmsg">範例是固定的公式，不能直接修改。想調整，就按下方<span style="white-space:nowrap">「另存成我的範本」</span>改自己那份。</p>${pr?`<p class="mute" style="font-size:13px;margin:var(--space-s) 4px 0">${esc(pr[0])}：${esc(pr[1])}</p>`:''}
- ${t.ex.map(x=>{const e=exById(x.id),rr=x.rr||rrFor(e,x.sets[0]&&x.sets[0].r);return `<div class="trow"><button class="tb" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${esc(e.p.map(m=>M[m]).join('、'))} · <b class="tro">${x.sets.length} 組 · ${rr[0]}–${rr[1]} ${e.u==='s'?'秒':'下'}</b></span></div></div>`}).join('')}`,
+ ${t.ex.map(x=>{const e=exById(x.id),rr=x.rr||rrFor(e,x.sets[0]&&x.sets[0].r);return `<div class="trow"><button class="tb" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${esc(e.p.map(m=>M[m]).join('、'))} · <b class="tro">${x.sets.length} 組 · ${rr[0]}–${rr[1]} ${unit(e)}</b></span></div></div>`}).join('')}`,
  foot:`<button class="big dark" style="width:100%" data-act="tstart">開始訓練</button><button class="big" style="width:100%;margin-top:6px;background:var(--tile)" data-act="tcopy">另存成我的範本</button>`,cur:t.id}}
  return {title:'範本',body:`<label class="fld">名稱<input id="tname" data-id="${esc(t.id)}" value="${esc(t.name)}"></label>
- ${t.ex.map((x,i)=>{const e=exById(x.id),rr=x.rr||rrFor(e,x.sets[0]&&x.sets[0].r);return `<div class="trow dgi" data-dl="tpl" data-di="${i}" data-dh><button class="tb" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${esc(e.p.map(m=>M[m]).join('、'))}${x.block?' · '+esc(x.block):''}</span><div><div class="step"><button data-act="tset" data-i="${i}" data-d="-1" aria-label="少一組">−</button><span>${x.sets.length} 組</span><button data-act="tset" data-i="${i}" data-d="1" aria-label="多一組">＋</button></div><button class="rrb" data-act="trr" data-i="${i}" aria-label="目標次數範圍，按一下更換">${rr[0]}–${rr[1]} ${e.u==='s'?'秒':'下'}</button></div></div><button class="sm" data-act="tdel" data-i="${i}" aria-label="移除">${ic('x')}</button></div>`}).join('')||'<div class="empty">還沒有動作</div>'}${t.ex.length>1?'<p class="mute" style="font-size:12.5px;margin:var(--space-xs) 6px 0">長按動作可以拖曳排序</p>':''}
+ ${t.ex.map((x,i)=>{const e=exById(x.id),rr=x.rr||rrFor(e,x.sets[0]&&x.sets[0].r);return `<div class="trow dgi" data-dl="tpl" data-di="${i}" data-dh><button class="tb" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${esc(e.p.map(m=>M[m]).join('、'))}${x.block?' · '+esc(x.block):''}</span><div><div class="step"><button data-act="tset" data-i="${i}" data-d="-1" aria-label="少一組">−</button><span>${x.sets.length} 組</span><button data-act="tset" data-i="${i}" data-d="1" aria-label="多一組">＋</button></div><button class="rrb" data-act="trr" data-i="${i}" aria-label="目標次數範圍，按一下更換">${rr[0]}–${rr[1]} ${unit(e)}</button></div></div><button class="sm" data-act="tdel" data-i="${i}" aria-label="移除">${ic('x')}</button></div>`}).join('')||'<div class="empty">還沒有動作</div>'}${t.ex.length>1?'<p class="mute" style="font-size:12.5px;margin:var(--space-xs) 6px 0">長按動作可以拖曳排序</p>':''}
  <button class="big ghost" data-act="tadd">${ic('plus')} 新增動作</button>`,
  foot:`<button class="big dark" style="width:100%" data-act="tstart" ${t.ex.length?'':'disabled'}>開始訓練</button><button class="big danger" style="width:100%;margin-top:6px" data-act="tremove">刪除範本</button>`,cur:t.id};
 }
@@ -914,7 +919,7 @@ const A={
  lplus:async d=>{const today=isoD(Date.now()),k=d&&d.today?null:UI.day,past=!!k&&k2iso(k)<today,lb=past?k.split('-').slice(1).join('/'):'';
   const c=await menu(past?`${lb} 的訓練`:'今天',past?[[`補登空白訓練`,'','hist'],['從範本補登','','tpl']]:[['開始空白訓練','','bb'],['從範本開始','','tpl']]);
   if(c===0){past?pNew(k):A.blank();return}if(c!==1)return;
-  const tp=S.profile.tpls.filter(t=>t.ex.length).sort((x,y)=>(y.last||0)-(x.last||0)||(x.sample-y.sample));
+  const tp=tplsUsed();
   if(!tp.length){location.hash='plans';return}
   const j=await menu(past?`用哪個範本補登 ${lb}`:'用哪個範本開始',tp.map(t=>[t.name,'','tpl']).concat([['看全部範本','sep','list']]));if(j==null||j<0)return;
   if(j===tp.length){location.hash='plans';return}const t=tp[j];
@@ -937,13 +942,13 @@ const A={
  check:d=>check(+d.e,+d.s),
  addset:d=>{const x=S.active.ex[+d.e],l=x.sets[x.sets.length-1]||{};x.sets.push({r:'',kg:'',pr:l.r||l.pr||'',pk:l.kg||l.pk||'',done:false,at:0,rest:null});saveActive();render();rowIn(lastSr('act',d.e))},
  delset:d=>{const x=S.active.ex[+d.e];if(x.sets.length>1){const el=lastSr('act',d.e);x.sets.pop();saveActive();rowOut(el,()=>{if(el)el._done=1;if(!busySr())render()})}},
- resttime:async d=>{const i=+d.e,x=S.active.ex[i],v=await wheelPick(x.rest||90,UI.anc);if(v==null||!S.active)return;x.rest=v;const r=S.active.rest;if(r&&r.e===i){r.target=v;r.beeped=(Date.now()-r.at)/1000>v}saveActive();render()},
+ resttime:async d=>{const i=+d.e,x=S.active.ex[i],v=await wheelPick(x.rest||90,UI.anc);if(v==null||!S.active)return;x.rest=v;const r=S.active.rest;if(r&&r.e===i)reTarget(r,v);saveActive();render()},
  restcell:async d=>{const a=S.active,i=+d.e,j=+d.s,x=a.ex[i],s=x.sets[j],r=a.rest,isR=r&&r.i===i&&r.j===j;
   if(s.done){const v=await wheelPick(s.rest!=null?s.rest:planRest(x,s),UI.anc);if(v==null||!S.active)return;s.rest=v;saveActive();render();return}
   const v=await wheelPick(isR?r.target:planRest(x,s),UI.anc);if(v==null||!S.active)return;
-  for(let k=j;k<x.sets.length;k++)if(!x.sets[k].done)x.sets[k].rt=v;x.rest=v;const R=S.active.rest;if(R&&R.i===i&&R.j>=j){R.target=v;R.beeped=(Date.now()-R.at)/1000>v}saveActive();render()},
- restpick:async()=>{const r=S.active&&S.active.rest;if(!r)return;const v=await wheelPick(r.target);if(v==null||!S.active||S.active.rest!==r)return;r.target=v;r.beeped=(Date.now()-r.at)/1000>v;const x=r.e!=null&&S.active.ex[r.e];if(x)x.rest=v;saveActive();render()},
- restadj:d=>{const r=S.active.rest;r.target=Math.max(5,r.target+ +d.d);const x=r.e!=null&&S.active.ex[r.e];if(x)x.rest=r.target;r.beeped=(Date.now()-r.at)/1000>r.target;saveActive();render()},
+  for(let k=j;k<x.sets.length;k++)if(!x.sets[k].done)x.sets[k].rt=v;x.rest=v;const R=S.active.rest;if(R&&R.i===i&&R.j>=j)reTarget(R,v);saveActive();render()},
+ restpick:async()=>{const r=S.active&&S.active.rest;if(!r)return;const v=await wheelPick(r.target);if(v==null||!S.active||S.active.rest!==r)return;reTarget(r,v);const x=r.e!=null&&S.active.ex[r.e];if(x)x.rest=v;saveActive();render()},
+ restadj:d=>{const r=S.active&&S.active.rest;if(!r)return;reTarget(r,Math.max(5,r.target+ +d.d));const x=r.e!=null&&S.active.ex[r.e];if(x)x.rest=r.target;saveActive();render()},
  restskip:()=>{S.active.rest=null;saveActive();render()},
  addex:()=>openLib('w'),
  exmenu:async d=>{const i=+d.e,a=S.active;const c=await menu(exById(a.ex[i].id).n,[['動作說明','','info'],['上移','','up'],['下移','','down'],['更換動作','','swap'],['刪除這個動作','danger','trash']]);
@@ -964,8 +969,8 @@ const A={
  delw:async d=>{if(await ask('刪除這筆紀錄？','刪除後無法復原。',[['刪除','danger'],['取消']])!==0)return;const dw=S.workouts.find(w=>w.id===d.id);S.workouts=S.workouts.filter(w=>w.id!==d.id);if(dw)redoPR(dw.ex.map(x=>x.id),dw.start);(S.profile.del=S.profile.del||[]).push(d.id);saveProfile();put(d.id,DEL);ST.length=0;render();toast('已刪除')},
  tset:d=>{const t=curTpl(),x=t.ex[+d.i];if(t.sample)return;if(+d.d>0){const l=x.sets[x.sets.length-1]||{r:10,kg:''};x.sets.push({r:l.r,kg:l.kg})}else if(x.sets.length>1)x.sets.pop();saveProfile();render()},
  tdel:d=>{const t=curTpl();if(t.sample)return;const y=t.ex[+d.i];rowOut(document.querySelector(`.trow[data-dl="tpl"][data-di="${d.i}"]`),()=>{const k=t.ex.indexOf(y);if(k<0)return;t.ex.splice(k,1);saveProfile();render()})},
- trr:d=>{const t=curTpl();if(t.sample)return;const x=t.ex[+d.i],e=exById(x.id),o=e.u==='s'?RRS:RR,cur=x.rr||rrFor(e,x.sets[0]&&x.sets[0].r),k=o.findIndex(r=>r[0]===cur[0]&&r[1]===cur[1]);x.rr=o[(k+1)%o.length];saveProfile();render()},
- rrcyc:d=>{const x=S.active.ex[+d.e],e=exById(x.id),o=e.u==='s'?RRS:RR,cur=x.rr||rrFor(e,10),k=o.findIndex(r=>r[0]===cur[0]&&r[1]===cur[1]);x.rr=o[(k+1)%o.length];
+ trr:d=>{const t=curTpl();if(t.sample)return;const x=t.ex[+d.i],e=exById(x.id);x.rr=nextRR(e,x.rr||rrFor(e,x.sets[0]&&x.sets[0].r));saveProfile();render()},
+ rrcyc:d=>{const x=S.active.ex[+d.e],e=exById(x.id);x.rr=nextRR(e,x.rr||rrFor(e,10));
   const f=mkSets(x.id,x.sets.map(z=>({r:z.pr,kg:z.pk})),x.rr),[lo,hi]=x.rr;x.sets.forEach((z,j)=>{if(z.done||z.r!==''||z.kg!=='')return;const n=f[j]||f[f.length-1];let r=+n.pr||lo;z.pr=Math.min(hi,Math.max(lo,r));z.pk=n.pk});saveActive();render()},
  exinfo:d=>openSheet(()=>shEx(d.id)),
  mus:d=>openSheet(()=>shMus(d.m)),
@@ -977,16 +982,16 @@ const A={
  bkget:()=>bkDown(),
  bkexp:()=>bkExport(),
  bkimp:()=>{const f=$('#bkfile');f&&f.click()},
- sugadd:async d=>{const ts=S.profile.tpls.filter(t=>!t.sample).sort((a,b)=>(b.last||0)-(a.last||0));const e=exById(d.id);
+ sugadd:async d=>{const ts=S.profile.tpls.filter(t=>!t.sample).sort(byLast);const e=exById(d.id);
   const c=await menu(`把「${e.n}」加入…`,ts.map(t=>[t.name,'','tpl']).concat([['新範本',ts.length?'sep':'','plus']]));if(c==null||c<0)return;
   let t=ts[c];if(t&&t.ex.some(x=>x.id===e.id)){toast(`已經在「${t.name}」裡了`);return}if(!t){t={id:uid('t'),name:'補強 '+M[e.p[0]],last:0,ex:[]};S.profile.tpls.unshift(t)}
   const rr=doseR(e),r=e.u==='s'?rr[0]:Math.round((rr[0]+rr[1])/2);t.ex.push({id:e.id,block:'',rr,sets:[{r,kg:''},{r,kg:''},{r,kg:''}]});t.sample=false;saveProfile();render();toast(`已加入「${t.name}」`)},
- cq:d=>{let q=QS[+d.i];if(+d.i===3){const t=S.profile.tpls.slice().sort((a,b)=>(b.last||0)-(a.last||0))[0];if(t)q=`幫我把「${t.name}」這個範本壓到 45 分鐘內`}coachAsk(q)},
+ cq:d=>{let q=QS[+d.i];if(+d.i===3){const t=S.profile.tpls.slice().sort(byLast)[0];if(t)q=`幫我把「${t.name}」這個範本壓到 45 分鐘內`}coachAsk(q)},
  csend:()=>{const n=$('#cin');coachAsk(n?n.value:UI.cq)},
  chatclr:async()=>{if(await ask('清除對話？','教練的對話紀錄會刪除，訓練紀錄不受影響。',[['清除','danger'],['取消']])!==0)return;if(UI.busy)return;CHAT=[];saveChat();render()},
  tadd:()=>{if(curTpl().sample)return;openLib('tpl',curTpl().id)},
  tstart:()=>{const t=curTpl();start(t.name,t.ex,t.id)},
- tcopy:()=>{const t=curTpl();const c=JSON.parse(JSON.stringify(t));c.id=uid('t');c.sample=false;delete c.prog;c.last=0;c.name=t.name+'（我的）';S.profile.tpls.unshift(c);saveProfile();ST[ST.length-1]=()=>shTpl(c.id);{const x=$('#sheets');if(x._sc)x._sc[ST.length-1]=0;x._n=ST.length+1}renderSheet();render();toast('已另存到「我的範本」，可以開始修改')},
+ tcopy:()=>{const t=curTpl();const c=clone(t);c.id=uid('t');c.sample=false;delete c.prog;c.last=0;c.name=t.name+'（我的）';S.profile.tpls.unshift(c);saveProfile();ST[ST.length-1]=()=>shTpl(c.id);{const x=$('#sheets');if(x._sc)x._sc[ST.length-1]=0;x._n=ST.length+1}renderSheet();render();toast('已另存到「我的範本」，可以開始修改')},
  tremove:async()=>{const t=curTpl();if(!t||t.sample)return;if(await ask('刪除範本？',`「${esc(t.name)}」會被刪除，過去的紀錄不受影響。`,[['刪除','danger'],['取消']])!==0)return;S.profile.tpls=S.profile.tpls.filter(x=>x!==t);saveProfile();ST.length=0;render();toast('已刪除範本')},
  lm:d=>{UI.L.m=d.v;renderSheet();shTop()},leq:d=>{UI.L.eq=d.v;renderSheet();shTop()},
  lpick:d=>{const L=UI.L;if(L.mode==='swap')L.sel=[d.id];else{const k=L.sel.indexOf(d.id);k<0?L.sel.push(d.id):L.sel.splice(k,1)}
@@ -998,10 +1003,10 @@ const A={
  libback:()=>{UI.L.create=false;renderSheet()},
  cmake:()=>{const L=UI.L,n=($('#cname').value||'').trim();if(!n){toast('請輸入名稱');return}const e={id:uid('c'),n,eq:$('#ceq').value,p:[$('#cmus').value],s:[],k:$('#ck').value||'c'};S.profile.custom.push(e);saveProfile();L.create=false;L.q='';if(L.mode==='swap')L.sel=[e.id];else L.sel.push(e.id);renderSheet()},
  ladd:()=>{const L=UI.L;if(!L.sel.length)return;
-  if(L.mode==='past'){const P=UI.P;if(P){const st=pStart(P);L.sel.forEach(id=>P.ex.push({id,block:'',open:true,sets:pSets(id,isNaN(st)?Date.now():st)}))}const k=L.sel.length;closeSheet();if(k)setTimeout(()=>{const s=document.querySelectorAll('#sheets .ex'),n=s[s.length-k];n&&n.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},120);return}
+  if(L.mode==='past'){const P=UI.P;if(P){const st=pStart(P);L.sel.forEach(id=>P.ex.push({id,block:'',open:true,sets:pSets(id,isNaN(st)?Date.now():st)}))}const k=L.sel.length;closeSheet();if(k)setTimeout(()=>{const s=document.querySelectorAll('#sheets .ex'),n=s[s.length-k];n&&n.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})},120);return}
   if(L.mode==='tpl'){const t=S.profile.tpls.find(t=>t.id===L.target);if(t&&!t.sample){const b=t.ex.length?t.ex[t.ex.length-1].block:'';L.sel.forEach(id=>{const p=lastOf(id),e=exById(id),rr=doseR(e),r=e.u==='s'?rr[0]:rr[1];t.ex.push({id,block:b,sets:p?p.sets.map(s=>({r:s.r,kg:s.kg})):[{r,kg:''},{r,kg:''},{r,kg:''}]})});t.sample=false;saveProfile()}closeSheet();render();return}
   const a=S.active;if(!a){closeSheet();return}
-  if(L.mode==='swap'){const x=a.ex[L.target];a.ex[L.target]=Object.assign(newEx(L.sel[0],x.block,null,null,true))}
+  if(L.mode==='swap'){const x=a.ex[L.target];a.ex[L.target]=newEx(L.sel[0],x.block,null,null,true)}
   else{const op=a.ex.map((x,k)=>x.open?k:-1).filter(k=>k>=0);closeSheet();accordMany('act',op,()=>{a.ex.forEach(x=>x.open=false);const b=a.ex.length?a.ex[a.ex.length-1].block:'';L.sel.forEach((id,k)=>a.ex.push(newEx(id,b,null,null,k===0)));saveActive(true);render()});
    const k0=a.ex.length-L.sel.length;setTimeout(()=>{const s=document.querySelectorAll('section.ex[data-dl="act"]'),n=s[k0];if(n){rowIn(n,420);n.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})}},60);return}
   saveActive(true);closeSheet();render();setTimeout(()=>{const s=document.querySelectorAll('.ex');const n=L.mode==='swap'?s[L.target]:s[s.length-L.sel.length];n&&n.scrollIntoView({block:'center',behavior:'smooth'})},50)}
@@ -1012,8 +1017,8 @@ const onRing=(sl,ev)=>{const r=sl.querySelector('.ring');if(!r||!ev.detail)retur
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act],[data-go]');if(!b)return;if(b.classList.contains('slide')&&!onRing(b,ev))return;if(b.dataset.go){if(b.dataset.bm)UI.bm=b.dataset.bm;location.hash=b.dataset.go;return}const f=A[b.dataset.act];if(f){UI.anc=b;UI.kbd=ev.detail===0;if(b.dataset.act!=='scrim')ev.stopPropagation();f(b.dataset,b,ev)}});
 document.addEventListener('input',ev=>{const t=ev.target;
  if(t.id==='bkurl'){const v=t.value.trim();clearTimeout(t._t);t._t=setTimeout(()=>{const was=bkOk(BKS.url);BKS.url=v;BKS.err='';bkSave();if(bkOk(v)&&!was)BKS.since=Date.now(),bkSave();if(bkOk(v)!==was){renderSheet();if(bkOk(v))S.workouts.length?bkUp(true):bkDown(true)}},500);return}
- if(t.dataset.in){const s=S.active.ex[+t.dataset.e].sets[+t.dataset.s];s[t.dataset.in]=t.value.replace(',','.').replace(/[^0-9.]/g,'');saveActive();return}
- if(t.dataset.pin&&UI.P){const s=UI.P.ex[+t.dataset.e].sets[+t.dataset.s];s.ed=1;s[t.dataset.pin]=t.value.replace(',','.').replace(/[^0-9.]/g,'');return}
+ if(t.dataset.in){const s=S.active.ex[+t.dataset.e].sets[+t.dataset.s];s[t.dataset.in]=numIn(t.value);saveActive();return}
+ if(t.dataset.pin&&UI.P){const s=UI.P.ex[+t.dataset.e].sets[+t.dataset.s];s.ed=1;s[t.dataset.pin]=numIn(t.value);return}
  if(UI.P&&(t.id==='pname'||t.id==='pmin')){UI.P[t.id==='pname'?'name':'min']=t.id==='pmin'?t.value.replace(/[^0-9]/g,''):t.value;return}
  if(t.id==='wname'){S.active.name=t.value;saveActive();return}
  if(t.id==='tname'){const x=S.profile.tpls.find(x=>x.id===t.dataset.id);if(x&&!x.sample){x.name=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{saveProfile();if(route()==='plans'||route()==='train')$('#main').innerHTML=VIEWS[route()]()},500)}return}
