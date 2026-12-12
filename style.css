@@ -993,3 +993,15 @@ html:not(#_) .comp{bottom:calc(var(--tabb) + 84px)}
 /* 提示和休息倒數：蓋在內容上，字要清楚，所以透明少一點 */
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .toast,:root:not([data-theme=dark]) .restbar{--g-f1:rgb(255 255 255/.74);--g-f2:rgb(248 250 249/.64);--g-rim:var(--gc-rim);--g-sheen:var(--gc-sheen);-webkit-backdrop-filter:var(--gc-blur);backdrop-filter:var(--gc-blur)}}
 :root[data-theme=light] .toast,:root[data-theme=light] .restbar{--g-f1:rgb(255 255 255/.74);--g-f2:rgb(248 250 249/.64);--g-rim:var(--gc-rim);--g-sheen:var(--gc-sheen);-webkit-backdrop-filter:var(--gc-blur);backdrop-filter:var(--gc-blur)}
+/* ===== 12/12 Allen：標題往右、分頁列更透明 =====
+   --title-x：大標題（範本、部位、紀錄…）往右移多少；--head-x：中標題（我的範本、優先補強、分部訓練…）往右移多少。
+   卡片裡面的小標題不動，才會跟卡片內容對齊。
+   分頁列想再透明：把 --tab-a1 / --tab-a2 裡淺色那組的 /.xx 改小（0 = 全透明）；想霧一點就改大。 */
+:root{--title-x:8px;--head-x:5px;
+ --tab-a1:light-dark(rgb(255 255 255/.24),rgb(52 52 56/.46));
+ --tab-a2:light-dark(rgb(248 250 249/.16),rgb(26 26 28/.56))}
+.top h1{padding-left:var(--title-x)}
+:not(.card)>.h2>h2{padding-left:var(--head-x)}
+html:not(#_) nav.tabs>div{--g-f1:var(--tab-a1);--g-f2:var(--tab-a2);
+ --g-sheen:linear-gradient(172deg,light-dark(rgb(255 255 255/.40),rgb(255 255 255/.07)) 0%,transparent 28%);
+ --g-glint:radial-gradient(60% 40% at 18% 0%,light-dark(rgb(255 255 255/.30),rgb(220 255 235/.06)),transparent 70%)}
