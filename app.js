@@ -232,9 +232,9 @@ function vLog(){
  let cal='';const selM=UI.day?moOf(UI.day):0;
  for(let i=months-1;i>=0;i--){const m=new Date(now.getFullYear(),now.getMonth()-i,1);if(!i)cal+='<div class="lognow">';const off=(m.getDay()+6)%7;const n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
   cal+=`<div class="mo" data-mo="${i}"><h3>${m.getFullYear()} 年 ${m.getMonth()+1} 月</h3><div class="cal">${['週一','週二','週三','週四','週五','週六','週日'].map(d=>`<div class="wd">${d}</div>`).join('')}${'<div></div>'.repeat(off)}${Array.from({length:n},(_,j)=>{const t=new Date(m.getFullYear(),m.getMonth(),j+1).getTime(),k=dk(t),on=!!done[k];return `<button class="cd ${on?'on':''} ${k===today?'today':''} ${UI.day===k?'sel':''}" data-act="day" data-k="${k}" aria-label="${m.getMonth()+1} 月 ${j+1} 日${on?'，有訓練':''}">${on?ic('bb'):j+1}</button>`}).join('')}</div></div>`;
-  {const sel=UI.day&&i===selM?(done[UI.day]||[]):null;cal+=`<div class="dayp" data-m="${i}">`+(sel?`<div class="h2"><h2>${UI.day.split('-').slice(1).join('/')} 的訓練</h2><button data-act="day" data-k="">顯示全部</button></div>${sel.length?`<div class="list">${sel.map(wRow).join('')}</div>`:'<div class="empty">這天沒有訓練。</div>'}${k2iso(UI.day)<=isoD(Date.now())?`<button class="big ghost" style="margin-top:10px" data-act="pnew" data-k="${UI.day}">${ic('plus')} 補登 ${UI.day.split('-').slice(1).join('/')} 的訓練</button>`:''}`:'')+'</div>'}
+  {const sel=UI.day&&i===selM?(done[UI.day]||[]):null;cal+=`<div class="dayp" data-m="${i}">`+(sel?`<div class="h2"><h2>${UI.day.split('-').slice(1).join('/')} 的訓練</h2><button data-act="day" data-k="">顯示全部</button></div>${sel.length?`<div class="list">${sel.map(wRow).join('')}</div>`:'<div class="empty">這天沒有訓練。</div>'}${k2iso(UI.day)<=isoD(Date.now())?`<button class="big ghost" style="margin-top:var(--space-s)" data-act="pnew" data-k="${UI.day}">${ic('plus')} 補登 ${UI.day.split('-').slice(1).join('/')} 的訓練</button>`:''}`:'')+'</div>'}
  }
- return `<div class="top"><h1>紀錄</h1><button class="ib" data-act="blank" aria-label="開始空白訓練">${ic('plus')}</button></div>${cal}<p class="mute" style="font-size:12.5px;line-height:18px;margin:10px 4px 0;text-align:center">往上滑看更早的月份 · 點日期可查看或補登</p>
+ return `<div class="top"><h1>紀錄</h1><button class="ib" data-act="blank" aria-label="開始空白訓練">${ic('plus')}</button></div>${cal}<p class="mute" style="font-size:12.5px;line-height:18px;margin:var(--space-s) 4px 0;text-align:center">往上滑看更早的月份 · 點日期可查看或補登</p>
  <div class="h2"><h2>全部訓練（${S.workouts.length}）</h2></div>${S.workouts.length?`<div class="list">${S.workouts.slice(0,60).map(wRow).join('')}</div>`:'<div class="empty">還沒有紀錄。按右上角＋或從範本開始第一次訓練。</div>'}</div>`;
 }
 
@@ -259,7 +259,7 @@ function vBody(){
  let html=`<div class="top"><h1>部位</h1></div>
  <div class="seg" role="tablist"><button role="tab" aria-selected="${mode==='vol'}" class="${mode==='vol'?'on':''}" data-act="bm" data-v="vol">訓練量</button><button role="tab" aria-selected="${mode==='rec'}" class="${mode==='rec'?'on':''}" data-act="bm" data-v="rec">恢復</button></div>
  <div class="card"><div class="bodies"><figure>${bodySvg('f',cls,true)}<figcaption>正面</figcaption></figure><figure>${bodySvg('b',cls,true)}<figcaption>背面</figcaption></figure></div>
- ${mode==='vol'&&!ok?'<p class="cap" style="font-size:14px;margin-top:12px">近兩週訓練少於 2 次，資料還不夠判斷。先照範本練幾次。</p>':`<div class="legend">${lg.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`}
+ ${mode==='vol'&&!ok?'<p class="cap" style="font-size:14px;margin-top:var(--space-m)">近兩週訓練少於 2 次，資料還不夠判斷。先照範本練幾次。</p>':`<div class="legend">${lg.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`}
  <p class="cap">點肌肉看詳細和建議動作</p></div>`;
  if(mode==='vol'){
   const df=deficits(v);
@@ -286,8 +286,8 @@ function shMus(m){const v=weekVol(),rec=recovery()[m],ok=enough(),st=ok?vstat(m,
  return {title:M[m],body:`<div class="card mrow"><div class="bodies bsm"><figure>${bodySvg('f',cls)}</figure><figure>${bodySvg('b',cls)}</figure></div><div>
   ${r?`<div class="ml">每週有效組數</div><b class="num" style="font-size:23px">${fmtKg(Math.round(v[m]*10)/10)}</b> <span class="mute">／ 建議 ${r[0]?r[0]+'–':'最多 '}${r[1]}</span><div style="margin-top:4px"><span class="st ${st}">${ok?VST[st]:'資料不足'}</span></div>`:'<div class="ml">這個肌群沒有每週組數建議，跟著其他動作一起練到就好。</div>'}
   <div class="ml">恢復</div><b style="color:var(${rec.pct>=100?'--s-ok':rec.pct>=60?'--s-mid':'--s-low'})">${rec.pct>=100?'已恢復':rec.pct+'%，約 '+rec.left+' 小時'}</b>${rec.last?`<div class="ml">上次練到：${ago(rec.last)}</div>`:''}</div></div>
- ${m==='fdelt'?'<p class="mute" style="font-size:13px;margin:10px 4px 0">肩膀前束在各種推的動作裡都會練到，通常不必另外加。</p>':''}
- ${ul.length?`<div class="h2"><h2>近 4 週練到它的動作</h2></div><div class="card" style="padding-block:4px">${ul.slice(0,5).map(id=>{const e=exById(id);return `<div class="sug" style="margin:8px 0"><button class="tb" data-act="exinfo" data-id="${esc(id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${used[id]} 組 · ${e.p.includes(m)?'主要':'輔助'}</span></div></div>`}).join('')}</div>`:''}
+ ${m==='fdelt'?'<p class="mute" style="font-size:13px;margin:var(--space-s) 4px 0">肩膀前束在各種推的動作裡都會練到，通常不必另外加。</p>':''}
+ ${ul.length?`<div class="h2"><h2>近 4 週練到它的動作</h2></div><div class="card" style="padding-block:4px">${ul.slice(0,5).map(id=>{const e=exById(id);return `<div class="sug" style="margin:var(--space-xs) 0"><button class="tb" data-act="exinfo" data-id="${esc(id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${used[id]} 組 · ${e.p.includes(m)?'主要':'輔助'}</span></div></div>`}).join('')}</div>`:''}
  <div class="h2"><h2>建議動作</h2></div><div class="card" style="padding-top:6px">${sugFor(m,4).map(sugRow).join('')||'<p class="mute">動作庫裡沒有以這個肌群為主的動作。</p>'}</div>`}}
 /* exercise detail: start/end drawings, muscles, personal numbers */
 function shEx(id){const e=exById(id),a0=artSvg(id,0),a1=artSvg(id,1);
@@ -298,7 +298,7 @@ function shEx(id){const e=exById(id),a0=artSvg(id,0),a1=artSvg(id,1);
  <div class="card mrow"><div class="bodies bsm"><figure>${exBody(e,'f')}<figcaption>正面</figcaption></figure><figure>${exBody(e,'b')}<figcaption>背面</figcaption></figure></div>
  <div><div class="ml"><i style="background:var(--vlow2)"></i>主要肌群</div><b>${esc(e.p.map(m=>M[m]).join('、'))}</b>${e.s.length?`<div class="ml"><i style="background:var(--vlow)"></i>輔助肌群</div><div>${esc(e.s.map(m=>M[m]).join('、'))}</div>`:''}<div class="ml">建議</div><div style="white-space:nowrap">${dose(e)}</div><div>休息 ${(t=>t>=120&&t%60===0?t/60+' 分鐘':t+' 秒')(restFor(e))}</div></div></div>
  <div class="card three"><div><b>${cnt}</b><span>做過次數</span></div><div><b>${b?fmtKg(Math.round(b.v*2)/2):top?esc(fmtSet(top,e)).replace(' × ','×'):'–'}</b><span>${b?'估計 1RM（kg）':'最佳一組'}</span></div><div><b>${l?ago(l.w.start).replace(' 天前','天'):'–'}</b><span>上次</span></div></div>
- ${l?`<p class="mute" style="margin:12px 4px 0;font-size:14px">上次 ${fmtD(l.w.start)}：${l.sets.map(s=>fmtSet(s,e)).join('、')}</p>`:''}`}}
+ ${l?`<p class="mute" style="margin:var(--space-m) 4px 0;font-size:14px">上次 ${fmtD(l.w.start)}：${l.sets.map(s=>fmtSet(s,e)).join('、')}</p>`:''}`}}
 /* ---------- coach ---------- */
 const CHK='fitlog.chat';let CHAT=[];try{CHAT=JSON.parse(localStorage.getItem(CHK)||'[]')}catch(e){}
 const saveChat=()=>{CHAT=CHAT.slice(-40);try{localStorage.setItem(CHK,JSON.stringify(CHAT))}catch(e){}};
@@ -361,7 +361,7 @@ function shMe(){const p=S.profile,opt=(a,v)=>`<option value="">未填</option>`+
  <label class="fld">目標<select id="mgoal">${opt(['增肌','力量','減脂','健康與體能'],p.goal)}</select></label>
  <label class="fld">重訓年資<select id="myrs">${opt(['未滿 1 年','1–3 年','3 年以上'],p.yrs)}</select></label>
  <label class="fld">傷病或限制（選填）<input id="minj" value="${esc(p.inj||'')}" placeholder="例如：右肩夾擠、下背曾受傷" autocomplete="off"></label>
- <p class="mute" style="font-size:12px;margin:14px 4px 0">體重用來估算引體向上、雙槓撐體等徒手動作的負重。這些資料存在你的紀錄裡，只在你問教練時一起送給 Claude。</p>${bkSec()}`}}
+ <p class="mute" style="font-size:12px;margin:var(--space-l) 4px 0">體重用來估算引體向上、雙槓撐體等徒手動作的負重。這些資料存在你的紀錄裡，只在你問教練時一起送給 Claude。</p>${bkSec()}`}}
 
 /* ---------- backup: Google Drive via the user's own Apps Script, plus file export/import ---------- */
 const BK='fitlog.backup';let BKS={};try{BKS=JSON.parse(localStorage.getItem(BK)||'{}')||{}}catch(e){BKS={}}
@@ -870,19 +870,19 @@ function shWorkout(id,fresh){
  const sec=Math.round(((w.end||w.start)-w.start)/1000),dur=sec<60?sec:Math.round(sec/60);
  const msg=fresh==='past'?'已補登，紀錄和部位分析都會算進去。':fresh==='edit'?'已儲存修改。':'';if(fresh!==true)fresh=false;
  return {title:fresh?'訓練完成':fmtD(w.start),right:fresh?'':`<button class="tx" data-act="pedit" data-id="${esc(w.id)}">編輯</button>`,body:`${fresh?'<p style="text-align:center;font-size:18px;font-weight:700;margin:4px 0 0">做得好！已儲存。</p>':msg?`<p class="pmsg">${msg}</p>`:''}
- <div class="card three" style="margin-top:10px"><div><b>${dur}</b><span>${sec<60?'秒':'分鐘'}</span></div><div><b>${nSets(w)}</b><span>組</span></div><div><b>${fmtVol(vol(w))}</b><span>總量 kg</span></div></div>
+ <div class="card three" style="margin-top:var(--space-s)"><div><b>${dur}</b><span>${sec<60?'秒':'分鐘'}</span></div><div><b>${nSets(w)}</b><span>組</span></div><div><b>${fmtVol(vol(w))}</b><span>總量 kg</span></div></div>
  ${w.pr&&w.pr.length?`<div class="card"><div class="prh">${ic('trophy')}新紀錄</div>${w.pr.map(p=>{const e=exById(p.id);return `<div class="prc">${thumb(e)}<div class="t"><b>${esc(e.n)}</b><span>估計 1RM ${fmtKg(p.v)} kg${BWC[p.id]?'（含體重）':''}，比之前多 ${fmtKg(p.d)} kg</span></div></div>`}).join('')}</div>`:''}
- <p class="mute" style="margin:14px 2px 0">${w.manual?'補登 · ':''}${esc(w.name)} · ${new Date(w.start).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</p>
+ <p class="mute" style="margin:var(--space-l) 2px 0">${w.manual?'補登 · ':''}${esc(w.name)} · ${new Date(w.start).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</p>
  ${w.ex.map(x=>{const e=exById(x.id);return `<div class="trow"><button class="tb" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><div class="wd-set">${x.sets.map(s=>`<span>${fmtSet(s,e)}</span>`).join('')}</div></div></div>`}).join('')}`,
  foot:`<div class="btns" style="margin:0"><button class="big dark" data-act="again" data-id="${esc(w.id)}">再做一次</button><button class="big" style="background:var(--tile)" data-act="w2t" data-id="${esc(w.id)}">存成範本</button></div><button class="big danger" style="width:100%;margin-top:6px" data-act="delw" data-id="${esc(w.id)}">刪除這筆紀錄</button>`};
 }
 function shTpl(id){
  const t=S.profile.tpls.find(t=>t.id===id);if(!t)return {title:'範本',body:'<div class="empty">找不到這個範本。</div>'};
- if(t.sample){const pr=PROG[t.prog];return {title:'範例範本',body:`<h3 class="tsh">${esc(t.name)}</h3><p class="pmsg">範例是固定的公式，不能直接修改。想調整，就按下方<span style="white-space:nowrap">「另存成我的範本」</span>改自己那份。</p>${pr?`<p class="mute" style="font-size:13px;margin:10px 4px 0">${esc(pr[0])}：${esc(pr[1])}</p>`:''}
+ if(t.sample){const pr=PROG[t.prog];return {title:'範例範本',body:`<h3 class="tsh">${esc(t.name)}</h3><p class="pmsg">範例是固定的公式，不能直接修改。想調整，就按下方<span style="white-space:nowrap">「另存成我的範本」</span>改自己那份。</p>${pr?`<p class="mute" style="font-size:13px;margin:var(--space-s) 4px 0">${esc(pr[0])}：${esc(pr[1])}</p>`:''}
  ${t.ex.map(x=>{const e=exById(x.id),rr=x.rr||rrFor(e,x.sets[0]&&x.sets[0].r);return `<div class="trow"><button class="tb" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${esc(e.p.map(m=>M[m]).join('、'))} · <b class="tro">${x.sets.length} 組 · ${rr[0]}–${rr[1]} ${e.u==='s'?'秒':'下'}</b></span></div></div>`}).join('')}`,
  foot:`<button class="big dark" style="width:100%" data-act="tstart">開始訓練</button><button class="big" style="width:100%;margin-top:6px;background:var(--tile)" data-act="tcopy">另存成我的範本</button>`,cur:t.id}}
  return {title:'範本',body:`<label class="fld">名稱<input id="tname" data-id="${esc(t.id)}" value="${esc(t.name)}"></label>
- ${t.ex.map((x,i)=>{const e=exById(x.id),rr=x.rr||rrFor(e,x.sets[0]&&x.sets[0].r);return `<div class="trow dgi" data-dl="tpl" data-di="${i}" data-dh><button class="tb" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${esc(e.p.map(m=>M[m]).join('、'))}${x.block?' · '+esc(x.block):''}</span><div><div class="step"><button data-act="tset" data-i="${i}" data-d="-1" aria-label="少一組">−</button><span>${x.sets.length} 組</span><button data-act="tset" data-i="${i}" data-d="1" aria-label="多一組">＋</button></div><button class="rrb" data-act="trr" data-i="${i}" aria-label="目標次數範圍，按一下更換">${rr[0]}–${rr[1]} ${e.u==='s'?'秒':'下'}</button></div></div><button class="sm" data-act="tdel" data-i="${i}" aria-label="移除">${ic('x')}</button></div>`}).join('')||'<div class="empty">還沒有動作</div>'}${t.ex.length>1?'<p class="mute" style="font-size:12.5px;margin:8px 6px 0">長按動作可以拖曳排序</p>':''}
+ ${t.ex.map((x,i)=>{const e=exById(x.id),rr=x.rr||rrFor(e,x.sets[0]&&x.sets[0].r);return `<div class="trow dgi" data-dl="tpl" data-di="${i}" data-dh><button class="tb" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${esc(e.p.map(m=>M[m]).join('、'))}${x.block?' · '+esc(x.block):''}</span><div><div class="step"><button data-act="tset" data-i="${i}" data-d="-1" aria-label="少一組">−</button><span>${x.sets.length} 組</span><button data-act="tset" data-i="${i}" data-d="1" aria-label="多一組">＋</button></div><button class="rrb" data-act="trr" data-i="${i}" aria-label="目標次數範圍，按一下更換">${rr[0]}–${rr[1]} ${e.u==='s'?'秒':'下'}</button></div></div><button class="sm" data-act="tdel" data-i="${i}" aria-label="移除">${ic('x')}</button></div>`}).join('')||'<div class="empty">還沒有動作</div>'}${t.ex.length>1?'<p class="mute" style="font-size:12.5px;margin:var(--space-xs) 6px 0">長按動作可以拖曳排序</p>':''}
  <button class="big ghost" data-act="tadd">${ic('plus')} 新增動作</button>`,
  foot:`<button class="big dark" style="width:100%" data-act="tstart" ${t.ex.length?'':'disabled'}>開始訓練</button><button class="big danger" style="width:100%;margin-top:6px" data-act="tremove">刪除範本</button>`,cur:t.id};
 }
