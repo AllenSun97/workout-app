@@ -1007,7 +1007,9 @@ const A={
   saveActive(true);closeSheet();render();setTimeout(()=>{const s=document.querySelectorAll('.ex');const n=L.mode==='swap'?s[L.target]:s[s.length-L.sel.length];n&&n.scrollIntoView({block:'center',behavior:'smooth'})},50)}
 };
 function curTpl(){let t=null;for(let k=ST.length-1;k>=0;k--){const r=ST[k]();if(r.cur){t=S.profile.tpls.find(x=>x.id===r.cur);break}}return t||{ex:[],name:''}}
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act],[data-go]');if(!b)return;if(b.dataset.go){if(b.dataset.bm)UI.bm=b.dataset.bm;location.hash=b.dataset.go;return}const f=A[b.dataset.act];if(f){UI.anc=b;UI.kbd=ev.detail===0;if(b.dataset.act!=='scrim')ev.stopPropagation();f(b.dataset,b,ev)}});
+/* 首頁恢復度圓圈：只有點在圓圈上（跟圓圈本身差不多大）才打開恢復度頁；左右滑動不受影響 */
+const onRing=(sl,ev)=>{const r=sl.querySelector('.ring');if(!r||!ev.detail)return true;const q=r.getBoundingClientRect();return Math.hypot(ev.clientX-(q.left+q.width/2),ev.clientY-(q.top+q.height/2))<=q.width/2};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act],[data-go]');if(!b)return;if(b.classList.contains('slide')&&!onRing(b,ev))return;if(b.dataset.go){if(b.dataset.bm)UI.bm=b.dataset.bm;location.hash=b.dataset.go;return}const f=A[b.dataset.act];if(f){UI.anc=b;UI.kbd=ev.detail===0;if(b.dataset.act!=='scrim')ev.stopPropagation();f(b.dataset,b,ev)}});
 document.addEventListener('input',ev=>{const t=ev.target;
  if(t.id==='bkurl'){const v=t.value.trim();clearTimeout(t._t);t._t=setTimeout(()=>{const was=bkOk(BKS.url);BKS.url=v;BKS.err='';bkSave();if(bkOk(v)&&!was)BKS.since=Date.now(),bkSave();if(bkOk(v)!==was){renderSheet();if(bkOk(v))S.workouts.length?bkUp(true):bkDown(true)}},500);return}
  if(t.dataset.in){const s=S.active.ex[+t.dataset.e].sets[+t.dataset.s];s[t.dataset.in]=t.value.replace(',','.').replace(/[^0-9.]/g,'');saveActive();return}
