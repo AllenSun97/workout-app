@@ -429,7 +429,7 @@ body::before{background:
 .top h1{font-size:28px;font-weight:400}
 .h2 h2{font-size:17px;font-weight:500}
 .dark,.pri{background:linear-gradient(180deg,light-dark(#4a8be6,#f2f5f3),light-dark(#2f6bd0,#f2f5f3));color:var(--btnink);box-shadow:inset 0 1px 0 light-dark(rgb(255 255 255/.35),transparent),0 6px 16px light-dark(rgb(47 107 208/.25),transparent)}
-.big{min-height:44px;font-weight:400}
+.big{min-height:48px;font-weight:400}
 .accb{background:light-dark(rgb(255 255 255/.56),rgb(255 255 255/.06));color:light-dark(#2f6bd0,#e8f0eb);border:1px solid var(--cardline);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .chips button.on,.dy.on,.cd.on,.fin,.pick.on .rad,.msg.u,.comp button,.exart .n{background:var(--sel);color:var(--btnink)}
 .pick.on .rad{border-color:var(--sel)}.rad{border-color:light-dark(var(--line),rgb(255 255 255/.28))}.pick.on .rad{border-color:var(--sel)}
