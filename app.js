@@ -207,7 +207,7 @@ function vTrain(){
  const wk=S.workouts.filter(w=>w.start>=ws);
  const a=S.active;
  const tp=S.profile.tpls.filter(t=>!t.sample).sort((x,y)=>(y.last||0)-(x.last||0));
- return `<div class="top"><h1>Workout</h1><button class="ib" data-go="log" aria-label="日曆">${ic('cal')}</button><button class="ib" data-act="blank" aria-label="開始空白訓練">${ic('plus')}</button></div>
+ return `<div class="top home"><h1>Workout</h1><button class="ib" data-go="log" aria-label="日曆">${ic('cal')}</button><button class="ib" data-act="blank" aria-label="開始空白訓練">${ic('plus')}</button></div>
   <div class="dial"><div class="car" id="car">${slides}</div><div class="sw"${show.length<2?' data-one':''}><button data-act="car" data-d="-1" aria-label="上一個部位">${ic('back')}</button><span id="swl" data-go="recovery" data-bm="rec" role="link" style="cursor:pointer;flex:1;text-align:center" data-n="${esc(show.map(o=>M[o.k]).join('|'))}"><b>${esc(M[show[0].k])}</b>${show.length>1?' · 1/'+show.length:''}</span><button data-act="car" data-d="1" aria-label="下一個部位">${ic('next')}</button></div></div>
  <div class="kpi"><div><span>連續週數</span><b>${streak()}<em>週</em></b></div><div><span>本週訓練</span><b>${wk.length}<em>次</em></b></div><div><span>本週總量 (kg)</span><b>${fmtVol(wk.reduce((s,w)=>s+vol(w),0))}</b></div></div>
  <div class="btns"><button class="big dark" data-act="blank">空白訓練</button><button class="big accb" data-go="plans">從範本開始</button></div>

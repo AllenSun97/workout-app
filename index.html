@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e0e0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#d4e4fa" id="theme-color">
+<script>
+// 主畫面 App 最上面的狀態列顏色：iPhone 不看 media 條件，只用第一個 theme-color，
+// 所以只留一個，依目前亮暗模式改它的顏色，切換模式時也跟著改。
+(function(){var m=document.getElementById('theme-color'),q=matchMedia('(prefers-color-scheme: dark)');
+function set(){var t=document.documentElement.getAttribute('data-theme'),d=t?t==='dark':q.matches;m.setAttribute('content',d?'#070b09':'#d4e4fa')}
+set();if(q.addEventListener)q.addEventListener('change',set);else if(q.addListener)q.addListener(set);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)set()})})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
