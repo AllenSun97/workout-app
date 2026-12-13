@@ -113,9 +113,9 @@ const Q={};
 function put(key,data){cache();if(S.mode!=='db')return;const q=Q[key]||(Q[key]={busy:false,next:null});q.next=data;pump(key)}
 async function pump(key){const q=Q[key];if(q.busy||!q.next)return;const data=q.next;q.next=null;q.busy=true;try{const ref=S.db.collection('data/users/'+S.uid).doc(key);data===DEL?await ref.delete():await ref.set(data)}catch(e){if(e&&e.code==='quota_exceeded')toast('雲端空間已滿，這筆只存在這台裝置');}q.busy=false;if(q.next)pump(key)}
 const DEL={};
-function saveProfile(){S.profile.t=Date.now();put('profile',S.profile)}
+function saveProfile(){S.profile.t=Date.now();put('profile',S.profile);bkMark()}
 let at=0;function saveActive(now){S.activeT=Date.now();clearTimeout(at);const go=()=>put('active',{a:S.active,t:S.activeT});if(now)go();else{cache();at=setTimeout(go,700)}}
-function saveWorkout(w){w.t=Date.now();put(w.id,Object.assign({kind:'w'},w))}
+function saveWorkout(w){w.t=Date.now();put(w.id,Object.assign({kind:'w'},w));bkMark()}
 async function connect(){
  const use=window.claude&&window.claude.use;if(!use){render();return}
  let db=null,uid=null;
@@ -360,23 +360,30 @@ function shMe(){const p=S.profile,opt=(a,v)=>`<option value="">未填</option>`+
  <label class="fld">傷病或限制（選填）<input id="minj" value="${esc(p.inj||'')}" placeholder="例如：右肩夾擠、下背曾受傷" autocomplete="off"></label>
  <p class="mute" style="font-size:12px;margin:var(--space-l) 4px 0">體重用來估算引體向上、雙槓撐體等徒手動作的負重。這些資料存在你的紀錄裡，只在你問教練時一起送給 Claude。</p>${bkSec()}`}}
 
-/* ---------- backup: Google Drive via the user's own Apps Script, plus file export/import ---------- */
+/* ---------- Google Drive sync via the user's own Apps Script, plus file export/import ----------
+ 每次存檔幾秒後自動同步；打開 App、回到前景、連上網路時也會同步。
+ 同步＝先抓 Drive 最新一份合併進來（依 id 合併，較新的修改勝出，刪掉的不會被救回），
+ 合併後如果這台和雲端不一樣才上傳。沒網路時先記成「待上傳」，之後自動補傳。 */
 const BK='fitlog.backup';let BKS={};try{BKS=JSON.parse(localStorage.getItem(BK)||'{}')||{}}catch(e){BKS={}}
 const bkSave=()=>{try{localStorage.setItem(BK,JSON.stringify(BKS))}catch(e){}};
 const snap=()=>({app:'fitlog',v:1,at:Date.now(),profile:S.profile,workouts:S.workouts});
 const bkOk=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u||'');
 const bkFetch=(o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);return fetch(BKS.url,Object.assign({signal:c.signal},o||{})).then(r=>r.json()).finally(()=>clearTimeout(t))};
-const bkCode=()=>`// 健身計時記錄：Google Drive 備份（貼到 script.google.com）
-// 網址本身就是通行證，不要分享給別人。
+/* 內容指紋：鍵排序、紀錄依 id 排序，不同裝置存的同一份資料會得到同一個值 */
+const canon=o=>Array.isArray(o)?'['+o.map(canon).join(',')+']':o&&typeof o==='object'?'{'+Object.keys(o).filter(k=>k!=='kind'&&o[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}':JSON.stringify(o===undefined?null:o);
+const bkHash=(p,ws)=>{const t=canon({p:p||null,w:(ws||[]).filter(w=>w&&w.id).slice().sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)});let h=5381;for(let i=0;i<t.length;i++)h=(h*33+t.charCodeAt(i))|0;return t.length+':'+h};
+const bkCode=()=>`// 健身計時記錄：Google Drive 同步（貼到 script.google.com）
+// 網址本身就是通行證，不要分享給別人。每天留一份檔案，當天的變更會更新同一個檔案。
 const FOLDER = '健身紀錄備份';
 function folder_() { const it = DriveApp.getFoldersByName(FOLDER); return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER); }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function files_() { const a = [], it = folder_().getFiles(); while (it.hasNext()) { const f = it.next(); if (/^fitlog-.*\\.json$/.test(f.getName())) a.push(f); } return a.sort((x, y) => y.getDateCreated() - x.getDateCreated()); }
+function files_() { const a = [], it = folder_().getFiles(); while (it.hasNext()) { const f = it.next(); if (/^fitlog-.*\\.json$/.test(f.getName())) a.push(f); } return a.sort((x, y) => y.getLastUpdated() - x.getLastUpdated()); }
 function doPost(e) {
   let d; try { d = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, err: 'data' }); }
   if (!d || d.app !== 'fitlog' || !Array.isArray(d.workouts) || !d.workouts.length) return out_({ ok: false, err: 'data' });
-  const name = 'fitlog-' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd-HHmm') + '.json';
-  folder_().createFile(name, JSON.stringify(d), 'application/json');
+  const name = 'fitlog-' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd') + '.json';
+  const it = folder_().getFilesByName(name), body = JSON.stringify(d);
+  if (it.hasNext()) it.next().setContent(body); else folder_().createFile(name, body, 'application/json');
   return out_({ ok: true, name: name });
 }
 function doGet() {
@@ -384,18 +391,36 @@ function doGet() {
   return out_({ ok: true, name: f ? f.getName() : null, data: f ? JSON.parse(f.getBlob().getDataAsString()) : null });
 }
 `;
-const bkErr=e=>e&&e.name==='AbortError'?'Apps Script 太久沒回應，稍後再試':'連不上 Apps Script，請檢查網址和部署設定（存取權要選「任何人」）';
-/* Merge the newest cloud copy first, then upload, so the newest file always holds every device's workouts. */
-async function bkUp(manual){if(!bkOk(BKS.url)){if(manual)toast('先貼上 Apps Script 的網址');return false}
- if(!S.workouts.length){if(manual)toast('還沒有紀錄，不用備份');return false}
- if(bkUp.busy)return false;bkUp.busy=true;if(manual)toast('備份中…',20000);let ok=false,n=0;
- try{const g=await bkFetch();if(!g||!g.ok)throw new Error('Apps Script 回傳錯誤，請確認貼上的是最新的程式碼');if(g.data)n=restoreFrom(g.data,true);
-  const j=await bkFetch({method:'POST',body:JSON.stringify(snap())});if(!j||!j.ok)throw new Error('Apps Script 回傳錯誤，請確認貼上的是最新的程式碼');
-  BKS.last=Date.now();BKS.err='';ok=true;if(manual)toast(n?`已備份，也帶回 ${n} 筆其他裝置的紀錄`:'已備份到 Google Drive')}
- catch(e){BKS.err=e&&e.message&&/Apps Script 回傳/.test(e.message)?e.message:bkErr(e);if(manual)toast('備份失敗')}
- bkSave();bkUp.busy=false;if(ST.length)renderSheet();return ok}
-function bkAuto(){if(!bkOk(BKS.url)||Date.now()-(BKS.last||0)<=7*DAY||!S.workouts.length)return;
- bkUp(false).then(ok=>{const d=isoD(Date.now());if(!ok&&Date.now()-(BKS.last||BKS.since||0)>14*DAY&&BKS.nag!==d){BKS.nag=d;bkSave();toast('自動備份一直失敗，到「個人資料」看看',4000)}})}
+const bkErr=e=>e&&e.name==='AbortError'?'Apps Script 太久沒回應':navigator.onLine===false?'沒有網路':'連不上 Apps Script，請檢查網址和部署設定（存取權要選「任何人」）';
+let bkT=0,bkSeq=0,bkTry=0,bkRetry=0;
+/* 存檔時呼叫：記成待上傳，5 秒內沒有新的變更就同步 */
+function bkMark(){if(!bkOk(BKS.url))return;bkSeq++;if(!BKS.dirty){BKS.dirty=Date.now();bkSave()}clearTimeout(bkT);bkT=setTimeout(()=>bkSync(false),5000)}
+async function bkSync(manual){if(!bkOk(BKS.url)){if(manual)toast('先貼上 Apps Script 的網址');return false}
+ if(bkSync.busy){if(manual)bkSync.again=true;else bkSync.later=true;return false}
+ clearTimeout(bkT);clearTimeout(bkRetry);bkSync.busy=true;bkTry=Date.now();bkStat('同步中…');if(manual)toast('同步中…',20000);
+ const seq=bkSeq;let ok=false,n=0,up=false;
+ try{const g=await bkFetch();if(!g||!g.ok)throw new Error('Apps Script 回傳錯誤，請確認貼上的是最新的程式碼');
+  let rh='';if(g.data&&g.data.app==='fitlog'){rh=bkHash(g.data.profile,g.data.workouts);n=restoreFrom(g.data,true)}
+  if(S.workouts.length&&bkHash(S.profile,S.workouts)!==rh){const j=await bkFetch({method:'POST',body:JSON.stringify(snap())});if(!j||!j.ok)throw new Error('Apps Script 回傳錯誤，請確認貼上的是最新的程式碼');up=true}
+  BKS.last=Date.now();BKS.err='';BKS.fails=0;if(seq===bkSeq)BKS.dirty=0;ok=true;
+  if(manual)toast(n?`已同步，帶回 ${n} 筆其他裝置的紀錄`:up?'已同步到 Google Drive':'已經是最新的了')}
+ catch(e){BKS.err=e&&e.message&&/Apps Script 回傳/.test(e.message)?e.message:bkErr(e);if(navigator.onLine!==false)BKS.fails=(BKS.fails||0)+1;if(manual)toast(navigator.onLine===false?'沒有網路，連上後會自動同步':'同步失敗')}
+ bkSave();bkSync.busy=false;bkStat();
+ if(!ok){const d=isoD(Date.now());if(!manual&&BKS.fails>=3&&BKS.nag!==d){BKS.nag=d;bkSave();toast('Google Drive 同步一直失敗，到「個人資料」看看',4000)}
+  if(BKS.dirty)bkRetry=setTimeout(()=>bkSync(false),Math.min(10,Math.max(1,BKS.fails||1))*60e3)}
+ if(bkSync.again||bkSync.later){const m=!!bkSync.again;bkSync.again=bkSync.later=false;if(ok||m)setTimeout(()=>bkSync(m),ok?500:0)}
+ return ok}
+/* 打開、回到前景、連上網路：抓最新的；離開前景：有待上傳就馬上傳 */
+document.addEventListener('visibilitychange',()=>{if(!bkOk(BKS.url))return;if(document.hidden){if(BKS.dirty)bkSync(false)}else if(BKS.dirty||Date.now()-bkTry>30e3)bkSync(false)});
+window.addEventListener('online',()=>{if(bkOk(BKS.url))bkSync(false)});
+window.addEventListener('offline',()=>bkStat());
+const bkAgo=t=>{const m=Math.floor((Date.now()-t)/60e3);return m<1?'剛剛':m<60?m+' 分鐘前':m<24*60?Math.floor(m/60)+' 小時前':fmtD(t)+' '+hm(t)};
+function bkStText(){if(!bkOk(BKS.url))return '還沒設定';
+ if(BKS.dirty&&navigator.onLine===false)return '沒有網路，新的紀錄先存在這支手機，連上後自動上傳';
+ if(BKS.err)return `<span style="color:var(--s-low)">同步失敗：${esc(BKS.err)}</span>${BKS.dirty?'，會自動再試':''}${BKS.last?`<br>上次成功：${bkAgo(BKS.last)}`:''}`;
+ if(BKS.dirty)return '有新的變更，馬上自動上傳';
+ return BKS.last?`上次同步：${bkAgo(BKS.last)}`:'已設定，還沒同步過'}
+function bkStat(t){const e=document.getElementById('bkst');if(e)e.innerHTML=t||bkStText()}
 function restoreFrom(d,quiet){if(!d||d.app!=='fitlog'||!Array.isArray(d.workouts)){if(!quiet)toast('這不是健身紀錄的備份檔');return 0}
  const del=new Set((S.profile.del||[]).concat(d.profile&&d.profile.del||[])),map=new Map(S.workouts.map(w=>[w.id,w]));let n=0;
  for(const w of d.workouts){if(!w||!w.id||del.has(w.id))continue;const o=map.get(w.id);if(!o||(w.t||0)>(o.t||0)){map.set(w.id,w);n++;put(w.id,Object.assign({kind:'w'},w))}}
@@ -404,21 +429,17 @@ function restoreFrom(d,quiet){if(!d||d.app!=='fitlog'||!Array.isArray(d.workouts
  let pc=false;if(d.profile&&(d.profile.t||0)>(S.profile.t||0)){S.profile=clone(d.profile);migrate();pc=true}
  const dl=S.profile.del||[];if(del.size>dl.length){S.profile.del=[...del];pc=true}if(pc)put('profile',S.profile);
  if(n||pc){cache();render()}return n}
-async function bkDown(first){if(!bkOk(BKS.url)){toast('先貼上 Apps Script 的網址');return}
- if(first){try{const j=await bkFetch();if(!j||!j.ok)throw new Error();BKS.err='';bkSave();if(!j.data||!(j.data.workouts||[]).length){toast('設定好了，之後會自動備份');if(ST.length)renderSheet();return}}catch(e){BKS.err=bkErr(e);bkSave();toast('連不上 Apps Script');if(ST.length)renderSheet();return}}
- const c=await ask('從 Google Drive 還原？','會把最新一份備份合併進這台裝置。已經有的紀錄不會重複，也不會刪掉這裡的紀錄。',[['還原','dark'],['取消']]);if(c!==0)return;toast('讀取中…',20000);
- try{const j=await bkFetch();if(!j||!j.ok)throw new Error();if(!j.data){toast('雲端還沒有備份');return}const n=restoreFrom(j.data);BKS.err='';bkSave();toast(n?`已還原 ${n} 筆紀錄`:'這台已經是最新的了');if(ST.length)renderSheet()}catch(e){BKS.err=bkErr(e);bkSave();toast('還原失敗');if(ST.length)renderSheet()}}
 async function bkExport(){const name='fitlog-'+isoD(Date.now())+'.json',blob=new Blob([JSON.stringify(snap())],{type:'application/json'});
  if(window.claude&&claude.use){let dl=null;try{dl=await claude.use('downloads')}catch(e){}if(dl){try{await dl.save({filename:name,data:JSON.stringify(snap())});toast('已存成備份檔')}catch(e){if(!e||e.code!=='declined')toast('這裡存不了檔案，請改用網址版')}return}}
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'健身紀錄備份'});return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
-function bkSec(){const on=bkOk(BKS.url),st=BKS.err?`<span style="color:var(--s-low)">上次失敗：${esc(BKS.err)}</span>`:on?(BKS.last?`上次備份：${fmtD(BKS.last)} ${hm(BKS.last)}`:'已設定，還沒備份過'):'還沒設定';
+function bkSec(){const on=bkOk(BKS.url),st=bkStText();
  return `<div class="h2 bkh"><h2>備份</h2></div>
- <div class="card bk"><b>Google Drive 自動備份</b><p class="mute">設定一次後，每 7 天打開 App 時自動備份到你的 Google Drive「健身紀錄備份」資料夾，每次另存新檔，舊的都留著。換手機時，在新手機貼上同一個網址，紀錄就會拿回來。</p><p class="bkst">${st}</p>
+ <div class="card bk"><b>Google Drive 自動同步</b><p class="mute">設定一次後，每次存檔都會自動存進你的 Google Drive「健身紀錄備份」資料夾，打開 App 時也會自動抓最新的紀錄，不用手動備份或還原。沒網路時先存在這支手機，連上後自動補傳。換手機時，在新手機貼上同一個網址，紀錄就會自動回來。</p><p class="bkst" id="bkst">${st}</p>
  ${on?'':`<ol class="bksteps"><li>按「複製程式碼」。</li><li>到 script.google.com 按「新專案」，刪掉原本的內容後貼上。</li><li>按「部署 → 新增部署作業」，類型選「網頁應用程式」，執行身分選「我」，存取權選「任何人」，按「部署」並允許存取。</li><li>把產生的網址貼到下面。</li></ol>`}
  ${on?'':`<div class="bkb"><button class="big pri" data-act="bkcode">複製程式碼</button></div>`}
  <label class="fld">Apps Script 網址<input id="bkurl" value="${esc(BKS.url||'')}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></label>
- ${on?`<div class="bkb"><button class="big pri" data-act="bknow">立即備份</button><button class="big" data-act="bkget">從雲端還原</button></div>`:''}
+ ${on?`<div class="bkb"><button class="big" data-act="bknow">立即同步</button></div>`:''}
  <details class="bkd"><summary>${on?'Apps Script 程式碼（重新設定時用）':'看程式碼'}</summary><textarea readonly rows="8">${esc(bkCode())}</textarea>${on?`<button class="lnk" data-act="bkcode">複製程式碼</button>`:''}</details></div>
  <div class="card bk"><b>備份檔</b><p class="mute">手動存一份檔案，或把 Claude 版、別台裝置的紀錄搬過來。要用 Drive 裡較舊的備份，先下載那個檔案再按「匯入備份檔」。</p><div class="bkb"><button class="big" data-act="bkexp">匯出備份檔</button><button class="big" data-act="bkimp">匯入備份檔</button></div><input type="file" id="bkfile" accept=".json,application/json" hidden></div>`}
 function shSrc(){return {title:'資料來源與算法',body:`<div class="src">
@@ -792,7 +813,7 @@ function toast(t,ms,icon){const old=document.querySelectorAll('.toast:not(.out)'
 
 /* ---------- workout actions ---------- */
 function mkSets(id,tplSets,rr){const prev=lastOf(id);const base=tplSets&&tplSets.length?tplSets:(prev?prev.sets:[{r:10,kg:''},{r:10,kg:''},{r:10,kg:''}]);const pg=rr&&progress(id,rr);
- return base.map((s,j)=>{const p=prev&&prev.sets[j];let pr=p?p.r:(s.r??''),pk=p?(p.kg!==''&&p.kg!=null?fmtKg(p.kg):''):(s.kg!==''&&s.kg!=null?fmtKg(s.kg):'');if(pg&&pg.up&&pg.kg){pk=fmtKg(pg.kg);pr=pg.lo}return {r:'',kg:'',pr,pk,done:false,at:0,rest:null}})}
+ return base.map((s,j)=>{const p=prev&&prev.sets[Math.min(j,prev.sets.length-1)];let pr=p?p.r:(s.r??''),pk=p?(p.kg!==''&&p.kg!=null?fmtKg(p.kg):''):(s.kg!==''&&s.kg!=null?fmtKg(s.kg):'');if(pg&&pg.up&&pg.kg){pk=fmtKg(pg.kg);pr=pg.lo}return Object.assign({r:'',kg:pk,pr,pk,done:false,at:0,rest:null},pk!==''?{kp:1}:{})})}
 const unit=e=>e.u==='s'?'秒':'下',numIn=v=>v.replace(',','.').replace(/[^0-9.]/g,''),
  byLast=(a,b)=>(b.last||0)-(a.last||0),tplsUsed=()=>S.profile.tpls.filter(t=>t.ex.length).sort((x,y)=>byLast(x,y)||(x.sample-y.sample)),
  nextRR=(e,cur)=>{const o=e.u==='s'?RRS:RR,k=o.findIndex(r=>r[0]===cur[0]&&r[1]===cur[1]);return o[(k+1)%o.length]},
@@ -827,7 +848,7 @@ async function finish(){
  if(prs.length)w.pr=prs;
  const c=await ask('完成訓練？',`${mmss((w.end-w.start)/1000)} · ${doneN} 組 · ${fmtVol(vol(w))} kg${late?`<br>最後一組已經過了 ${(m=>m>90?Math.round(m/6)/10+' 小時':m+' 分鐘')(Math.round((Date.now()-lastAt)/60e3))}，結束時間記為最後一組後 5 分鐘。`:''}${all>doneN?`<br>還沒打勾的 ${all-doneN} 組不會記錄。`:''}`,[['完成並儲存','dark'],['繼續訓練']]);
  if(c!==0)return;
- S.workouts.push(w);S.workouts.sort((x,y)=>y.start-x.start);saveWorkout(w);setTimeout(bkAuto,1500);
+ S.workouts.push(w);S.workouts.sort((x,y)=>y.start-x.start);saveWorkout(w);
  if(a.tpl){const t=S.profile.tpls.find(t=>t.id===a.tpl);if(t){t.last=w.end;if(!t.sample)t.ex.forEach(te=>{const ax=a.ex.find(y=>y.id===te.id);if(ax&&ax.rr)te.rr=ax.rr});saveProfile()}}
  S.active=null;saveActive(true);UI.after=()=>{clearTimeout(tt);document.querySelectorAll('.toast').forEach(n=>n.remove());openSheet(()=>shWorkout(w.id,true))};location.hash='train';
 }
@@ -840,8 +861,10 @@ const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())}
 function k2iso(k){const [y,m,d]=k.split('-');return y+'-'+p2(m)+'-'+p2(d)}
 function pStart(P){const t=new Date(P.date+'T'+(P.time||'00:00')).getTime();return isNaN(t)?NaN:t}
 function lastBefore(id,t,skip){for(const w of S.workouts){if(w.id===skip||w.start>=t)continue;const x=w.ex.find(x=>x.id===id);if(x&&x.sets.length)return x.sets}return null}
-function pSets(id,t,tplSets){const prev=lastBefore(id,t,UI.P&&UI.P.id),base=tplSets&&tplSets.length?tplSets:prev||[{r:'',kg:''},{r:'',kg:''},{r:'',kg:''}];
- return base.map((s,j)=>{const p=prev&&prev[j];const r=p?p.r:s.r,kg=p?p.kg:s.kg;return {r:r===''||r==null?'':String(r),kg:kg===''||kg==null?'':fmtKg(kg)}})}
+/* 12/13 Allen：補登從範本帶入時要填好上次的重量；補登日期之前沒做過，就用最近一次的 */
+function pPrev(id,t){const skip=UI.P&&UI.P.id,b=lastBefore(id,t,skip);if(b)return b;const l=lastOf(id,skip);return l?l.sets:null}
+function pSets(id,t,tplSets){const prev=pPrev(id,t),base=tplSets&&tplSets.length?tplSets:prev||[{r:'',kg:''},{r:'',kg:''},{r:'',kg:''}];
+ return base.map((s,j)=>{const p=prev&&prev[Math.min(j,prev.length-1)];const r=p?p.r:s.r,kg=p?p.kg:s.kg;return {r:r===''||r==null?'':String(r),kg:kg===''||kg==null?'':fmtKg(kg)}})}
 function pSum(x,e){const f=x.sets.filter(s=>+s.r>0),n=f.length,miss=x.sets.length-n,u=e.u==='s'?' 秒':' 下';
  if(!n)return `${x.sets.length} 組 · 還沒填`;const r=f.map(s=>+s.r),k=f.map(s=>parseFloat(s.kg)).filter(v=>v>0),lo=Math.min(...r),hi=Math.max(...r);
  return `${n} 組 · ${lo===hi?lo:lo+'–'+hi}${u}${k.length?' · '+fmtKg(Math.max(...k))+' kg':e.eq!=='bw'?' · 重量未填':''}${miss?` · ${miss} 組未填`:''}`}
@@ -917,8 +940,10 @@ const A={
  blank:()=>start('自由訓練 '+fmtD(Date.now()),[],null),
  /* 12/12 Allen：紀錄頁和首頁右上角＋先跳選單（首頁一律當今天）。日曆選的是今天（或沒選、或選到未來的日子）→ 開始新的訓練；選的是過去的日子 → 補登那天的訓練 */
  lplus:async d=>{const today=isoD(Date.now()),k=d&&d.today?null:UI.day,past=!!k&&k2iso(k)<today,lb=past?k.split('-').slice(1).join('/'):'';
-  const c=await menu(past?`${lb} 的訓練`:'今天',past?[[`補登空白訓練`,'','hist'],['從範本補登','','tpl']]:[['開始空白訓練','','bb'],['從範本開始','','tpl']]);
-  if(c===0){past?pNew(k):A.blank();return}if(c!==1)return;
+  /* 12/13 Allen：過去的日子只留「補登訓練」，範本在補登頁裡用「從範本帶入」選 */
+  if(past){const c=await menu(`${lb} 的訓練`,[['補登訓練','','hist']]);if(c===0)pNew(k);return}
+  const c=await menu('今天',[['開始空白訓練','','bb'],['從範本開始','','tpl']]);
+  if(c===0){A.blank();return}if(c!==1)return;
   const tp=tplsUsed();
   if(!tp.length){location.hash='plans';return}
   const j=await menu(past?`用哪個範本補登 ${lb}`:'用哪個範本開始',tp.map(t=>[t.name,'','tpl']).concat([['看全部範本','sep','list']]));if(j==null||j<0)return;
@@ -940,7 +965,7 @@ const A={
   const p=d.k&&document.querySelector(`#main .dayp[data-m="${m1}"]`);if(p){const r=p.getBoundingClientRect(),top=r.top-oh,want=top+p.scrollHeight+(document.body.classList.contains('hasmini')?250:170)-innerHeight;const mo=document.querySelector(`#main .mo[data-mo="${m1}"]`),mt=mo?mo.getBoundingClientRect().top-oh-64:top-110;if(want>0)scrollBy({top:Math.min(want,mt),behavior:RM()?'auto':'smooth'})}},
  toggle:d=>{const x=S.active.ex[+d.e];accord('act',d.e,()=>{x.open=!x.open;saveActive();render()})},
  check:d=>check(+d.e,+d.s),
- addset:d=>{const x=S.active.ex[+d.e],l=x.sets[x.sets.length-1]||{};x.sets.push({r:'',kg:'',pr:l.r||l.pr||'',pk:l.kg||l.pk||'',done:false,at:0,rest:null});saveActive();render();rowIn(lastSr('act',d.e))},
+ addset:d=>{const x=S.active.ex[+d.e],l=x.sets[x.sets.length-1]||{};{const k=l.kg||l.pk||'';x.sets.push(Object.assign({r:'',kg:k,pr:l.r||l.pr||'',pk:k,done:false,at:0,rest:null},k!==''?{kp:1}:{}))};saveActive();render();rowIn(lastSr('act',d.e))},
  delset:d=>{const x=S.active.ex[+d.e];if(x.sets.length>1){const el=lastSr('act',d.e);x.sets.pop();saveActive();rowOut(el,()=>{if(el)el._done=1;if(!busySr())render()})}},
  resttime:async d=>{const i=+d.e,x=S.active.ex[i],v=await wheelPick(x.rest||90,UI.anc);if(v==null||!S.active)return;x.rest=v;const r=S.active.rest;if(r&&r.e===i)reTarget(r,v);saveActive();render()},
  restcell:async d=>{const a=S.active,i=+d.e,j=+d.s,x=a.ex[i],s=x.sets[j],r=a.rest,isR=r&&r.i===i&&r.j===j;
@@ -971,15 +996,14 @@ const A={
  tdel:d=>{const t=curTpl();if(t.sample)return;const y=t.ex[+d.i];rowOut(document.querySelector(`.trow[data-dl="tpl"][data-di="${d.i}"]`),()=>{const k=t.ex.indexOf(y);if(k<0)return;t.ex.splice(k,1);saveProfile();render()})},
  trr:d=>{const t=curTpl();if(t.sample)return;const x=t.ex[+d.i],e=exById(x.id);x.rr=nextRR(e,x.rr||rrFor(e,x.sets[0]&&x.sets[0].r));saveProfile();render()},
  rrcyc:d=>{const x=S.active.ex[+d.e],e=exById(x.id);x.rr=nextRR(e,x.rr||rrFor(e,10));
-  const f=mkSets(x.id,x.sets.map(z=>({r:z.pr,kg:z.pk})),x.rr),[lo,hi]=x.rr;x.sets.forEach((z,j)=>{if(z.done||z.r!==''||z.kg!=='')return;const n=f[j]||f[f.length-1];let r=+n.pr||lo;z.pr=Math.min(hi,Math.max(lo,r));z.pk=n.pk});saveActive();render()},
+  const f=mkSets(x.id,x.sets.map(z=>({r:z.pr,kg:z.pk})),x.rr),[lo,hi]=x.rr;x.sets.forEach((z,j)=>{if(z.done||z.r!==''||(z.kg!==''&&!z.kp))return;const n=f[j]||f[f.length-1];let r=+n.pr||lo;z.pr=Math.min(hi,Math.max(lo,r));z.pk=n.pk;z.kg=n.pk;if(n.pk!=='')z.kp=1;else delete z.kp});saveActive();render()},
  exinfo:d=>openSheet(()=>shEx(d.id)),
  mus:d=>openSheet(()=>shMus(d.m)),
  bm:d=>{if((UI.bm||'vol')===d.v)return;segSlide(()=>grow('#main .seg+.card',99,()=>{UI.bm=d.v;render()}))},
  src:()=>openSheet(shSrc),
  me:()=>openSheet(shMe),
  bkcode:()=>{const c=bkCode();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast('已複製，貼到 Apps Script'),()=>{const d=$('.bkd');if(d){d.open=true;const t=d.querySelector('textarea');t.focus();t.select()}toast('請長按程式碼全選複製')})},
- bknow:()=>bkUp(true),
- bkget:()=>bkDown(),
+ bknow:()=>bkSync(true),
  bkexp:()=>bkExport(),
  bkimp:()=>{const f=$('#bkfile');f&&f.click()},
  sugadd:async d=>{const ts=S.profile.tpls.filter(t=>!t.sample).sort(byLast);const e=exById(d.id);
@@ -1016,8 +1040,8 @@ function curTpl(){let t=null;for(let k=ST.length-1;k>=0;k--){const r=ST[k]();if(
 const onRing=(sl,ev)=>{const r=sl.querySelector('.ring');if(!r||!ev.detail)return true;const q=r.getBoundingClientRect();return Math.hypot(ev.clientX-(q.left+q.width/2),ev.clientY-(q.top+q.height/2))<=q.width/2};
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act],[data-go]');if(!b)return;if(b.classList.contains('slide')&&!onRing(b,ev))return;if(b.dataset.go){if(b.dataset.bm)UI.bm=b.dataset.bm;location.hash=b.dataset.go;return}const f=A[b.dataset.act];if(f){UI.anc=b;UI.kbd=ev.detail===0;if(b.dataset.act!=='scrim')ev.stopPropagation();f(b.dataset,b,ev)}});
 document.addEventListener('input',ev=>{const t=ev.target;
- if(t.id==='bkurl'){const v=t.value.trim();clearTimeout(t._t);t._t=setTimeout(()=>{const was=bkOk(BKS.url);BKS.url=v;BKS.err='';bkSave();if(bkOk(v)&&!was)BKS.since=Date.now(),bkSave();if(bkOk(v)!==was){renderSheet();if(bkOk(v))S.workouts.length?bkUp(true):bkDown(true)}},500);return}
- if(t.dataset.in){const s=S.active.ex[+t.dataset.e].sets[+t.dataset.s];s[t.dataset.in]=numIn(t.value);saveActive();return}
+ if(t.id==='bkurl'){const v=t.value.trim();clearTimeout(t._t);t._t=setTimeout(()=>{const was=bkOk(BKS.url);BKS.url=v;BKS.err='';bkSave();if(bkOk(v)&&!was)BKS.since=Date.now(),bkSave();if(bkOk(v)!==was){renderSheet();if(bkOk(v))bkSync(true)}},500);return}
+ if(t.dataset.in){const s=S.active.ex[+t.dataset.e].sets[+t.dataset.s];s[t.dataset.in]=numIn(t.value);if(t.dataset.in==='kg')delete s.kp;saveActive();return}
  if(t.dataset.pin&&UI.P){const s=UI.P.ex[+t.dataset.e].sets[+t.dataset.s];s.ed=1;s[t.dataset.pin]=numIn(t.value);return}
  if(UI.P&&(t.id==='pname'||t.id==='pmin')){UI.P[t.id==='pname'?'name':'min']=t.id==='pmin'?t.value.replace(/[^0-9]/g,''):t.value;return}
  if(t.id==='wname'){S.active.name=t.value;saveActive();return}
@@ -1028,11 +1052,11 @@ document.addEventListener('input',ev=>{const t=ev.target;
  if(t.id==='cin'){UI.cq=t.value;return}
  if(t.id==='mbw'||t.id==='minj'){const v=t.id==='mbw'?(+t.value.replace(',','.')>0?Math.round(+t.value.replace(',','.')*10)/10:''):t.value.slice(0,120);S.profile[t.id==='mbw'?'bw':'inj']=v;clearTimeout(t._t);t._t=setTimeout(()=>{saveProfile();if(route()==='coach'){const f=document.activeElement;$('#main').innerHTML=vCoach();f&&f.focus&&f.focus()}},600);return}
 });
-document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='bkfile'&&t.files&&t.files[0]){const f=t.files[0];f.text().then(x=>{let d;try{d=JSON.parse(x)}catch(e){toast('讀不懂這個檔案');return}const n=restoreFrom(d);if(n||d.app==='fitlog')toast(`已匯入，新增或更新 ${n} 筆紀錄`)});t.value='';return}if(UI.P&&(t.id==='pdate'||t.id==='ptime')){UI.P[t.id==='pdate'?'date':'time']=t.value;if(t.id==='ptime')return;const P=UI.P,st=pStart(P);if(!P.id&&!isNaN(st))P.ex.forEach(x=>{const pv=lastBefore(x.id,st);if(!pv)return;x.sets.forEach((z,j)=>{if(z.ed)return;const q=pv[Math.min(j,pv.length-1)];z.r=q.r===''||q.r==null?'':String(q.r);z.kg=q.kg===''||q.kg==null?'':fmtKg(q.kg)})});renderSheet();return}if(t.id==='cmus')UI.L.cm=t.value;if(t.id==='ceq')UI.L.ce=t.value;if(t.id==='ck')UI.L.ck=t.value;if(t.id==='mgoal'||t.id==='myrs'){S.profile[t.id==='mgoal'?'goal':'yrs']=t.value;saveProfile();render()}});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='bkfile'&&t.files&&t.files[0]){const f=t.files[0];f.text().then(x=>{let d;try{d=JSON.parse(x)}catch(e){toast('讀不懂這個檔案');return}const n=restoreFrom(d);if(n)bkMark();if(n||d.app==='fitlog')toast(`已匯入，新增或更新 ${n} 筆紀錄`)});t.value='';return}if(UI.P&&(t.id==='pdate'||t.id==='ptime')){UI.P[t.id==='pdate'?'date':'time']=t.value;if(t.id==='ptime')return;const P=UI.P,st=pStart(P);if(!P.id&&!isNaN(st))P.ex.forEach(x=>{const pv=pPrev(x.id,st);if(!pv)return;x.sets.forEach((z,j)=>{if(z.ed)return;const q=pv[Math.min(j,pv.length-1)];z.r=q.r===''||q.r==null?'':String(q.r);z.kg=q.kg===''||q.kg==null?'':fmtKg(q.kg)})});renderSheet();return}if(t.id==='cmus')UI.L.cm=t.value;if(t.id==='ceq')UI.L.ce=t.value;if(t.id==='ck')UI.L.ck=t.value;if(t.id==='mgoal'||t.id==='myrs'){S.profile[t.id==='mgoal'?'goal':'yrs']=t.value;saveProfile();render()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(UI.popClose)return UI.popClose();if($('#modal').innerHTML)return;if(ST.length)closeSheet()}
  if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing&&ev.keyCode!==229&&ev.target.id==='cin'){ev.preventDefault();coachAsk(ev.target.value);return}
  const c=$('#car');if(c&&!ST.length&&route()==='train'&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')&&!/INPUT|SELECT/.test(document.activeElement.tagName))c.scrollBy({left:c.clientWidth*(ev.key==='ArrowLeft'?-1:1),behavior:'smooth'})});
 window.addEventListener('hashchange',()=>{ST.length=0;render();if(UI.after){const f=UI.after;UI.after=null;f()}});
-loadCache();render();connect();setTimeout(bkAuto,4000);
+loadCache();render();connect();setTimeout(()=>bkSync(false),1500);
 (async()=>{try{SAMPLE=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){SAMPLE=null}if(route()==='coach')render()})();
 }
