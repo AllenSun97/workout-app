@@ -503,6 +503,8 @@ body:has(#sheets .sheet) .toast{top:auto;bottom:calc(env(safe-area-inset-bottom,
 @media (min-width:700px){.app{padding-top:28px}}
 /* 輸入框的字至少 16px：比較小的話 iPhone 會自動把畫面放大 */
 input,select,textarea,.fld input,.fld select,.comp textarea{font-size:16px}
+/* 12/13 Allen：畫面固定 1 倍，不能雙指或點兩下放大 */
+html,body{touch-action:manipulation}
 .toast{width:max-content;max-width:calc(100vw - 32px);text-align:center;top:calc(env(safe-area-inset-top,0px) + 64px)}
 /* =========================================================
    ④ 新版外觀（12/7 之後）
@@ -612,7 +614,7 @@ input::placeholder{color:light-dark(rgb(60 60 67/.45),rgb(235 235 245/.38))}
 .bkb .big:not(.pri){background:var(--fill)}
 .bkd .lnk{padding:0;margin-top:4px}
 .bkd{margin-top:var(--space-xs);font-size:12px;color:var(--mute)}
-.bkd textarea{width:100%;box-sizing:border-box;margin-top:6px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);font:11px/1.45 ui-monospace,Menlo,monospace;padding:10px;resize:vertical}
+.bkd textarea{width:100%;box-sizing:border-box;margin-top:6px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);font:16px/1.45 ui-monospace,Menlo,monospace;padding:10px;resize:vertical}
 /* ===== 12/8：晚上比較沉、白天中性、白天版圓圈 ===== */
 :root{--paper:light-dark(#f2f4f3,#262628);--c-f1:light-dark(#fff,#1d1d1f);--c-f2:light-dark(#fff,#1a1a1c);--c-sheen:none;--c-glint:none;--c-in:inset 0 0 0 0 transparent}
 @media (prefers-color-scheme:dark){:root:root{--gday:0;--hio:.3}}

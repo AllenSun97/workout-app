@@ -1057,6 +1057,9 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(UI.popClose)re
  if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing&&ev.keyCode!==229&&ev.target.id==='cin'){ev.preventDefault();coachAsk(ev.target.value);return}
  const c=$('#car');if(c&&!ST.length&&route()==='train'&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')&&!/INPUT|SELECT/.test(document.activeElement.tagName))c.scrollBy({left:c.clientWidth*(ev.key==='ArrowLeft'?-1:1),behavior:'smooth'})});
 window.addEventListener('hashchange',()=>{ST.length=0;render();if(UI.after){const f=UI.after;UI.after=null;f()}});
+/* 12/13 Allen：畫面固定 1 倍。擋掉 iPhone 的雙指縮放 */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 loadCache();render();connect();setTimeout(()=>bkSync(false),1500);
 (async()=>{try{SAMPLE=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){SAMPLE=null}if(route()==='coach')render()})();
 }
