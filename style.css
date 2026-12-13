@@ -353,6 +353,8 @@ body:has(#sheets .sheet) .toast{top:auto;bottom:calc(env(safe-area-inset-bottom,
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;min-height:36px;padding:0 15px;border-radius:999px;background:var(--card);font-size:14px;font-weight:500}
 .plist{border-radius:24px;margin-top:var(--space-s);overflow:hidden}
+.lcnt{margin:var(--space-s) 6px 0;font-size:12.5px;color:var(--mute)}
+.lcnt+.plist{margin-top:6px}
 .pick{display:flex;align-items:center;gap:14px;width:100%;text-align:left;position:relative}
 .pick+.pick::before{content:"";position:absolute;top:0;right:0;border-top:.5px solid var(--line)}
 .pick .t{flex:1}
