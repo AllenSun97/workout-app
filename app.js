@@ -839,10 +839,19 @@ async function start(name,ex,tpl){
  S.active={id:uid('w'),name,start:Date.now(),tpl:tpl||null,rest:null,ex:ex.map((x,i)=>newEx(x.id,x.block,x.sets,x.rr,i===0))};
  saveActive(true);ST.length=0;if(location.hash==='#workout')render();else location.hash='workout';
 }
+/* 打勾鈕（DESIGN.md 6.1、6.2）：打勾後整個畫面會重畫，新的按鈕先從舊顏色淡到新顏色（200ms），再用 pop 彈簧從按下的大小（.88）彈回 1，稍微超過一點再停。減少動態時只淡入淡出 */
+const SPR=(k,c,a,b)=>{let x=a,v=0;const f=[a];for(let n=0;n<240;n++){for(let t=0;t<2;t++){v+=(-k*(x-b)-c*v)/120;x+=v/120}f.push(x);if(n>6&&Math.abs(v)<.01&&Math.abs(x-b)<.001)break}f[f.length-1]=b;return f};
+const CKS=SPR(520,16,.88,1).map(v=>({transform:`scale(${v.toFixed(4)})`}));
+const ckEl=(i,j)=>document.querySelector(`#main .ck[data-e="${i}"][data-s="${j}"]`);
+function ckWas(i,j){const b=ckEl(i,j);if(!b)return null;const c=getComputedStyle(b);return {bg:c.backgroundColor,c:c.color}}
+function ckFx(i,j,o){const b=ckEl(i,j);if(!b||!o||!b.animate)return;const c=getComputedStyle(b);
+ b.animate([{backgroundColor:o.bg,color:o.c},{backgroundColor:c.backgroundColor,color:c.color}],{duration:200,easing:'ease-out'});
+ if(!RM())b.animate(CKS,{duration:(CKS.length-1)*1000/60,easing:'linear'})}
 function check(i,j){
  const a=S.active,x=a.ex[i],s=x.sets[j];
  if(Date.now()-(UI.ckT||0)<350&&UI.ckK===i+'-'+j)return;UI.ckT=Date.now();UI.ckK=i+'-'+j;
- if(s.done){if(a.rest&&a.rest.at===s.at){const p=a.rest.prev;a.rest=p||null}s.done=false;s.at=0;s.rest=null;saveActive();render();return}
+ const was=ckWas(i,j);
+ if(s.done){if(a.rest&&a.rest.at===s.at){const p=a.rest.prev;a.rest=p||null}s.done=false;s.at=0;s.rest=null;saveActive();render();ckFx(i,j,was);return}
  if(s.r===''&&s.pr!=='')s.r=String(s.pr);if(s.kg===''&&s.pk!=='')s.kg=String(s.pk);
  if(!(+s.r>0)){toast('先填次數');const n=document.getElementById(`r-${i}-${j}`);n&&n.focus();return}
  const now=Date.now();let lastAt=0;a.ex.forEach(y=>y.sets.forEach(z=>{if(z.done&&z.at>lastAt)lastAt=z.at}));
@@ -851,7 +860,7 @@ function check(i,j){
  {const e=exById(x.id);if(canE1(e)){const v=e1rm(x.id,s),b=bestOf(x.id);if(b&&v>Math.max(b.v,x.prT||0)+.05){x.prT=v;toast(`新紀錄！估計 1RM ${fmtKg(Math.round(v*10)/10)} kg${BWC[x.id]?'（含體重）':''}`,3000,'trophy')}}}
  if(x.sets.every(z=>z.done)){const n=a.ex.findIndex((y,k)=>k>i&&y.sets.some(z=>!z.done)),ids=[...(x.open?[i]:[]),...(n>=0&&!a.ex[n].open?[n]:[])];
   accordMany('act',ids,()=>{x.open=false;if(n>=0)a.ex[n].open=true;saveActive(true);render()});return}
- saveActive(true);render();
+ saveActive(true);render();ckFx(i,j,was);
 }
 async function finish(){
  const a=S.active;const doneN=a.ex.reduce((n,x)=>n+x.sets.filter(s=>s.done).length,0),all=a.ex.reduce((n,x)=>n+x.sets.length,0);
