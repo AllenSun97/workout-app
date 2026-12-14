@@ -42,6 +42,11 @@
   --num:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",-apple-system,BlinkMacSystemFont,sans-serif;
   --numl:"Microsoft JhengHei Light","PingFang TC","Noto Sans TC",-apple-system,BlinkMacSystemFont,sans-serif;  /* 細體數字 */
   --ease:cubic-bezier(.32,.72,0,1);
+  /* 彈簧（12/14，DESIGN.md 6.1）：按下彈回、卡片落定用。下面 @supports 換成真正的彈簧曲線；舊瀏覽器就用 iOS 曲線 */
+  --spring-settle:var(--ease);  /* 落定：只超過一點點（約 5%）再停，卡片、列、提示框 */
+  --t-settle:.42s;
+  --spring-pop:var(--ease);  /* 彈一下：小按鈕放開時明顯回彈（約 29%，但按鈕只縮 4%，看起來是輕輕一彈） */
+  --t-pop:.32s;
   --ios:cubic-bezier(.32,.72,0,1);
   --dbg:#f3f5f4;
   --bg:light-dark(var(--dbg),#0e0e0f);
@@ -96,6 +101,8 @@
   --hao:0%;
   color-scheme:light dark
 }
+/* 彈簧曲線：由 stiffness／damping 算出來的（settle 280／22、pop 520／16），時間要跟曲線一起改 */
+@supports (transition-timing-function:linear(0,1)){:root{--spring-settle:linear(0,0.157,0.42,0.67,0.857,0.973,1.031,1.049,1.046,1.034,1.021,1.01,1.003,0.999,0.998,0.998,1);--t-settle:.53s;--spring-pop:linear(0,0.299,0.783,1.154,1.294,1.241,1.102,0.978,0.918,0.921,0.958,0.998,1.021,1.025,1.016,1.004,0.995,0.992,0.994,0.998,1.001,1.002,1.002,1.001,1,1);--t-pop:.82s}}
 /* ===== ② 顏色和材質 ===== */
 /* =========================================================
    ③ 基本版面
@@ -440,8 +447,8 @@ body:has(#sheets .sheet) .toast{top:auto;bottom:calc(env(safe-area-inset-bottom,
 .bar .tr{position:relative}
 .bar .tr .band{position:absolute;top:0;bottom:0;background:light-dark(rgb(52 199 89/.22),rgb(48 209 88/.26))}
 .st{display:inline-block;font-size:12px;font-weight:500;padding:1px 9px;border-radius:999px;font-family:inherit!important}
-.st.low2{color:var(--vlow2);background:color-mix(in srgb,var(--vlow2) 14%,transparent)}
-.st.low{color:var(--warn);background:color-mix(in srgb,var(--vlow) 16%,transparent)}
+.st.low2{color:var(--s-low);background:color-mix(in srgb,var(--vlow2) 14%,transparent)}
+.st.low{color:var(--s-mid);background:color-mix(in srgb,var(--vlow) 16%,transparent)}
 .st.ok{color:var(--ok);background:color-mix(in srgb,var(--vok) 15%,transparent)}
 .st.hi{color:var(--vhi);background:color-mix(in srgb,var(--vhi) 13%,transparent)}
 .st.na{color:var(--mute);background:var(--fill)}
@@ -949,4 +956,23 @@ html:not(#_) nav.tabs>div{
   --g-f1:var(--tab-a1);
   --g-f2:var(--tab-a2);
   --g-sheen:linear-gradient(172deg,light-dark(rgb(255 255 255/.40),rgb(255 255 255/.07)) 0%,transparent 28%)
+}
+/* ===== ⑤ 12/14 動效：按下彈回用彈簧、狀態變色用淡入淡出（DESIGN.md 6.1、6.2） ===== */
+/* 狀態變色：休息超時變紅時是慢慢變，不是一下跳過去 */
+.restbar b,.mini .c{transition:color .3s}
+.pb i{transition:background-color .3s}
+.sr button.rs{transition:transform .2s var(--ease),background .3s,color .3s,box-shadow .3s}
+@media (prefers-reduced-motion:no-preference){
+  /* 按下縮小、放開彈回：小按鈕用 pop（輕輕彈一下），卡片、列表列、縮小列用 settle（只超過一點點） */
+  .ib,.big{transition:transform var(--t-pop) var(--spring-pop)}
+  .ck{transition:background .2s,color .2s,transform var(--t-pop) var(--spring-pop)}
+  .chips button,.seg>button,.sf button,.step button,.rrb,.restbar button,.sw button,.qs button,.h2 button,.addb,.tx{transition:transform var(--t-pop) var(--spring-pop),background-color .2s,color .2s}
+  .sr button.rs{transition:transform var(--t-pop) var(--spring-pop),background .3s,color .3s,box-shadow .3s}
+  .tc,.mini{transition:transform var(--t-settle) var(--spring-settle)}
+  .row{transition:transform var(--t-settle) var(--spring-settle),background .15s}
+  .exh .ptg .chv{transition:transform var(--t-settle) var(--spring-settle)}
+  /* 出現：提示框、休息列、對話框落定時多一點彈性 */
+  .toast{animation:tin var(--t-settle) var(--spring-settle) both}
+  .restbar.rin{animation:rbIn var(--t-settle) var(--spring-settle) both}
+  .modal{animation:pop var(--t-settle) var(--spring-settle)}
 }
