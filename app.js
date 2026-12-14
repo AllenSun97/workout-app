@@ -804,7 +804,7 @@ let shY=0,shX=0;
 document.addEventListener('touchstart',e=>{shY=e.touches[0].clientY;shX=e.touches[0].clientX},{passive:true});
 document.addEventListener('touchmove',e=>{if(DG.on||!document.querySelector('#sheets .scrim')||e.touches.length>1)return;
  const t=e.touches[0],dy=t.clientY-shY,dx=t.clientX-shX;shY=t.clientY;shX=t.clientX;const el=e.target.closest?e.target:e.target.parentElement;
- if(el.closest('textarea'))return;if(el.closest('.chips')&&Math.abs(dx)>Math.abs(dy))return;
+ if(el.closest('textarea')||el.closest('.pop.long .popi'))return;if(el.closest('.chips')&&Math.abs(dx)>Math.abs(dy))return;
  const b=el.closest('#sheets .shb');if(!b){e.cancelable&&e.preventDefault();return}
  const top=b.scrollTop<=0,bot=b.scrollTop+b.clientHeight>=b.scrollHeight-1;
  if(((dy>0&&top)||(dy<0&&bot))&&e.cancelable)e.preventDefault()},{passive:false});
@@ -831,7 +831,7 @@ function wheelPick(sec,anc){return new Promise(res=>{const m=$('#modal'),H=40,mm
 function menu(title,items){return new Promise(res=>{
  const anc=UI.anc&&UI.anc.isConnected?UI.anc:null,rm=RM();
  document.querySelectorAll('.popc,.pop').forEach(e=>e.remove());
- const c=document.createElement('div'),p=document.createElement('div');c.className='popc';p.className='pop';p.setAttribute('role','menu');p.setAttribute('aria-label',title);
+ const c=document.createElement('div'),p=document.createElement('div');c.className='popc';p.className='pop'+(items.length>5?' long':'');p.setAttribute('role','menu');p.setAttribute('aria-label',title);
  /* 12/12：每列可帶圖示（第三個值），class 有 sep 時在這列上面加分隔線；第一個 danger 上面也自動加 */
  let sep=false;p.innerHTML=`${title?`<div class="poph">${esc(title)}</div>`:''}<div class="popi">${items.map((t,i)=>{const d=/danger/.test(t[1]||''),g=/\bsep\b/.test(t[1]||'');const h=(i&&(g||(d&&!sep))?'<i class="pops"></i>':'')+`<button role="menuitem" data-i="${i}" class="${t[1]||''}">${t[2]?ic(t[2]):''}<span>${esc(t[0])}</span></button>`;if(d)sep=true;return h}).join('')}</div>`;
  document.body.append(c,p);

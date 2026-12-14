@@ -349,6 +349,9 @@ body:has(#sheets .sheet) .toast{top:auto;bottom:calc(env(safe-area-inset-bottom,
 .pop button:focus-visible{outline:none;background:light-dark(rgb(20 40 30/.07),rgb(255 255 255/.09))}
 .pop button.danger{color:var(--bad);background:none}
 .pop button.danger:active,.pop button.danger:focus-visible{background:light-dark(rgb(184 67 47/.08),rgb(235 154 134/.10))}
+.pop.long{overflow:hidden}  /* 12/14 Allen：超過 5 項的選單（例如從範本開始）一次顯示約 4 個半，其他往下滑 */
+.pop.long .popi{max-height:225px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:none;border-radius:22px}
+.pop.long .popi::-webkit-scrollbar{display:none}
 .pop .pops{display:block;height:.5px;background:light-dark(rgb(20 40 30/.14),rgb(255 255 255/.12));margin:6px 18px}
 @media (prefers-reduced-transparency:reduce){.pop{background:light-dark(#f7f9f8,#1f1f21);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-reduced-motion:reduce){.sheet,.modal,.scrim{animation:none}}
