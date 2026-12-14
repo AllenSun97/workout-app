@@ -42,11 +42,16 @@
   --num:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",-apple-system,BlinkMacSystemFont,sans-serif;
   --numl:"Microsoft JhengHei Light","PingFang TC","Noto Sans TC",-apple-system,BlinkMacSystemFont,sans-serif;  /* 細體數字 */
   --ease:cubic-bezier(.32,.72,0,1);
-  /* 彈簧（12/14，DESIGN.md 6.1）：按下彈回、卡片落定用。下面 @supports 換成真正的彈簧曲線；舊瀏覽器就用 iOS 曲線 */
-  --spring-settle:var(--ease);  /* 落定：只超過一點點（約 5%）再停，卡片、列、提示框 */
+  /* 彈簧（12/14，照 d3motion-pro skill 的預設值）：下面 @supports 換成真正的彈簧曲線；舊瀏覽器就用 iOS 曲線 */
+  --spring-settle:var(--ease);  /* settle 280／22：放開後落回定點 */
   --t-settle:.42s;
-  --spring-pop:var(--ease);  /* 彈一下：小按鈕放開時明顯回彈（約 29%，但按鈕只縮 4%，看起來是輕輕一彈） */
+  --spring-pop:var(--ease);  /* pop 520／16：小圖示、按鈕選取時彈一下 */
   --t-pop:.32s;
+  --spring-soft:var(--ease);  /* soft 260／24：對話框、面板這類大區塊 */
+  --t-soft:.36s;
+  --spring-fade:var(--ease);  /* fade 420／32：淡入加 4～10px 的小位移 */
+  --t-fade:.34s;
+  --xf:ease-out;  /* crossfade：skill 的 soft(p)，顏色、透明度用，不會過頭 */
   --ios:cubic-bezier(.32,.72,0,1);
   --dbg:#f3f5f4;
   --bg:light-dark(var(--dbg),#0e0e0f);
@@ -101,8 +106,8 @@
   --hao:0%;
   color-scheme:light dark
 }
-/* 彈簧曲線：由 stiffness／damping 算出來的（settle 280／22、pop 520／16），時間要跟曲線一起改 */
-@supports (transition-timing-function:linear(0,1)){:root{--spring-settle:linear(0,0.157,0.42,0.67,0.857,0.973,1.031,1.049,1.046,1.034,1.021,1.01,1.003,0.999,0.998,0.998,1);--t-settle:.53s;--spring-pop:linear(0,0.299,0.783,1.154,1.294,1.241,1.102,0.978,0.918,0.921,0.958,0.998,1.021,1.025,1.016,1.004,0.995,0.992,0.994,0.998,1.001,1.002,1.002,1.001,1,1);--t-pop:.82s}}
+/* 彈簧曲線：由 skill 的 stiffness／damping 算出來（settle 280／22、pop 520／16、soft 260／24、fade 420／32），時間要跟曲線一起改 */
+@supports (transition-timing-function:linear(0,1)){:root{--spring-settle:linear(0,0.157,0.42,0.67,0.857,0.973,1.031,1.049,1.046,1.034,1.021,1.01,1.003,0.999,0.998,0.998,1);--t-settle:.53s;--spring-pop:linear(0,0.299,0.783,1.154,1.294,1.241,1.102,0.978,0.918,0.921,0.958,0.998,1.021,1.025,1.016,1.004,0.995,0.992,0.994,0.998,1.001,1.002,1.002,1.001,1,1);--t-pop:.82s;--spring-soft:linear(0,0.144,0.381,0.607,0.781,0.898,0.967,1.002,1.016,1.019,1.016,1.011,1.007,1.004,1.002,1.001,1);--t-soft:.53s;--spring-fade:linear(0,0.214,0.51,0.742,0.886,0.962,0.995,1.006,1.008,1.006,1.003,1.002,1.001,1);--t-fade:.42s;--xf:linear(0,0.072,0.22,0.38,0.526,0.647,0.743,0.816,0.87,0.91,0.939,0.96,0.974,0.985,0.992,0.997,1)}}
 /* ===== ② 顏色和材質 ===== */
 /* =========================================================
    ③ 基本版面
@@ -301,7 +306,7 @@ body:has(#sheets .sheet) .toast{top:auto;bottom:calc(env(safe-area-inset-bottom,
 .sheet{background:var(--bg);width:min(640px,100%);max-height:94%;border-radius:36px 36px 0 0;display:flex;flex-direction:column;animation:up .45s var(--ease)}
 .sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--line);margin:7px auto 0;flex:none}
 @keyframes up{from{transform:translateY(100%)}}
-@keyframes pop{from{transform:scale(1.08);opacity:0}}
+@keyframes pop{from{transform:scale(.96);opacity:0}}  /* skill「Command Palette」：從 .96 放大到 1，配 soft 彈簧 */
 .scrim.keep,.scrim.keep>.sheet{animation:none}
 /* 詳細頁：整頁、從右邊推進來（跟主頁的換頁一樣），返回鍵在左上 */
 .scrim.pg{align-items:stretch;background:light-dark(rgb(0 0 0/.1),rgb(0 0 0/.4));animation:none}
@@ -447,8 +452,8 @@ body:has(#sheets .sheet) .toast{top:auto;bottom:calc(env(safe-area-inset-bottom,
 .bar .tr{position:relative}
 .bar .tr .band{position:absolute;top:0;bottom:0;background:light-dark(rgb(52 199 89/.22),rgb(48 209 88/.26))}
 .st{display:inline-block;font-size:12px;font-weight:500;padding:1px 9px;border-radius:999px;font-family:inherit!important}
-.st.low2{color:var(--s-low);background:color-mix(in srgb,var(--vlow2) 14%,transparent)}
-.st.low{color:var(--s-mid);background:color-mix(in srgb,var(--vlow) 16%,transparent)}
+.st.low2{color:var(--vlow2);background:color-mix(in srgb,var(--vlow2) 14%,transparent)}
+.st.low{color:var(--warn);background:color-mix(in srgb,var(--vlow) 16%,transparent)}
 .st.ok{color:var(--ok);background:color-mix(in srgb,var(--vok) 15%,transparent)}
 .st.hi{color:var(--vhi);background:color-mix(in srgb,var(--vhi) 13%,transparent)}
 .st.na{color:var(--mute);background:var(--fill)}
@@ -524,7 +529,7 @@ html,body{touch-action:manipulation}
 .top h1{font-size:28px;font-weight:400}
 .h2 h2{font-size:17px;font-weight:500}
 .big{min-height:48px;font-weight:400}
-.top.home h1{font-weight:700}
+.top.home h1{font-weight:700;letter-spacing:-.025em}  /* skill：大標題字距收緊 -0.02～-0.03em */
 /* 首頁標題：狀態列下面已經有空間，上下留白縮小，圓圈會自動長大補滿 */
 .top.home{margin:-8px 0 0}
 .top.home+.dial{margin-top:-4px}
@@ -957,22 +962,29 @@ html:not(#_) nav.tabs>div{
   --g-f2:var(--tab-a2);
   --g-sheen:linear-gradient(172deg,light-dark(rgb(255 255 255/.40),rgb(255 255 255/.07)) 0%,transparent 28%)
 }
-/* ===== ⑤ 12/14 動效：按下彈回用彈簧、狀態變色用淡入淡出（DESIGN.md 6.1、6.2） ===== */
-/* 狀態變色：休息超時變紅時是慢慢變，不是一下跳過去 */
-.restbar b,.mini .c{transition:color .3s}
-.pb i{transition:background-color .3s}
-.sr button.rs{transition:transform .2s var(--ease),background .3s,color .3s,box-shadow .3s}
+/* ===== ⑤ 12/14 動效（照 d3motion-pro skill）：按下彈回用彈簧、狀態變色用 crossfade ===== */
+/* 狀態變色：休息超時變紅時是慢慢變，不是一下跳過去（skill：不要瞬間換色） */
+.restbar b,.mini .c{transition:color .3s var(--xf)}
+.pb i{transition:background-color .3s var(--xf)}
+.sr button.rs{transition:background .3s var(--xf),color .3s var(--xf),box-shadow .3s var(--xf)}
 @media (prefers-reduced-motion:no-preference){
-  /* 按下縮小、放開彈回：小按鈕用 pop（輕輕彈一下），卡片、列表列、縮小列用 settle（只超過一點點） */
+  /* 按下縮小、放開彈回：小按鈕、圖示鈕用 pop，卡片、列表列、縮小列用 settle */
   .ib,.big{transition:transform var(--t-pop) var(--spring-pop)}
-  .ck{transition:background .2s,color .2s,transform var(--t-pop) var(--spring-pop)}
-  .chips button,.seg>button,.sf button,.step button,.rrb,.restbar button,.sw button,.qs button,.h2 button,.addb,.tx{transition:transform var(--t-pop) var(--spring-pop),background-color .2s,color .2s}
-  .sr button.rs{transition:transform var(--t-pop) var(--spring-pop),background .3s,color .3s,box-shadow .3s}
+  .ck{transition:background .2s var(--xf),color .2s var(--xf),transform var(--t-pop) var(--spring-pop)}
+  .chips button,.seg>button,.sf button,.step button,.rrb,.restbar button,.sw button,.qs button,.h2 button,.addb,.tx{transition:transform var(--t-pop) var(--spring-pop),background-color .2s var(--xf),color .2s var(--xf)}
+  .sr button.rs{transition:transform var(--t-pop) var(--spring-pop),background .3s var(--xf),color .3s var(--xf),box-shadow .3s var(--xf)}
   .tc,.mini{transition:transform var(--t-settle) var(--spring-settle)}
   .row{transition:transform var(--t-settle) var(--spring-settle),background .15s}
   .exh .ptg .chv{transition:transform var(--t-settle) var(--spring-settle)}
-  /* 出現：提示框、休息列、對話框落定時多一點彈性 */
-  .toast{animation:tin var(--t-settle) var(--spring-settle) both}
-  .restbar.rin{animation:rbIn var(--t-settle) var(--spring-settle) both}
-  .modal{animation:pop var(--t-settle) var(--spring-settle)}
+  /* 出現：提示框是小位移用 fade，休息列和對話框是大區塊用 soft（skill：modals、panels 用 soft） */
+  .toast{animation:tin var(--t-fade) var(--spring-fade) both}
+  .restbar.rin{animation:rbIn var(--t-soft) var(--spring-soft) both}
+  .modal{animation:pop var(--t-soft) var(--spring-soft)}
 }
+/* skill「roll()」數字滾動：每一位一格，超出的部分裁掉；clip-path 不會改變行高和對齊 */
+.rc{display:inline-block;position:relative;clip-path:inset(0 -.15em)}
+.rc>.d{display:inline-block}
+.rc>.g{position:absolute;left:0;top:0}
+.odo{font-style:normal;font-variant-numeric:tabular-nums}
+/* skill「Like Burst」的小點 */
+.toast .bst{position:absolute;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;pointer-events:none}

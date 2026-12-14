@@ -585,14 +585,21 @@ function render(){
  requestAnimationFrame(fitRing);
 }
 /* size the home ring so 我的一星期 ends just above the nav (Allen 12/7) */
-/* Nav droplet: stretch toward the new tab like liquid, then settle on it. */
-let pillAt=null,pillT=0;
+/* 分頁列水滴（skill「Bottom Bar（Rubber Dock）」）：左右兩邊各一個彈簧，往前那邊用 lead 640／38、後面那邊用 trail 150／16，
+   後緣慢半拍所以水滴會拉長再縮回；拉長時高度跟著稍微變扁（體積不變）。中途再點別的分頁會從目前的形狀接著動 */
+let pillAt=null,pillT=0;const DK={raf:0};
 function movePill(instant){const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpill'),a=nav&&nav.querySelector('a.on');if(!p||!a)return;if(!a.offsetWidth){pillAt=null;return}
  const x1=a.offsetLeft,y=a.offsetTop,w=a.offsetWidth,h=a.offsetHeight,set=(x,ww,sy)=>{p.style.setProperty('--px',x+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',ww+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psy',sy)};
  clearTimeout(pillT);const rm=RM();
- if(instant||pillAt===null||rm||Math.abs(pillAt-x1)<1){p.classList.add('nt');set(x1,w,1);p.offsetWidth;p.classList.remove('nt');pillAt=x1;return}
- const x0=pillAt;if(Math.abs(x1-x0)<=w+8){set(x1,w,1);pillAt=x1;return}p.classList.add('st');set(Math.min(x0,x1),Math.abs(x1-x0)+w,.88);pillAt=x1;
- pillT=setTimeout(()=>{p.classList.remove('st');set(x1,w,1)},160)}
+ if(instant||pillAt===null||rm||Math.abs(pillAt-x1)<1){cancelAnimationFrame(DK.raf);DK.raf=0;p.classList.add('nt');set(x1,w,1);p.offsetWidth;p.classList.remove('nt');pillAt=x1;return}
+ const right=x1>pillAt;if(!DK.raf){DK.L=pillAt;DK.R=pillAt+w;DK.vl=0;DK.vr=0}
+ const kl=right?TRAIL:LEAD,kr=right?LEAD:TRAIL,tl=x1,tr=x1+w;pillAt=x1;p.classList.add('nt');cancelAnimationFrame(DK.raf);let last=performance.now();
+ const f=now=>{const dt=Math.min(.05,Math.max(0,(now-last)/1000)),n=Math.max(1,Math.ceil(dt*120)),s=dt/n;last=now;
+  for(let i=0;i<n;i++){DK.vl+=(-kl[0]*(DK.L-tl)-kl[1]*DK.vl)*s;DK.L+=DK.vl*s;DK.vr+=(-kr[0]*(DK.R-tr)-kr[1]*DK.vr)*s;DK.R+=DK.vr*s}
+  const ww=Math.max(DK.R-DK.L,w*.5);set(DK.L,ww,Math.max(.84,Math.min(1.06,Math.sqrt(w/ww))).toFixed(3));
+  if(Math.abs(DK.L-tl)+Math.abs(DK.R-tr)<.3&&Math.abs(DK.vl)+Math.abs(DK.vr)<4){DK.raf=0;set(x1,w,1);p.offsetWidth;p.classList.remove('nt');return}
+  DK.raf=requestAnimationFrame(f)};
+ DK.raf=requestAnimationFrame(f)}
 addEventListener('resize',()=>movePill(true));document.fonts&&document.fonts.ready.then(()=>movePill(true));
 /* Home dial: one fixed ring; only the text slides. The arc and colour animate to the shown muscle's recovery. */
 function ringFix(car){const first=car.querySelector('.ring');if(!first||car.parentNode.querySelector('.rfix'))return;
@@ -623,9 +630,9 @@ function beep(){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e)
 /* 計時文字：每 250ms 檢查，秒數變了才改字；進度條交給合成器跑（restSync），不靠每秒更新 */
 let TK={};
 setInterval(()=>{const a=S.active;if(!a)return;
- const t=mmss((Date.now()-a.start)/1000);if(TK.el!==t){TK.el=t;document.querySelectorAll('[data-tick=el]').forEach(n=>n.textContent=t)}
+ const t=mmss((Date.now()-a.start)/1000);if(TK.el!==t){TK.el=t;document.querySelectorAll('[data-tick=el]').forEach(n=>odo(n,t,1))}
  const r=a.rest;if(!r)return;const el=(Date.now()-r.at)/1000,over=el>r.target,rt=mmss(el);
- if(TK.rest!==rt||!document.querySelector(`[data-tick=rest][data-v="${rt}"]`)){TK.rest=rt;document.querySelectorAll('[data-tick=rest]').forEach(n=>{n.textContent=rt;n.dataset.v=rt;n.classList.toggle('over',over)})}
+ if(TK.rest!==rt||!document.querySelector(`[data-tick=rest][data-v="${rt}"]`)){TK.rest=rt;document.querySelectorAll('[data-tick=rest]').forEach(n=>{odo(n,rt,1);n.dataset.v=rt;n.classList.toggle('over',over)})}
  document.querySelectorAll('.rsl').forEach(n=>n.classList.toggle('over',over));
  document.querySelectorAll('.mini .c').forEach(n=>n.classList.toggle('over',over));
  const b=document.querySelector('[data-tick=restbar]');if(b){const an=b.getAnimations()[0],pr=an&&an.effect.getComputedTiming().progress,pa=an&&pr!=null?b._p0+(1-b._p0)*pr:null,pt=Math.min(1,el/r.target);if((over&&!b.classList.contains('over'))||(pa!=null&&Math.abs(pa-pt)>.01))restSync()}
@@ -699,8 +706,36 @@ function grow(q,keep,fn){const o=document.querySelector(q),h0=o?o.offsetHeight:0
  if(h1<h0){if(!el.offsetHeight)el.style.display='flow-root';old.forEach(c=>{c.inert=true;c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.classList.add('acg');el.appendChild(c);c.animate([{opacity:1},{opacity:0}],{duration:120,easing:'ease-out',fill:'forwards'})})}
  const a=el.animate([{height:h0+'px'},{height:h1+'px'}],{...T,fill:'forwards'}),fin=()=>{el.querySelectorAll('.acg').forEach(c=>c.remove());el.style.overflow='';el.style.display='';mov.forEach(e=>e.style.willChange='');a.cancel()};a.finished.then(fin,()=>{el.querySelectorAll('.acg').forEach(c=>c.remove());el.style.overflow='';el.style.display='';mov.forEach(e=>e.style.willChange='')})}
 const IOS='cubic-bezier(.32,.72,0,1)';
-/* 位置移動落定用彈簧（DESIGN.md 6.1 settle 280／22，只超過一點點再停）：瀏覽器支援 CSS linear() 才用，不然退回 iOS 曲線、原本的時間 */
-const SPS=!!(window.CSS&&CSS.supports&&CSS.supports('transition-timing-function','linear(0,1)')),SETTLE=(ms)=>SPS?{duration:533,easing:'linear(0,0.157,0.42,0.67,0.857,0.973,1.031,1.049,1.046,1.034,1.021,1.01,1.003,0.999,0.998,0.998,1)'}:{duration:ms,easing:IOS};
+/* 彈簧（照 d3motion-pro skill 的預設值）：settle 280／22 是「滑到定點」，soft 260／24 是「大區塊換位置」；crossfade 用 skill 的 soft(p) 曲線。瀏覽器支援 CSS linear() 才用，不然退回 iOS 曲線、原本的時間 */
+const SPS=!!(window.CSS&&CSS.supports&&CSS.supports('transition-timing-function','linear(0,1)')),SETTLE=(ms)=>SPS?{duration:533,easing:'linear(0,0.157,0.42,0.67,0.857,0.973,1.031,1.049,1.046,1.034,1.021,1.01,1.003,0.999,0.998,0.998,1)'}:{duration:ms,easing:IOS},SOFT=(ms)=>SPS?{duration:533,easing:'linear(0,0.144,0.381,0.607,0.781,0.898,0.967,1.002,1.016,1.019,1.016,1.011,1.007,1.004,1.002,1.001,1)'}:{duration:ms,easing:IOS},SOFTE='linear(0,0.144,0.381,0.607,0.781,0.898,0.967,1.002,1.016,1.019,1.016,1.011,1.007,1.004,1.002,1.001,1)',XF=SPS?'linear(0,0.072,0.22,0.38,0.526,0.647,0.743,0.816,0.87,0.91,0.939,0.96,0.974,0.985,0.992,0.997,1)':'ease-out';
+/* skill 的彈簧解法（半隱式 Euler、每步 1/120 秒），算出每一格（60fps）的位置；v0 是起始速度 */
+const SPR=(k,c,a,b,v0=0)=>{let x=a,v=v0;const f=[a];for(let n=0;n<240;n++){for(let t=0;t<2;t++){v+=(-k*(x-b)-c*v)/120;x+=v/120}f.push(x);if(n>6&&Math.abs(v)<.01&&Math.abs(x-b)<.001)break}f[f.length-1]=b;return f};
+const FMS=f=>(f.length-1)*1000/60,EXPO=SPS?'linear(0,0.352,0.58,0.728,0.824,0.886,0.927,0.953,0.97,0.981,0.988,0.992,0.995,0.997,0.999,0.999,1)':'cubic-bezier(.16,1,.3,1)';
+/* skill「Bottom Bar（Rubber Dock）」：前緣用 lead 640／38、後緣用 trail 150／16，兩邊各自一個彈簧，後緣慢半拍就會拉長，像液體 */
+const LEAD=[640,38],TRAIL=[150,16];
+function edges(d0,d1,right){const kl=right?TRAIL:LEAD,kr=right?LEAD:TRAIL;let L=d0,R=d1,vl=0,vr=0;const f=[[L,R]];
+ for(let n=0;n<300;n++){for(let t=0;t<2;t++){vl+=(-kl[0]*L-kl[1]*vl)/120;L+=vl/120;vr+=(-kr[0]*R-kr[1]*vr)/120;R+=vr/120}f.push([L,R]);if(n>6&&Math.abs(vl)+Math.abs(vr)<.02&&Math.abs(L)+Math.abs(R)<.05)break}
+ f[f.length-1]=[0,0];return f}
+/* skill「roll()／Number Stepper」：數字改變時，只有變的那一位往上（或往下）滾，用 settle 彈簧，從左到右每位差 40ms。減少動態時直接換字 */
+const ODU=SPR(280,22,100,0).map(v=>({translate:`0 ${v.toFixed(1)}%`})),ODD=ODU.map(k=>({translate:k.translate.replace(/ (-?)/,(m,s)=>' '+(s?'':'-'))})),
+ ODGU=SPR(280,22,0,-100).map(v=>({translate:`0 ${v.toFixed(1)}%`})),ODGD=ODGU.map(k=>({translate:k.translate.replace(/ (-?)/,(m,s)=>' '+(s?'':'-'))}));
+function odo(el,to,dir,from){if(from==null)from=el._t!=null?el._t:el.textContent;el._t=to;to=String(to);from=String(from);
+ if(RM()||!el.animate||from.length!==to.length||from===to){el.textContent=to;return}
+ let cs=el.querySelectorAll(':scope>.rc');if(cs.length!==to.length){el.innerHTML=[...from].map(ch=>`<span class="rc" data-c="${esc(ch)}"><span class="d">${esc(ch)}</span></span>`).join('');cs=el.querySelectorAll(':scope>.rc')}
+ let k=0;[...to].forEach((ch,i)=>{const c=cs[i],old=c.dataset.c;if(old===ch)return;c.dataset.c=ch;
+  if(!/\d/.test(ch)||!/\d/.test(old)){c.innerHTML=`<span class="d">${esc(ch)}</span>`;return}
+  c.innerHTML=`<span class="d">${ch}</span><span class="d g" aria-hidden="true">${old}</span>`;const o={duration:FMS(ODU),easing:'linear',delay:k++*40,fill:'backwards'},[n,g]=c.children;
+  n.animate(dir<0?ODD:ODU,o);g.animate(dir<0?ODGD:ODGU,{...o,fill:'both'}).finished.then(()=>g.remove(),()=>{})})}
+/* skill「Number Stepper」：數字改變時整組按鈕往同方向輕推 3px，再用 settle 彈回 */
+const NUDGE=d=>[{translate:'0 0'},{translate:`${d*3}px 0`},...SPR(280,22,d*3,0).slice(1).map(v=>({translate:`${v.toFixed(2)}px 0`}))];
+/* skill「Checkbox List」：打勾時把勾勾一筆畫出來（stroke-dashoffset 從滿到 0） */
+function drawCk(svg,ms=300){if(svg&&svg.animate&&!RM())svg.animate([{strokeDasharray:'20',strokeDashoffset:'20'},{strokeDasharray:'20',strokeDashoffset:'0'}],{duration:ms,easing:XF})}
+/* skill「Like Burst」：圖示先縮到 .8，再用 pop 彈簧衝到約 1.25 落回 1；同時 7 顆小點沿放射方向減速飛出、縮小消失 */
+const BURST=[1,.9,.8,...SPR(520,16,.8,1,12).slice(1)].map(v=>({scale:v.toFixed(3)}));
+function burst(host,icon){if(!icon||!icon.animate||RM())return;icon.animate(BURST,{duration:(BURST.length-1)*1000/60,easing:'linear'});
+ const cx=icon.offsetLeft+icon.offsetWidth/2,cy=icon.offsetTop+icon.offsetHeight/2,col=getComputedStyle(icon).color;
+ for(let i=0;i<7;i++){const p=document.createElement('i'),t=i/7*Math.PI*2-Math.PI/2,r=17;p.className='bst';p.setAttribute('aria-hidden','true');Object.assign(p.style,{left:cx+'px',top:cy+'px',background:col});host.appendChild(p);
+  p.animate([{translate:'0 0',scale:1,opacity:1},{translate:`${(Math.cos(t)*r).toFixed(1)}px ${(Math.sin(t)*r).toFixed(1)}px`,scale:0,opacity:.2}],{duration:620,easing:EXPO,delay:60,fill:'both'}).finished.then(()=>p.remove(),()=>p.remove())}}
 /* 好幾張卡片同時展開／收合（例如做完一個動作自動換下一個、全部展開） */
 function accordMany(key,ids,fn){ids.reduceRight((f,i)=>()=>accord(key,i,f),fn)()}
 /* 一列消失：先把高度收到 0 再改資料，下面的東西跟著順順地往上補 */
@@ -711,18 +746,19 @@ function rowIn(el,ms=340){if(!el||RM())return;const cs=getComputedStyle(el),h=el
  const a=el.animate([{height:'0px',opacity:0,marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px'},{height:h+'px',opacity:1,marginTop:cs.marginTop,marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom}],{duration:ms,easing:IOS});const f=()=>{el.style.overflow=''};a.finished.then(f,f)}
 /* 改完畫面後，這幾個區塊從原本的位置滑到新位置（不要一下跳過去） */
 function flipY(sels,fn,ms=280){const y0=sels.map(q=>{const e=document.querySelector(q);return e?e.getBoundingClientRect().top:null});fn();if(RM())return;
- sels.forEach((q,k)=>{const e=document.querySelector(q);if(!e||y0[k]==null)return;if(e._fy){e._fy.cancel();e._fy=null}const d=y0[k]-e.getBoundingClientRect().top;if(Math.abs(d)<1)return;e._fy=e.animate([{translate:`0 ${d}px`},{translate:'0 0'}],SETTLE(ms))})}
+ sels.forEach((q,k)=>{const e=document.querySelector(q);if(!e||y0[k]==null)return;if(e._fy){e._fy.cancel();e._fy=null}const d=y0[k]-e.getBoundingClientRect().top;if(Math.abs(d)<1)return;e._fy=e.animate([{translate:`0 ${d}px`},{translate:'0 0'}],SOFT(ms))})}
 /* 兩張卡片互換位置 */
 function flipSwap(key,i,j,fn){const q=k=>document.querySelector(`section.ex[data-dl="${key}"][data-di="${k}"]`),a=q(i),b=q(j),ya=a&&a.getBoundingClientRect().top,yb=b&&b.getBoundingClientRect().top;fn();if(a==null||b==null||RM())return;
- [[q(i),yb],[q(j),ya]].forEach(([e,y])=>{if(!e)return;const d=y-e.getBoundingClientRect().top;if(Math.abs(d)>1)e.animate([{translate:`0 ${d}px`},{translate:'0 0'}],SETTLE(440))})}
+ [[q(i),yb],[q(j),ya]].forEach(([e,y])=>{if(!e)return;const d=y-e.getBoundingClientRect().top;if(Math.abs(d)>1)e.animate([{translate:`0 ${d}px`},{translate:'0 0'}],SOFT(440))})}
 /* 分段按鈕：底色滑過去，下面內容淡入 */
 function segSlide(fn){const o=document.querySelector('#main .seg>button.on'),r0=o&&o.getBoundingClientRect(),mn=$('#main'),ob=mn.querySelector('.seg+.card .bodies'),obr=ob&&ob.getBoundingClientRect(),oc=ob&&!RM()?ob.cloneNode(true):null;fn();
  /* 人體圖：舊的那張疊在上面淡出，看起來就是肌肉換色，不會整片變暗 */
- if(oc){const m=mn.getBoundingClientRect();oc.inert=true;oc.setAttribute('aria-hidden','true');oc.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));Object.assign(oc.style,{position:'absolute',left:(obr.left-m.left)+'px',top:(obr.top-m.top)+'px',width:obr.width+'px',height:obr.height+'px',margin:0,pointerEvents:'none',zIndex:2});mn.appendChild(oc);const fa=oc.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-out',fill:'forwards'}),rm=()=>oc.remove();fa.finished.then(rm,rm)}const s=document.querySelector('#main .seg'),n=s&&s.querySelector(':scope>button.on');if(!r0||!n||RM())return;
+ if(oc){const m=mn.getBoundingClientRect();oc.inert=true;oc.setAttribute('aria-hidden','true');oc.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));Object.assign(oc.style,{position:'absolute',left:(obr.left-m.left)+'px',top:(obr.top-m.top)+'px',width:obr.width+'px',height:obr.height+'px',margin:0,pointerEvents:'none',zIndex:2});mn.appendChild(oc);const fa=oc.animate([{opacity:1},{opacity:0}],{duration:320,easing:XF,fill:'forwards'}),rm=()=>oc.remove();fa.finished.then(rm,rm)}const s=document.querySelector('#main .seg'),n=s&&s.querySelector(':scope>button.on');if(!r0||!n||RM())return;
  const r1=n.getBoundingClientRect(),sr=s.getBoundingClientRect();if(Math.abs(r1.left-r0.left)<1)return;
  const g=document.createElement('button');g.className='on segg';g.tabIndex=-1;g.setAttribute('aria-hidden','true');Object.assign(g.style,{left:(r1.left-sr.left-s.clientLeft)+'px',top:(r1.top-sr.top-s.clientTop)+'px',width:r1.width+'px',height:r1.height+'px'});s.prepend(g);n.classList.add('segmv');
- {const on=getComputedStyle(n).color,off=getComputedStyle(o.isConnected?o:[...s.children].find(b=>b!==n&&b!==g)).color;if(on!==off){n.animate([{color:off},{color:off,offset:.3},{color:on}],{duration:380,easing:IOS});[...s.querySelectorAll(':scope>button:not(.on):not(.segg)')].forEach(b=>{if(Math.abs(b.getBoundingClientRect().left-r0.left)<2)b.animate([{color:on},{color:on,offset:.3},{color:off}],{duration:380,easing:IOS})})}}
- const a=g.animate([{translate:(r0.left-r1.left)+'px 0'},{translate:'0 0'}],SETTLE(380)),f=()=>{g.remove();n.classList.remove('segmv')};a.finished.then(f,f);
+ {const on=getComputedStyle(n).color,off=getComputedStyle(o.isConnected?o:[...s.children].find(b=>b!==n&&b!==g)).color;if(on!==off){n.animate([{color:off},{color:off,offset:.3},{color:on}],{duration:380,easing:XF});[...s.querySelectorAll(':scope>button:not(.on):not(.segg)')].forEach(b=>{if(Math.abs(b.getBoundingClientRect().left-r0.left)<2)b.animate([{color:on},{color:on,offset:.3},{color:off}],{duration:380,easing:XF})})}}
+ /* skill「Plan Switch」滑塊＋「Rubber Dock」雙邊彈簧：底色前緣先到、後緣慢半拍，滑過去時會拉長 */
+ const E=edges(r0.left-r1.left,r0.right-r1.right,r1.left>r0.left),a=g.animate(E.map(([L,R])=>({translate:`${L.toFixed(1)}px 0`,width:`${(r1.width+R-L).toFixed(1)}px`})),{duration:FMS(E),easing:'linear'}),f=()=>{g.remove();n.classList.remove('segmv')};a.finished.then(f,f);
  for(let e=s.nextElementSibling;e;e=e.nextElementSibling)if(!e.matches('.card')||e!==s.nextElementSibling)e.animate([{opacity:.6},{opacity:1}],{duration:220,easing:'ease-out'})}
 /* 原生 <details>：高度順順地打開／收起 */
 function dTog(d){if(RM()){d.open=!d.open;return}if(d._a){d._a.cancel();d._a=null}const h0=d.offsetHeight,op=d.open;d.open=!op;const h1=d.offsetHeight;d.open=true;d.style.overflow='hidden';
@@ -814,7 +850,7 @@ function menu(title,items){return new Promise(res=>{
  const SP=.9; // 選單開關動畫速度：1 = 原速，數字越小越快
  const mo=!rm&&w>0&&h>0;
  if(!mo)p.animate([{opacity:0},{opacity:1}],{duration:160*SP,easing:'ease-out'});
- else{p.animate(K,{duration:560*SP,easing:'cubic-bezier(.3,.7,.2,1)'});
+ else{/* skill「Morph Island」：形狀變化用 soft 260／24 彈簧，內容用模糊淡入（原本就有） */p.animate(K,{duration:560*SP,easing:SPS?SOFTE:'cubic-bezier(.3,.7,.2,1)'});
   p.animate([{opacity:.35,...gk(G&&G[0])},{offset:.25,opacity:1,...gk(G&&G[0])},{offset:.6,...gk(G&&G[0])},{opacity:1,...gk(G&&G[1])}],{duration:620*SP,easing:'ease-out'});
   inner.forEach(e=>e.animate([{opacity:0,filter:'blur(10px)'},{offset:.45,opacity:.55,filter:'blur(8px)'},{opacity:1,filter:'blur(0)'}],{duration:560*SP,easing:'ease-out',fill:'backwards'}))}
  let shut=false;const close=i=>{if(shut)return;shut=true;UI.popClose=null;res(i);c.remove();
@@ -826,7 +862,7 @@ function menu(title,items){return new Promise(res=>{
  p.addEventListener('click',e=>{const b=e.target.closest('[data-i]');e.stopPropagation();if(b)close(+b.dataset.i)});
  p.tabIndex=-1;const f=UI.kbd?p.querySelector('button'):p;f&&f.focus({preventScroll:true})})}
 let tt=0;function toastOut(n){if(!n||n.classList.contains('out'))return;if(RM()){n.remove();return}n.classList.add('out');setTimeout(()=>n.remove(),140)}
-function toast(t,ms,icon){const old=document.querySelectorAll('.toast:not(.out)');old.forEach(toastOut);const n=document.createElement('div');n.className='toast'+(old.length?' swap':'');n.setAttribute('role','status');n.innerHTML=(icon?ic(icon):'')+esc(t);document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(()=>toastOut(n),ms||2200)}
+function toast(t,ms,icon){const old=document.querySelectorAll('.toast:not(.out)');old.forEach(toastOut);const n=document.createElement('div');n.className='toast'+(old.length?' swap':'');n.setAttribute('role','status');n.innerHTML=(icon?ic(icon):'')+esc(t);document.body.appendChild(n);if(icon==='trophy')setTimeout(()=>n.isConnected&&burst(n,n.querySelector('svg')),old.length?200:100);clearTimeout(tt);tt=setTimeout(()=>toastOut(n),ms||2200)}
 
 /* ---------- workout actions ---------- */
 function mkSets(id,tplSets,rr){const prev=lastOf(id);const base=tplSets&&tplSets.length?tplSets:(prev?prev.sets:[{r:10,kg:''},{r:10,kg:''},{r:10,kg:''}]);const pg=rr&&progress(id,rr);
@@ -841,16 +877,15 @@ async function start(name,ex,tpl){
  S.active={id:uid('w'),name,start:Date.now(),tpl:tpl||null,rest:null,ex:ex.map((x,i)=>newEx(x.id,x.block,x.sets,x.rr,i===0))};
  saveActive(true);ST.length=0;if(location.hash==='#workout')render();else location.hash='workout';
 }
-/* 打勾鈕（DESIGN.md 6.1、6.2）：打勾後整個畫面會重畫，新的按鈕和同一列的輸入框先從舊顏色淡到新顏色（200ms），再用 pop 彈簧從按下的大小（.88）彈回 1，稍微超過一點再停。減少動態時只淡入淡出 */
-const SPR=(k,c,a,b)=>{let x=a,v=0;const f=[a];for(let n=0;n<240;n++){for(let t=0;t<2;t++){v+=(-k*(x-b)-c*v)/120;x+=v/120}f.push(x);if(n>6&&Math.abs(v)<.01&&Math.abs(x-b)<.001)break}f[f.length-1]=b;return f};
+/* 打勾鈕（d3motion-pro：選取時用 pop 520／16、狀態切換要 crossfade 不要瞬間換色）：打勾後整個畫面會重畫，新的按鈕和同一列的輸入框先從舊顏色淡到新顏色（200ms，soft 曲線），再用 pop 彈簧從按下的大小（.88）彈回 1，稍微超過一點再停。減少動態時只淡入淡出 */
 const CKS=SPR(520,16,.88,1).map(v=>({transform:`scale(${v.toFixed(4)})`}));
 const ckEl=(i,j)=>document.querySelector(`#main .ck[data-e="${i}"][data-s="${j}"]`);
 const ckIn=b=>[...b.closest('.sr').querySelectorAll('input')];
 function ckWas(i,j){const b=ckEl(i,j);if(!b)return null;const c=getComputedStyle(b);return {bg:c.backgroundColor,c:c.color,ins:ckIn(b).map(e=>getComputedStyle(e).backgroundColor)}}
 function ckFx(i,j,o){const b=ckEl(i,j);if(!b||!o||!b.animate)return;const c=getComputedStyle(b);
- b.animate([{backgroundColor:o.bg,color:o.c},{backgroundColor:c.backgroundColor,color:c.color}],{duration:200,easing:'ease-out'});
- ckIn(b).forEach((e,k)=>{const n=getComputedStyle(e).backgroundColor;if(o.ins[k]&&o.ins[k]!==n)e.animate([{backgroundColor:o.ins[k]},{backgroundColor:n}],{duration:200,easing:'ease-out'})});
- if(!RM())b.animate(CKS,{duration:(CKS.length-1)*1000/60,easing:'linear'})}
+ b.animate([{backgroundColor:o.bg,color:o.c},{backgroundColor:c.backgroundColor,color:c.color}],{duration:200,easing:XF});
+ ckIn(b).forEach((e,k)=>{const n=getComputedStyle(e).backgroundColor;if(o.ins[k]&&o.ins[k]!==n)e.animate([{backgroundColor:o.ins[k]},{backgroundColor:n}],{duration:200,easing:XF})});
+ if(!RM()){b.animate(CKS,{duration:(CKS.length-1)*1000/60,easing:'linear'});if(b.closest('.sr.d'))drawCk(b.querySelector('svg'))}}
 function check(i,j){
  const a=S.active,x=a.ex[i],s=x.sets[j];
  if(Date.now()-(UI.ckT||0)<350&&UI.ckK===i+'-'+j)return;UI.ckT=Date.now();UI.ckK=i+'-'+j;
@@ -947,7 +982,7 @@ function shTpl(id){
  ${t.ex.map(x=>{const e=exById(x.id),rr=x.rr||rrFor(e,x.sets[0]&&x.sets[0].r);return `<div class="trow"><button class="tb" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${esc(e.p.map(m=>M[m]).join('、'))} · <b class="tro">${x.sets.length} 組 · ${rr[0]}–${rr[1]} ${unit(e)}</b></span></div></div>`}).join('')}`,
  foot:`<button class="big dark" style="width:100%" data-act="tstart">開始訓練</button><button class="big" style="width:100%;margin-top:6px;background:var(--tile)" data-act="tcopy">另存成我的範本</button>`,cur:t.id}}
  return {title:'範本',body:`<label class="fld">名稱<input id="tname" data-id="${esc(t.id)}" value="${esc(t.name)}"></label>
- ${t.ex.map((x,i)=>{const e=exById(x.id),rr=x.rr||rrFor(e,x.sets[0]&&x.sets[0].r);return `<div class="trow dgi" data-dl="tpl" data-di="${i}" data-dh><button class="tb" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${esc(e.p.map(m=>M[m]).join('、'))}${x.block?' · '+esc(x.block):''}</span><div><div class="step"><button data-act="tset" data-i="${i}" data-d="-1" aria-label="少一組">−</button><span>${x.sets.length} 組</span><button data-act="tset" data-i="${i}" data-d="1" aria-label="多一組">＋</button></div><button class="rrb" data-act="trr" data-i="${i}" aria-label="目標次數範圍，按一下更換">${rr[0]}–${rr[1]} ${unit(e)}</button></div></div><button class="sm" data-act="tdel" data-i="${i}" aria-label="移除">${ic('x')}</button></div>`}).join('')||'<div class="empty">還沒有動作</div>'}${t.ex.length>1?'<p class="mute" style="font-size:12.5px;margin:var(--space-xs) 6px 0">長按動作可以拖曳排序</p>':''}
+ ${t.ex.map((x,i)=>{const e=exById(x.id),rr=x.rr||rrFor(e,x.sets[0]&&x.sets[0].r);return `<div class="trow dgi" data-dl="tpl" data-di="${i}" data-dh><button class="tb" data-act="exinfo" data-id="${esc(x.id)}" aria-label="${esc(e.n)} 動作說明">${thumb(e)}</button><div class="t"><b>${esc(e.n)}</b><span>${esc(e.p.map(m=>M[m]).join('、'))}${x.block?' · '+esc(x.block):''}</span><div><div class="step"><button data-act="tset" data-i="${i}" data-d="-1" aria-label="少一組">−</button><span><i class="odo">${x.sets.length}</i> 組</span><button data-act="tset" data-i="${i}" data-d="1" aria-label="多一組">＋</button></div><button class="rrb" data-act="trr" data-i="${i}" aria-label="目標次數範圍，按一下更換">${rr[0]}–${rr[1]} ${unit(e)}</button></div></div><button class="sm" data-act="tdel" data-i="${i}" aria-label="移除">${ic('x')}</button></div>`}).join('')||'<div class="empty">還沒有動作</div>'}${t.ex.length>1?'<p class="mute" style="font-size:12.5px;margin:var(--space-xs) 6px 0">長按動作可以拖曳排序</p>':''}
  <button class="big ghost" data-act="tadd">${ic('plus')} 新增動作</button>`,
  foot:`<button class="big dark" style="width:100%" data-act="tstart" ${t.ex.length?'':'disabled'}>開始訓練</button><button class="big danger" style="width:100%;margin-top:6px" data-act="tremove">刪除範本</button>`,cur:t.id};
 }
@@ -1022,7 +1057,9 @@ const A={
  again:d=>{const w=S.workouts.find(w=>w.id===d.id);if(w)start(w.name,w.ex,w.tpl)},
  w2t:d=>{const w=S.workouts.find(w=>w.id===d.id);if(!w)return;const t=tplFromW(w);toast('已存成範本');replaceSheet(()=>shTpl(t.id))},
  delw:async d=>{if(await ask('刪除這筆紀錄？','刪除後無法復原。',[['刪除','danger'],['取消']])!==0)return;const dw=S.workouts.find(w=>w.id===d.id);S.workouts=S.workouts.filter(w=>w.id!==d.id);if(dw)redoPR(dw.ex.map(x=>x.id),dw.start);(S.profile.del=S.profile.del||[]).push(d.id);saveProfile();put(d.id,DEL);ST.length=0;render();toast('已刪除')},
- tset:d=>{const t=curTpl(),x=t.ex[+d.i];if(t.sample)return;if(+d.d>0){const l=x.sets[x.sets.length-1]||{r:10,kg:''};x.sets.push({r:l.r,kg:l.kg})}else if(x.sets.length>1)x.sets.pop();saveProfile();render()},
+ tset:d=>{const t=curTpl(),x=t.ex[+d.i];if(t.sample)return;const n0=x.sets.length;if(+d.d>0){const l=x.sets[x.sets.length-1]||{r:10,kg:''};x.sets.push({r:l.r,kg:l.kg})}else if(x.sets.length>1)x.sets.pop();const n1=x.sets.length;saveProfile();render();
+  /* skill「Number Stepper」：組數用滾輪數字換，整組 −／＋ 往同方向輕推一下 */
+  if(n1!==n0){const st=document.querySelector(`.trow[data-dl="tpl"][data-di="${+d.i}"] .step`),o=st&&st.querySelector('.odo'),dir=n1>n0?1:-1;if(o){odo(o,n1,dir,n0);if(!RM()&&st.animate){const k=NUDGE(dir);st.animate(k,{duration:(k.length-1)*1000/60,easing:'linear'})}}}},
  tdel:d=>{const t=curTpl();if(t.sample)return;const y=t.ex[+d.i];rowOut(document.querySelector(`.trow[data-dl="tpl"][data-di="${d.i}"]`),()=>{const k=t.ex.indexOf(y);if(k<0)return;t.ex.splice(k,1);saveProfile();render()})},
  trr:d=>{const t=curTpl();if(t.sample)return;const x=t.ex[+d.i],e=exById(x.id);x.rr=nextRR(e,x.rr||rrFor(e,x.sets[0]&&x.sets[0].r));saveProfile();render()},
  rrcyc:d=>{const x=S.active.ex[+d.e],e=exById(x.id);x.rr=nextRR(e,x.rr||rrFor(e,10));
@@ -1051,7 +1088,7 @@ const A={
  lpick:d=>{const L=UI.L;if(L.mode==='swap')L.sel=[d.id];else{const k=L.sel.indexOf(d.id);k<0?L.sel.push(d.id):L.sel.splice(k,1)}
   /* 只改勾勾和底下按鈕，不重畫整個清單（不然會跳） */
   const sc=document.querySelector('#sheets .scrim:not(.shg)');if(!sc){renderSheet();return}
-  sc.querySelectorAll('.pick').forEach(p=>{const b=p.querySelector('.pk');if(!b)return;const on=L.sel.includes(b.dataset.id),r=b.querySelector('.rad');if(p.classList.contains('on')===on)return;p.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(r){r.innerHTML=on?ic('check'):'';if(on&&!RM())r.firstElementChild&&r.firstElementChild.animate([{scale:.4,opacity:0},{scale:1,opacity:1}],{duration:260,easing:'cubic-bezier(.32,1.3,.5,1)'})}});
+  sc.querySelectorAll('.pick').forEach(p=>{const b=p.querySelector('.pk');if(!b)return;const on=L.sel.includes(b.dataset.id),r=b.querySelector('.rad');if(p.classList.contains('on')===on)return;p.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(r){r.innerHTML=on?ic('check'):'';if(on&&!RM()&&r.firstElementChild){/* skill「Checkbox List」＋ pop：圓圈用 pop 彈簧彈出，勾勾一筆畫出來 */const P=SPR(520,16,.4,1);r.firstElementChild.animate(P.map((v,i)=>({scale:v.toFixed(3),opacity:Math.min(1,i/4)})),{duration:FMS(P),easing:'linear'});drawCk(r.firstElementChild,280)}}});
   const f=sc.querySelector('[data-act=ladd]');if(f){f.disabled=!L.sel.length;f.textContent=L.mode==='swap'?'換成這個動作':`加入運動項目（${L.sel.length}）`}},
  libnew:()=>{Object.assign(UI.L,{create:true,cn:UI.L.q,cm:UI.L.m||(PART[UI.L.pt]||PART.chest)[1][0],ce:'db'});renderSheet()},
  libback:()=>{UI.L.create=false;renderSheet()},
