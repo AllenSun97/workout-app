@@ -778,7 +778,10 @@ function segSlide(fn){const o=document.querySelector('#main .seg>button.on'),r0=
  const g=document.createElement('button');g.className='on segg';g.tabIndex=-1;g.setAttribute('aria-hidden','true');Object.assign(g.style,{left:(r1.left-sr.left-s.clientLeft)+'px',top:(r1.top-sr.top-s.clientTop)+'px',width:r1.width+'px',height:r1.height+'px'});s.prepend(g);n.classList.add('segmv');
  {const on=getComputedStyle(n).color,off=getComputedStyle(o.isConnected?o:[...s.children].find(b=>b!==n&&b!==g)).color;if(on!==off){n.animate([{color:off},{color:off,offset:.3},{color:on}],{duration:380,easing:XF});[...s.querySelectorAll(':scope>button:not(.on):not(.segg)')].forEach(b=>{if(Math.abs(b.getBoundingClientRect().left-r0.left)<2)b.animate([{color:on},{color:on,offset:.3},{color:off}],{duration:380,easing:XF})})}}
  /* skill「Plan Switch」滑塊＋「Rubber Dock」雙邊彈簧：底色前緣先到、後緣慢半拍，滑過去時會拉長 */
- const E=edges(r0.left-r1.left,r0.right-r1.right,r1.left>r0.left),a=g.animate(E.map(([L,R])=>({translate:`${L.toFixed(1)}px 0`,width:`${(r1.width+R-L).toFixed(1)}px`})),{duration:FMS(E),easing:'linear'}),f=()=>{g.remove();n.classList.remove('segmv')};a.finished.then(f,f);
+ /* 12/14 Allen：滑塊會跑出底槽外。原本位置用 translate、寬度用 width，iPhone 會把兩者分開跑，對不上時右緣就衝出去；
+    改成位置和寬度都用同一種（left＋width），每一格一定一致。兩邊的彈簧照舊，碰到底槽內緣就停住 */
+ const cs=getComputedStyle(s),lo=sr.left+s.clientLeft+(parseFloat(cs.paddingLeft)||0)-r1.left,hi=sr.left+s.clientLeft+s.clientWidth-(parseFloat(cs.paddingRight)||0)-r1.right,
+  E=edges(r0.left-r1.left,r0.right-r1.right,r1.left>r0.left).map(([L,R])=>[Math.max(L,Math.min(0,lo)),Math.min(R,Math.max(0,hi))]),x0=r1.left-sr.left-s.clientLeft,a=g.animate(E.map(([L,R])=>({left:`${(x0+L).toFixed(1)}px`,width:`${(r1.width+R-L).toFixed(1)}px`})),{duration:FMS(E),easing:'linear'}),f=()=>{g.remove();n.classList.remove('segmv')};a.finished.then(f,f);
  for(let e=s.nextElementSibling;e;e=e.nextElementSibling)if(!e.matches('.card')||e!==s.nextElementSibling)e.animate([{opacity:.6},{opacity:1}],{duration:220,easing:'ease-out'})}
 /* 原生 <details>：高度順順地打開／收起 */
 function dTog(d){if(RM()){d.open=!d.open;return}if(d._a){d._a.cancel();d._a=null}const h0=d.offsetHeight,op=d.open;d.open=!op;const h1=d.offsetHeight;d.open=true;d.style.overflow='hidden';
