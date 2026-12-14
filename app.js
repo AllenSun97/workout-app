@@ -587,19 +587,39 @@ function render(){
 /* size the home ring so 我的一星期 ends just above the nav (Allen 12/7) */
 /* 分頁列水滴（skill「Bottom Bar（Rubber Dock）」）：左右兩邊各一個彈簧，往前那邊用 lead 640／38、後面那邊用 trail 150／16，
    後緣慢半拍所以水滴會拉長再縮回；拉長時高度跟著稍微變扁（體積不變）。中途再點別的分頁會從目前的形狀接著動 */
-let pillAt=null,pillT=0;const DK={raf:0};
-function movePill(instant){const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpill'),a=nav&&nav.querySelector('a.on');if(!p||!a)return;if(!a.offsetWidth){pillAt=null;return}
- const x1=a.offsetLeft,y=a.offsetTop,w=a.offsetWidth,h=a.offsetHeight,set=(x,ww,sy)=>{p.style.setProperty('--px',x+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',ww+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psy',sy)};
- clearTimeout(pillT);const rm=RM();
- if(instant||pillAt===null||rm||Math.abs(pillAt-x1)<1){cancelAnimationFrame(DK.raf);DK.raf=0;p.classList.add('nt');set(x1,w,1);p.offsetWidth;p.classList.remove('nt');pillAt=x1;return}
- const right=x1>pillAt;if(!DK.raf){DK.L=pillAt;DK.R=pillAt+w;DK.vl=0;DK.vr=0}
- const kl=right?TRAIL:LEAD,kr=right?LEAD:TRAIL,tl=x1,tr=x1+w;pillAt=x1;p.classList.add('nt');cancelAnimationFrame(DK.raf);let last=performance.now();
- const f=now=>{const dt=Math.min(.05,Math.max(0,(now-last)/1000)),n=Math.max(1,Math.ceil(dt*120)),s=dt/n;last=now;
+let pillAt=null,pillT=0;const DK={raf:0,L:null},FOLLOW=[900,50];
+/* 水滴的彈簧迴圈：目標可以隨時換（點分頁、手指拖），從目前的位置和速度接著動 */
+function dockGo(p,tl,w,y,h,kl,kr){Object.assign(DK,{p,tl,tr:tl+w,w,y,h,kl,kr});
+ const set=(x,ww,sy)=>{p.style.setProperty('--px',x+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',ww+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psy',sy)};
+ if(RM()){cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=tl;DK.R=tl+w;DK.vl=DK.vr=0;p.classList.add('nt');set(tl,w,1);p.offsetWidth;p.classList.remove('nt');return}
+ if(DK.raf)return;if(DK.L==null){DK.L=tl;DK.R=tl+w}DK.vl=DK.vl||0;DK.vr=DK.vr||0;p.classList.add('nt');let last=performance.now();
+ const f=now=>{const dt=Math.min(.05,Math.max(0,(now-last)/1000)),n=Math.max(1,Math.ceil(dt*120)),s=dt/n,{kl,kr,tl,tr,w}=DK;last=now;
   for(let i=0;i<n;i++){DK.vl+=(-kl[0]*(DK.L-tl)-kl[1]*DK.vl)*s;DK.L+=DK.vl*s;DK.vr+=(-kr[0]*(DK.R-tr)-kr[1]*DK.vr)*s;DK.R+=DK.vr*s}
   const ww=Math.max(DK.R-DK.L,w*.5);set(DK.L,ww,Math.max(.84,Math.min(1.06,Math.sqrt(w/ww))).toFixed(3));
-  if(Math.abs(DK.L-tl)+Math.abs(DK.R-tr)<.3&&Math.abs(DK.vl)+Math.abs(DK.vr)<4){DK.raf=0;set(x1,w,1);p.offsetWidth;p.classList.remove('nt');return}
+  if(Math.abs(DK.L-tl)+Math.abs(DK.R-tr)<.3&&Math.abs(DK.vl)+Math.abs(DK.vr)<4){DK.raf=0;DK.L=tl;DK.R=tr;DK.vl=DK.vr=0;set(tl,w,1);p.offsetWidth;p.classList.remove('nt');return}
   DK.raf=requestAnimationFrame(f)};
  DK.raf=requestAnimationFrame(f)}
+function movePill(instant){const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpill'),a=nav&&nav.querySelector('a.on');if(!p||!a)return;if(!a.offsetWidth){pillAt=null;return}
+ const x1=a.offsetLeft,y=a.offsetTop,w=a.offsetWidth,h=a.offsetHeight;clearTimeout(pillT);
+ if(instant||pillAt===null||RM()||(!DK.raf&&Math.abs((DK.L??pillAt)-x1)<1)){cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=x1;DK.R=x1+w;DK.vl=DK.vr=0;p.classList.add('nt');p.style.setProperty('--px',x1+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psy',1);p.offsetWidth;p.classList.remove('nt');pillAt=x1;return}
+ const right=x1>(DK.L??pillAt);pillAt=x1;dockGo(p,x1,w,y,h,right?TRAIL:LEAD,right?LEAD:TRAIL)}
+/* 12/14 Allen：分頁列可以按住左右滑（手機上的 hover）。水滴用 skill 的 follow 900／50 跟著手指走，手指下的分頁先亮起來，
+   放開就切到那一頁；滑出分頁列或被系統取消就彈回原本的分頁。只是點一下的話照舊 */
+{const nav=$('nav.tabs>div');let sc=null,eat=0;
+ const tabAt=x=>{let best=null,d=1e9;nav.querySelectorAll('a').forEach(a=>{const r=a.getBoundingClientRect(),c=Math.abs(r.left+r.width/2-x);if(c<d){d=c;best=a}});return best};
+ const hv=a=>nav.querySelectorAll('a').forEach(t=>t.classList.toggle('hv',t===a));
+ const end=go=>{const s=sc;sc=null;nav.classList.remove('scrub');hv(null);if(!s||!s.moved)return;eat=Date.now();
+  const a=go&&s.hv;if(a&&!a.classList.contains('on'))location.hash=a.getAttribute('href');else movePill()};
+ if(nav){
+ nav.addEventListener('pointerdown',e=>{if(e.button>0||!e.isPrimary)return;sc={id:e.pointerId,x:e.clientX,moved:false,hv:null}});
+ nav.addEventListener('pointermove',e=>{if(!sc||e.pointerId!==sc.id)return;
+  if(!sc.moved){if(Math.abs(e.clientX-sc.x)<8)return;sc.moved=true;nav.classList.add('scrub');try{nav.setPointerCapture(e.pointerId)}catch(_){}}
+  const p=nav.querySelector('.tpill'),as=[...nav.querySelectorAll('a')],a0=as[0],an=as[as.length-1],nr=nav.getBoundingClientRect();if(!p||!a0)return;
+  const w=a0.offsetWidth,fx=e.clientX-nr.left-nav.clientLeft,L=Math.max(a0.offsetLeft,Math.min(an.offsetLeft,fx-w/2));
+  dockGo(p,L,w,a0.offsetTop,a0.offsetHeight,FOLLOW,FOLLOW);const t=tabAt(e.clientX);if(t!==sc.hv){sc.hv=t;hv(t)}});
+ nav.addEventListener('pointerup',e=>{if(sc&&e.pointerId===sc.id){const r=nav.getBoundingClientRect(),inside=e.clientY>=r.top-40&&e.clientY<=r.bottom+40;end(inside)}});
+ nav.addEventListener('pointercancel',()=>end(false));
+ nav.addEventListener('click',e=>{if(Date.now()-eat<400){e.preventDefault();e.stopPropagation()}},true)}}
 addEventListener('resize',()=>movePill(true));document.fonts&&document.fonts.ready.then(()=>movePill(true));
 /* Home dial: one fixed ring; only the text slides. The arc and colour animate to the shown muscle's recovery. */
 function ringFix(car){const first=car.querySelector('.ring');if(!first||car.parentNode.querySelector('.rfix'))return;
@@ -860,6 +880,17 @@ function menu(title,items){return new Promise(res=>{
   p.animate([{transform:'none',borderRadius:'30px',opacity:1},{offset:.4,transform:at(.85,D*.9,D*.88),borderRadius:'50%',opacity:1},{offset:.8,transform:at(.15,bs*1.35,bs*1.25),borderRadius:'50%',opacity:.9},{transform:at(0,bs,bs),borderRadius:'50%',opacity:0}],{duration:400*SP,easing:'cubic-bezier(.4,0,.25,1)',fill:'forwards'}).finished.then(end,end);setTimeout(show,360*SP);setTimeout(()=>{if(p.isConnected)end()},700*SP)};
  UI.popClose=()=>close(-1);c.addEventListener('pointerdown',e=>{e.preventDefault();close(-1)});c.addEventListener('click',e=>e.stopPropagation());
  p.addEventListener('click',e=>{const b=e.target.closest('[data-i]');e.stopPropagation();if(b)close(+b.dataset.i)});
+ /* 12/14 Allen：選單可以按住上下滑（手機上的 hover）。亮底是一塊會滑動的底色（skill「Command Palette」的 sliding highlight pill，
+    settle 彈簧），跟著手指停在哪一項，放開就選那一項；滑到選單外放開就不選。很長、可以捲動的選單，上下拖是捲動 */
+ {const pi=p.querySelector('.popi'),hl=document.createElement('i');hl.className='poph-l';hl.setAttribute('aria-hidden','true');pi&&pi.prepend(hl);let sc=null;
+  const show=(b,jump)=>{if(!b){hl.style.opacity='0';return}if(jump||hl.style.opacity!=='1'){hl.style.transition='none';hl.offsetWidth}
+   hl.style.transform=`translateY(${b.offsetTop}px)`;hl.style.height=b.offsetHeight+'px';hl.classList.toggle('danger',b.classList.contains('danger'));hl.style.opacity='1';hl.offsetWidth;hl.style.transition=''};
+  p.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-i]');if(!b||!e.isPrimary)return;sc={id:e.pointerId,b0:b,hv:b,y:e.clientY,moved:false};p.classList.add('scrub');show(b,true)});
+  p.addEventListener('pointermove',e=>{if(!sc||e.pointerId!==sc.id)return;if(!sc.moved&&Math.abs(e.clientY-sc.y)<4)return;sc.moved=true;
+   const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest?el.closest('.pop button[data-i]'):null;if(b!==sc.hv){sc.hv=b;show(b)}});
+  const stop=()=>{sc=null;p.classList.remove('scrub');show(null)};
+  p.addEventListener('pointerup',e=>{if(!sc||e.pointerId!==sc.id)return;const s=sc;if(s.moved&&s.hv&&s.hv!==s.b0){close(+s.hv.dataset.i);return}stop()});
+  p.addEventListener('pointercancel',stop)}
  p.tabIndex=-1;const f=UI.kbd?p.querySelector('button'):p;f&&f.focus({preventScroll:true})})}
 let tt=0;function toastOut(n){if(!n||n.classList.contains('out'))return;if(RM()){n.remove();return}n.classList.add('out');setTimeout(()=>n.remove(),140)}
 function toast(t,ms,icon){const old=document.querySelectorAll('.toast:not(.out)');old.forEach(toastOut);const n=document.createElement('div');n.className='toast'+(old.length?' swap':'');n.setAttribute('role','status');n.innerHTML=(icon?ic(icon):'')+esc(t);document.body.appendChild(n);if(icon==='trophy')setTimeout(()=>n.isConnected&&burst(n,n.querySelector('svg')),old.length?200:100);clearTimeout(tt);tt=setTimeout(()=>toastOut(n),ms||2200)}
