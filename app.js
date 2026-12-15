@@ -630,7 +630,7 @@ function render(){
  let pk=null;if((kind==='push'||kind==='pop')&&PGX){pk=kind;kind=null}
  if(kind){main.classList.remove('p-fwd','p-back','p-push','p-pop');void main.offsetWidth;main.classList.add('p-'+kind);for(const x of (kind==='pop'?[$('nav.tabs')]:[])){x.classList.remove('p-in');void x.offsetWidth;x.classList.add('p-in');setTimeout(()=>x.classList.remove('p-in'),500)}main.addEventListener('animationend',function f(e){if(e.target!==main)return;main.classList.remove('p-'+kind);main.removeEventListener('animationend',f)})}
  document.body.classList.toggle('wo',r==='workout');document.body.classList.toggle('rlog',r==='log');
- document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===r));
+ document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.dataset.tab===r;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  {const rb=$('#restbox'),h=r==='workout'?restHtml():'';if(r!=='workout')rb.innerHTML='';const cur=rb.querySelector('.restbar:not(.out)');
   if(!h){if(cur){if(RM())cur.remove();else{cur.classList.remove('rin');cur.classList.add('out');cur.inert=true;setTimeout(()=>cur.remove(),230)}}}
   else if(cur){const t=document.createElement('div');t.innerHTML=h;cur.innerHTML=t.firstElementChild.innerHTML}
@@ -701,7 +701,7 @@ function movePill(instant){if(instant)DK.ck=null;const nav=$('nav.tabs>div'),p=n
   const w=a0.offsetWidth,fx=e.clientX-nr.left-nav.clientLeft,L=Math.max(a0.offsetLeft,Math.min(an.offsetLeft,fx-w/2));
   const K=performance.now()-(sc?sc.t0:0)<260?FOLLOWS:FOLLOW;dockGo(p,L,w,a0.offsetTop,a0.offsetHeight,K,K);return tabAt(e.clientX)};
  nav.addEventListener('pointerdown',e=>{if(e.button>0||!e.isPrimary)return;sc={id:e.pointerId,x:e.clientX,moved:false,hv:null,t0:performance.now()};
-  if(!RM()){DK.lt=1;const t=lensTo(e);sc.hv=t;hv(t)}});
+  if(!RM()){DK.lt=1;nav.classList.add('scrub');const t=lensTo(e);sc.hv=t;hv(t)}});
  nav.addEventListener('pointermove',e=>{if(!sc||e.pointerId!==sc.id)return;
   if(!sc.moved&&Math.abs(e.clientX-sc.x)>=8){sc.moved=true;nav.classList.add('scrub');try{nav.setPointerCapture(e.pointerId)}catch(_){}}
   const t=lensTo(e);if(t!==sc.hv){sc.hv=t;hv(t)}});
