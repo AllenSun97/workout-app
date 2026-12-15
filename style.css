@@ -1134,3 +1134,8 @@ nav.tabs .tpill .lclip::after{box-shadow:
  0 1px 2px light-dark(rgb(20 40 30/.10),rgb(0 0 0/.35)),
  0 8px 16px -8px light-dark(rgb(20 40 30/.28),rgb(0 0 0/.6))}
 nav.tabs .tpill::after{box-shadow:inset 0 1px 1px light-dark(#fff,rgb(255 255 255/.4)),0 2px 4px rgb(0 0 0/.08),0 14px 24px -12px rgb(0 0 0/.28)}
+
+/* 12/15 WebGL 鏡片：畫布蓋在分頁列上，CSS 鏡片隱藏（不支援時仍用 CSS 鏡片） */
+nav.tabs>div canvas.glens{position:absolute;pointer-events:none;z-index:2}
+nav.tabs>div.gl .tpill{visibility:hidden}
+nav.tabs>div.gl canvas.glens{filter:drop-shadow(0 7px 7px light-dark(rgb(20 40 30/.16),rgb(0 0 0/.4)))}

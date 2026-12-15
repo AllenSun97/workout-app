@@ -668,15 +668,81 @@ const SETD=[300,26],dockCache=nav=>{const p=nav.querySelector('.tpill'),as=[...n
  return{n:nav,as,aw:as[0]?as[0].offsetWidth:0}};
 function buildLens(){const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpill'),lr=p&&p.querySelector('.lr');if(!lr||lr.firstChild)return;
  nav.querySelectorAll(':scope>a').forEach(a=>{const c=a.cloneNode(true);c.removeAttribute('href');c.removeAttribute('data-tab');c.removeAttribute('aria-current');c.classList.remove('on');c.classList.add('lt');c.tabIndex=-1;c.setAttribute('aria-hidden','true');lr.appendChild(c)})}
+
+/* 12/15 WebGL 折射鏡片（實驗頁 Allen 說不錯）。底層分頁列不動；鏡片是一張只畫鏡片範圍的 WebGL 畫布，
+   貼圖是「綠色實心版」分頁列（位置全部從 DOM 量出來，所以和底層對得準）。不支援 WebGL2／減少動態效果／出錯就退回 CSS 鏡片。 */
+const GLN={on:false,tried:false,PAD:16};
+GLN.init=async function(){
+ if(GLN.tried||RM())return;const nav=$('nav.tabs>div');if(!nav||!nav.offsetWidth)return;GLN.tried=true;
+ const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');cv.className='glens';
+ const g=cv.getContext('webgl2',{premultipliedAlpha:true,alpha:true,antialias:false});if(!g){GLN.tried=false;GLN.dead=true;return}
+ const VS='#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+ const FS=`#version 300 es
+precision highp float;out vec4 o;
+uniform sampler2D t;uniform vec2 res;uniform vec2 c;uniform vec2 hs;uniform float r;uniform float lift;uniform float dk;
+float sdb(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+void main(){
+ vec2 f=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);vec2 p=f-c;float d=sdb(p,hs,r);
+ float cov=1.-smoothstep(-1.,1.,d);if(cov<=0.){o=vec4(0.);return;}
+ float depth=-d;float E=hs.y*.20;float k=clamp(1.-depth/E,0.,1.);float bend=k*k*(3.-2.*k);
+ vec2 e=vec2(1.,0.);vec2 n=normalize(vec2(sdb(p+e.xy,hs,r)-sdb(p-e.xy,hs,r),sdb(p+e.yx,hs,r)-sdb(p-e.yx,hs,r))+1e-5);
+ float S=hs.y*(.11+.08*lift);vec2 off=n*bend*S;vec2 m=(f-off)/res;vec2 dir=off/res;
+ vec3 col;col.r=texture(t,m+dir*.05).r;col.g=texture(t,m).g;col.b=texture(t,m-dir*.05).b;
+ float lit=dot(n,normalize(vec2(-.7,-.9)));
+ float rim=pow(k,4.)*(.35+.65*max(lit,0.))+pow(k,10.)*.25;float rimD=pow(k,3.)*max(-lit,0.)*(dk>.5?.10:.07);
+ col=mix(col,vec3(1.),rim*(dk>.5?.34:.62));col-=rimD;
+ float edge=smoothstep(2.,0.,depth);col=mix(col,dk>.5?vec3(.56,.89,.71):vec3(.12,.48,.33),edge*.45);
+ o=vec4(col,1.)*cov;}`;
+ const sh=(t,src)=>{const x=g.createShader(t);g.shaderSource(x,src);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(x));return x};
+ try{
+  const pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,VS));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FS));g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw new Error('link');g.useProgram(pr);
+  const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);
+  const l=g.getAttribLocation(pr,'p');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);
+  const U={};['t','res','c','hs','r','lift','dk'].forEach(n=>U[n]=g.getUniformLocation(pr,n));
+  g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
+  const tex=g.createTexture();Object.assign(GLN,{nav,cv,g,U,tex});
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();GLN.off()});
+  nav.insertBefore(cv,nav.firstChild);
+  await GLN.rebuild();GLN.on=true;nav.classList.add('gl');movePill(true);
+ }catch(err){console.warn('GL lens off',err);GLN.off()}};
+GLN.off=function(){GLN.on=false;GLN.dead=true;GLN.nav&&GLN.nav.classList.remove('gl');GLN.cv&&GLN.cv.remove();movePill(true)};
+GLN.dark=()=>matchMedia('(prefers-color-scheme:dark)').matches;
+GLN.loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+GLN.rebuild=async function(){
+ const{nav,cv,g,tex,PAD}=GLN;if(!nav||!cv)return;const dpr=Math.min(devicePixelRatio||1,2),dk=GLN.dark();
+ const W=nav.clientWidth,H=nav.clientHeight,CW=W+PAD*2,CH=H+PAD*2;GLN.dpr=dpr;GLN.W=W;GLN.H=H;
+ cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr);cv.style.width=CW+'px';cv.style.height=CH+'px';cv.style.left=-PAD+'px';cv.style.top=-PAD+'px';g.viewport(0,0,cv.width,cv.height);
+ const probe=document.createElement('i');probe.style.color='var(--navsel)';nav.appendChild(probe);const sel=getComputedStyle(probe).color;probe.remove();
+ const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.scale(dpr,dpr);
+ x.fillStyle=dk?'#2b2f2d':'#fbfdfc';x.fillRect(0,0,CW,CH);x.fillStyle=dk?'rgba(120,230,170,.16)':'rgba(31,122,85,.10)';x.fillRect(0,0,CW,CH);
+ const nr=nav.getBoundingClientRect(),hole=dk?'#34443b':'#dfece5';
+ const as=[...nav.querySelectorAll(':scope>a')];
+ const imgs=await Promise.all(as.map(a=>{const u=a.querySelector('.f use'),id=u&&u.getAttribute('href'),sym=id&&document.querySelector(id);if(!sym)return null;
+  const ic=a.querySelector('.ic svg.f'),z=ic.getBoundingClientRect().width||27;
+  const html=sym.innerHTML.replace(/var\(--hole,#fff\)/g,hole);
+  return GLN.loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="'+z+'" height="'+z+'" color="'+sel+'">'+html+'</svg>')).then(im=>({im,a,z}))}));
+ x.fillStyle=sel;x.textAlign='center';x.textBaseline='middle';
+ imgs.forEach(o=>{if(!o||!o.im)return;const a=o.a,ir=a.querySelector('.ic').getBoundingClientRect(),cx=ir.left+ir.width/2-nr.left-nav.clientLeft+PAD,cy=ir.top+ir.height/2-nr.top-nav.clientTop+PAD;
+  x.drawImage(o.im,cx-o.z/2,cy-o.z/2,o.z,o.z);
+  const tn=[...a.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(tn){const rg=document.createRange();rg.selectNodeContents(tn);const tr=rg.getBoundingClientRect(),cs=getComputedStyle(a);
+   x.font='600 '+cs.fontSize+' '+cs.fontFamily;x.fillText(tn.textContent.trim(),tr.left+tr.width/2-nr.left-nav.clientLeft+PAD,tr.top+tr.height/2-nr.top-nav.clientTop+PAD+.5)}});
+ g.bindTexture(g.TEXTURE_2D,tex);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,c);
+ g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE)};
+/* x：鏡片左緣；ww：鏡片寬；y、h：鏡片上緣與高度（相對分頁列內緣）；lf：浮起 0..1 */
+GLN.draw=function(x,ww,y,h,lf){const{g,U,cv,PAD,dpr}=GLN;if(!GLN.on||!g)return;
+ const sc=1+.12*lf,hw=ww/2*sc,hh=h/2*sc,cx=x+ww/2,cy=y+h/2-5*lf;
+ g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.uniform1i(U.t,0);g.uniform2f(U.res,cv.width,cv.height);
+ g.uniform2f(U.c,(PAD+cx)*dpr,(PAD+cy)*dpr);g.uniform2f(U.hs,hw*dpr,hh*dpr);g.uniform1f(U.r,hh*dpr);g.uniform1f(U.lift,lf);g.uniform1f(U.dk,GLN.dark()?1:0);g.drawArrays(g.TRIANGLE_STRIP,0,4)};
+GLN.refresh=function(){if(GLN.on)GLN.rebuild().then(()=>movePill(true))};
 function dockGo(p,tl,w,y,h,kl,kr){Object.assign(DK,{p,tl,tr:tl+w,w,y,h,kl,kr});DK.lf=DK.lf||0;DK.lt=DK.lt||0;DK.vf=DK.vf||0;
  const nav=p.parentNode;if(!DK.ck||DK.ck.n!==nav)DK.ck=dockCache(nav);
  /* 寬度固定；浮起把「等比放大 1.25 倍」和上抬 6px 一起算進 transform，內層用 CSS 變數反向位移 */
- const set=(x,ww,sy,lf)=>{p.style.setProperty('--px',(x+(ww-w)/2)+'px');p.style.setProperty('--py',(y-6*lf)+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',(ww/w)*(1+.25*lf));p.style.setProperty('--psy',sy*(1+.25*lf));p.style.setProperty('--lf',lf);const li=DK.li||(DK.li=p.querySelector('.lensin'));if(li)li.style.transform=LT(x+(ww-w)/2,y-6*lf,(ww/w)*(1+.25*lf),sy*(1+.25*lf),w,h)};
+ const set=(x,ww,sy,lf)=>{if(GLN.on){GLN.draw(x,ww,y,h,lf);return}p.style.setProperty('--px',(x+(ww-w)/2)+'px');p.style.setProperty('--py',(y-6*lf)+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',(ww/w)*(1+.25*lf));p.style.setProperty('--psy',sy*(1+.25*lf));p.style.setProperty('--lf',lf);const li=DK.li||(DK.li=p.querySelector('.lensin'));if(li)li.style.transform=LT(x+(ww-w)/2,y-6*lf,(ww/w)*(1+.25*lf),sy*(1+.25*lf),w,h)};
  const stopW=()=>{if(DK.wa){DK.wa.cancel();DK.wa=null}(DK.wx||[]).forEach(x=>x.cancel());DK.wx=[]};
  if(RM()){stopW();cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=tl;DK.R=tl+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;p.classList.add('nt');set(tl,w,1,0);p.offsetWidth;p.classList.remove('nt');return}
  const cur=()=>{const nr=nav.getBoundingClientRect(),r=p.getBoundingClientRect();return[r.left-nr.left-nav.clientLeft,r.right-nr.left-nav.clientLeft]};
  /* 點分頁的彈簧先算好每一格，用 Web Animations 交給合成器跑（主執行緒卡住也不停）；按住拖的 FOLLOW 逐格算 */
- if(kl!==FOLLOW&&kl!==FOLLOWS&&!DK.raf){let L0=DK.L??tl,R0=DK.R??tl+w;const lf0=DK.lf;if(DK.wa){[L0,R0]=cur();stopW()}
+ if(!GLN.on&&kl!==FOLLOW&&kl!==FOLLOWS&&!DK.raf){let L0=DK.L??tl,R0=DK.R??tl+w;const lf0=DK.lf;if(DK.wa){[L0,R0]=cur();stopW()}
   const E=edges(L0-tl,R0-tl-w,kl===TRAIL,kl===SETD?SETD:null),LF=SPR(520,36,lf0,0),n=Math.max(E.length,LF.length),dur=(n-1)*1000/60;
   set(tl,w,1,0);p.classList.add('nt');DK.L=tl;DK.R=tl+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;
   const FR=[];for(let j=0;j<n;j++){const[L,R]=E[Math.min(j,E.length-1)],lf=LF[Math.min(j,LF.length-1)],ww=Math.max(w+R-L,w*.5);FR.push({L,R,lf,ww,sy:Math.max(.84,Math.min(1.06,Math.sqrt(w/ww)))})}
@@ -696,7 +762,7 @@ function dockGo(p,tl,w,y,h,kl,kr){Object.assign(DK,{p,tl,tr:tl+w,w,y,h,kl,kr});D
  DK.raf=requestAnimationFrame(f)}
 function movePill(instant){if(instant)DK.ck=null;const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpill'),a=nav&&nav.querySelector(':scope>a.on');if(!p||!a)return;if(!a.offsetWidth){pillAt=null;return}
  const x1=a.offsetLeft,y=a.offsetTop,w=a.offsetWidth,h=a.offsetHeight;clearTimeout(pillT);
- if(instant||pillAt===null||RM()||(!DK.raf&&!(DK.lf>.02)&&Math.abs((DK.L??pillAt)-x1)<1)){if(DK.wa){DK.wa.cancel();DK.wa=null}(DK.wx||[]).forEach(x=>x.cancel());DK.wx=[];cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=x1;DK.R=x1+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;p.style.setProperty('--lf',0);p.classList.add('nt');p.style.setProperty('--px',x1+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',1);p.style.setProperty('--psy',1);{const li=p.querySelector('.lensin');if(li)li.style.transform=`translate(${-x1}px,${-y}px)`}p.offsetWidth;p.classList.remove('nt');pillAt=x1;return}
+ if(instant||pillAt===null||RM()||(!DK.raf&&!(DK.lf>.02)&&Math.abs((DK.L??pillAt)-x1)<1)){if(DK.wa){DK.wa.cancel();DK.wa=null}(DK.wx||[]).forEach(x=>x.cancel());DK.wx=[];cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=x1;DK.R=x1+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;p.style.setProperty('--lf',0);p.classList.add('nt');p.style.setProperty('--px',x1+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',1);p.style.setProperty('--psy',1);GLN.draw(x1,w,y,h,0);{const li=p.querySelector('.lensin');if(li)li.style.transform=`translate(${-x1}px,${-y}px)`}p.offsetWidth;p.classList.remove('nt');pillAt=x1;return}
  pillAt=x1;dockGo(p,x1,w,y,h,SETD,SETD)}
 buildLens();
 /* 12/14 Allen：分頁列可以按住左右滑（手機上的 hover）。水滴用 skill 的 follow 900／50 跟著手指走，手指下的分頁先亮起來，
@@ -719,7 +785,7 @@ buildLens();
  nav.addEventListener('pointerup',e=>{if(sc&&e.pointerId===sc.id){const r=nav.getBoundingClientRect(),inside=e.clientY>=r.top-40&&e.clientY<=r.bottom+40;end(inside)}});
  nav.addEventListener('pointercancel',()=>end(false));
  nav.addEventListener('click',e=>{if(Date.now()-eat<400){e.preventDefault();e.stopPropagation()}},true)}}
-addEventListener('resize',()=>movePill(true));document.fonts&&document.fonts.ready.then(()=>movePill(true));
+addEventListener('resize',()=>{movePill(true);GLN.refresh()});document.fonts&&document.fonts.ready.then(()=>{movePill(true);GLN.on?GLN.refresh():GLN.init()});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>GLN.refresh());setTimeout(()=>GLN.init(),0);
 /* Home dial: one fixed ring; only the text slides. The arc and colour animate to the shown muscle's recovery. */
 function ringFix(car){const first=car.querySelector('.ring');if(!first||car.parentNode.querySelector('.rfix'))return;
  const fx=first.cloneNode(true);fx.querySelector('.rt')?.remove();fx.classList.add('rfix');fx.style.removeProperty('--gl');fx.setAttribute('aria-hidden','true');
