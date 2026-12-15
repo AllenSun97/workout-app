@@ -1120,3 +1120,17 @@ nav.tabs .tpill .lclip::after{box-shadow:
  0 2px 3px light-dark(rgb(20 60 40/.16),rgb(0 0 0/.4)),
  0 10px 18px -8px light-dark(rgb(31 122 85/.55),rgb(0 0 0/.7)),
  0 0 16px -2px light-dark(rgb(52 168 118/.28),rgb(120 230 170/.22))}
+/* 12/15 Allen：太俗。照 liquid-glass／interfaces-feel-better 收斂：拿掉斜向亮條、粉藍彩邊、綠色光暈、下緣厚重綠光。
+   只留：很淡的綠染色、細而銳利的邊（左上和右下較亮，像光打在玻璃邊緣）、上緣一條細高光、中性的分層陰影。 */
+nav.tabs .tpill .lclip{background:
+ linear-gradient(180deg,light-dark(rgb(255 255 255/.55),rgb(255 255 255/.14)),transparent 46%),
+ linear-gradient(180deg,light-dark(rgb(31 122 85/.15),rgb(120 230 170/.20)),light-dark(rgb(31 122 85/.08),rgb(120 230 170/.09)))}
+nav.tabs .tpill .lclip::after{box-shadow:
+ inset 0 0 0 1px light-dark(rgb(31 122 85/.22),rgb(143 227 180/.26)),
+ inset 1.5px 1.5px 0 -.5px light-dark(rgb(255 255 255/.95),rgb(255 255 255/.34)),
+ inset -1px -1px 0 -.5px light-dark(rgb(255 255 255/.7),rgb(255 255 255/.16)),
+ inset 0 -6px 10px -8px light-dark(rgb(31 122 85/.22),rgb(0 0 0/.35))}
+:root:root:root:root nav.tabs>div>.tpill{box-shadow:
+ 0 1px 2px light-dark(rgb(20 40 30/.10),rgb(0 0 0/.35)),
+ 0 8px 16px -8px light-dark(rgb(20 40 30/.28),rgb(0 0 0/.6))}
+nav.tabs .tpill::after{box-shadow:inset 0 1px 1px light-dark(#fff,rgb(255 255 255/.4)),0 2px 4px rgb(0 0 0/.08),0 14px 24px -12px rgb(0 0 0/.28)}
