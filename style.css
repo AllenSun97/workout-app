@@ -1103,3 +1103,5 @@ nav.tabs .tpill{font-style:normal}
 nav.tabs .tpill .lclip{background:radial-gradient(90% 70% at 30% 12%,light-dark(rgb(255 255 255/.7),rgb(255 255 255/.16)),transparent 70%),linear-gradient(180deg,light-dark(rgb(31 122 85/.20),rgb(120 230 170/.24)),light-dark(rgb(31 122 85/.11),rgb(120 230 170/.11)))}
 /* 實心圖示的鏤空處填鏡片底色，不讓底層的線條圖示透出來 */
 nav.tabs .tpill .lr{--hole:light-dark(#d3e7dc,#3b5446)}
+/* 12/15 圖示盒 22px、圖示 27px：原本靠左貼齊，圖示整體比文字偏右約 2.5px。改成以盒子中心對齊 */
+:root:root:root:root nav.tabs .ic svg{inset:auto;left:50%;top:50%;translate:-50% -50%}
