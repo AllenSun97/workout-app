@@ -661,6 +661,8 @@ let pillAt=null,pillT=0;const DK={raf:0,L:null},FOLLOW=[6400,160],FOLLOWS=[520,4
    改成「揭露式鏡片」：底層永遠是一般版（線條、灰字），鏡片裡面放一份綠色實心加粗版的複本，鏡片用 overflow:hidden 裁出來，
    複本反向位移對齊底層。鏡片移動只動兩個 transform（外層位移＋放大，內層反向位移），不切 class、不改字重、不做模糊；
    鏡片放大時裡面的圖示和字自然跟著放大（像放大鏡）。 */
+/* 鏡片放大時，裡面的複本用反向縮放抵銷，文字圖示永遠和底層同位置同大小（不會往下跑、不會疊影） */
+const LT=(px,py,sx,sy,w,h)=>`translate(${(w/2-(px+w/2)/sx).toFixed(2)}px,${(h/2-(py+h/2)/sy).toFixed(2)}px) scale(${(1/sx).toFixed(4)},${(1/sy).toFixed(4)})`;
 const SETD=[300,26],dockCache=nav=>{const p=nav.querySelector('.tpill'),as=[...nav.querySelectorAll(':scope>a')];
  if(p){p.style.setProperty('--nw',nav.clientWidth+'px');p.style.setProperty('--nh',nav.clientHeight+'px');p.style.setProperty('--lp',getComputedStyle(nav).padding)}
  return{n:nav,as,aw:as[0]?as[0].offsetWidth:0}};
@@ -669,7 +671,7 @@ function buildLens(){const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpil
 function dockGo(p,tl,w,y,h,kl,kr){Object.assign(DK,{p,tl,tr:tl+w,w,y,h,kl,kr});DK.lf=DK.lf||0;DK.lt=DK.lt||0;DK.vf=DK.vf||0;
  const nav=p.parentNode;if(!DK.ck||DK.ck.n!==nav)DK.ck=dockCache(nav);
  /* 寬度固定；浮起把「等比放大 1.25 倍」和上抬 6px 一起算進 transform，內層用 CSS 變數反向位移 */
- const set=(x,ww,sy,lf)=>{p.style.setProperty('--px',(x+(ww-w)/2)+'px');p.style.setProperty('--py',(y-6*lf)+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',(ww/w)*(1+.25*lf));p.style.setProperty('--psy',sy*(1+.25*lf));p.style.setProperty('--lf',lf);const li=DK.li||(DK.li=p.querySelector('.lensin'));if(li)li.style.transform=`translate(${-(x+(ww-w)/2)}px,${-(y-6*lf)}px)`};
+ const set=(x,ww,sy,lf)=>{p.style.setProperty('--px',(x+(ww-w)/2)+'px');p.style.setProperty('--py',(y-6*lf)+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',(ww/w)*(1+.25*lf));p.style.setProperty('--psy',sy*(1+.25*lf));p.style.setProperty('--lf',lf);const li=DK.li||(DK.li=p.querySelector('.lensin'));if(li)li.style.transform=LT(x+(ww-w)/2,y-6*lf,(ww/w)*(1+.25*lf),sy*(1+.25*lf),w,h)};
  const stopW=()=>{if(DK.wa){DK.wa.cancel();DK.wa=null}(DK.wx||[]).forEach(x=>x.cancel());DK.wx=[]};
  if(RM()){stopW();cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=tl;DK.R=tl+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;p.classList.add('nt');set(tl,w,1,0);p.offsetWidth;p.classList.remove('nt');return}
  const cur=()=>{const nr=nav.getBoundingClientRect(),r=p.getBoundingClientRect();return[r.left-nr.left-nav.clientLeft,r.right-nr.left-nav.clientLeft]};
@@ -680,7 +682,7 @@ function dockGo(p,tl,w,y,h,kl,kr){Object.assign(DK,{p,tl,tr:tl+w,w,y,h,kl,kr});D
   const FR=[];for(let j=0;j<n;j++){const[L,R]=E[Math.min(j,E.length-1)],lf=LF[Math.min(j,LF.length-1)],ww=Math.max(w+R-L,w*.5);FR.push({L,R,lf,ww,sy:Math.max(.84,Math.min(1.06,Math.sqrt(w/ww)))})}
   const a=p.animate(FR.map(({L,lf,ww,sy})=>({transform:`translate(${(tl+L+(ww-w)/2).toFixed(2)}px,${(y-6*lf).toFixed(2)}px) scale(${(ww/w*(1+.25*lf)).toFixed(4)},${(sy*(1+.25*lf)).toFixed(3)})`})),{duration:dur,easing:'linear'});
   DK.wa=a;DK.wx=[];const li=p.querySelector('.lensin');
-  if(li)DK.wx.push(li.animate(FR.map(({L,lf,ww})=>({transform:`translate(${(-(tl+L+(ww-w)/2)).toFixed(2)}px,${(-(y-6*lf)).toFixed(2)}px)`})),{duration:dur,easing:'linear'}));
+  if(li)DK.wx.push(li.animate(FR.map(({L,lf,ww,sy})=>({transform:LT(tl+L+(ww-w)/2,y-6*lf,ww/w*(1+.25*lf),sy*(1+.25*lf),w,h)})),{duration:dur,easing:'linear'}));
   try{DK.wx.push(p.animate(FR.map(f=>({opacity:f.lf.toFixed(3)})),{duration:dur,easing:'linear',pseudoElement:'::after'}))}catch(e){}
   const fin=()=>{if(DK.wa===a){DK.wa=null;DK.wx=[];p.classList.remove('nt')}};a.finished.then(fin,fin);return}
  if(DK.wa){const[c0,c1]=cur();stopW();DK.L=c0;DK.R=c1;DK.vl=DK.vr=0}
