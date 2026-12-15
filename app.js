@@ -590,8 +590,19 @@ function render(){
 let pillAt=null,pillT=0;const DK={raf:0,L:null},FOLLOW=[900,50];
 /* 水滴的彈簧迴圈：目標可以隨時換（點分頁、手指拖），從目前的位置和速度接著動 */
 function dockGo(p,tl,w,y,h,kl,kr){Object.assign(DK,{p,tl,tr:tl+w,w,y,h,kl,kr});
- const set=(x,ww,sy)=>{p.style.setProperty('--px',x+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',ww+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psy',sy)};
- if(RM()){cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=tl;DK.R=tl+w;DK.vl=DK.vr=0;p.classList.add('nt');set(tl,w,1);p.offsetWidth;p.classList.remove('nt');return}
+ /* 12/15 Allen：分頁列太卡。原本每格都改 width，等於每格重排＋重畫玻璃；
+    現在寬度固定，拉長改用 scaleX（位置補償成以中心縮放），整個水滴只靠合成器移動，不再重畫 */
+ const set=(x,ww,sy)=>{p.style.setProperty('--px',(x+(ww-w)/2)+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',ww/w);p.style.setProperty('--psy',sy)};
+ if(RM()){if(DK.wa){DK.wa.cancel();DK.wa=null}cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=tl;DK.R=tl+w;DK.vl=DK.vr=0;p.classList.add('nt');set(tl,w,1);p.offsetWidth;p.classList.remove('nt');return}
+ /* 12/15 Allen：切分頁時換頁渲染會讓主執行緒卡一下，原本水滴是 JS 逐格算，跟著頓。
+    點分頁的彈簧改成先算好每一格（跟滑塊同一套 edges），用 Web Animations 交給合成器跑，主執行緒卡住水滴也不停。
+    手指按住拖的 FOLLOW 還是逐格算（這時沒有換頁，主執行緒是空的） */
+ const nav=p.parentNode,cur=()=>{const nr=nav.getBoundingClientRect(),r=p.getBoundingClientRect();return[r.left-nr.left-nav.clientLeft,r.right-nr.left-nav.clientLeft]};
+ if(kl!==FOLLOW&&!DK.raf){let L0=DK.L??tl,R0=DK.R??tl+w;if(DK.wa){[L0,R0]=cur();DK.wa.cancel();DK.wa=null}
+  const E=edges(L0-tl,R0-tl-w,kl===TRAIL);set(tl,w,1);p.classList.add('nt');DK.L=tl;DK.R=tl+w;DK.vl=DK.vr=0;
+  const a=p.animate(E.map(([L,R])=>{const ww=Math.max(w+R-L,w*.5),sy=Math.max(.84,Math.min(1.06,Math.sqrt(w/ww)));return{transform:`translate(${(tl+L+(ww-w)/2).toFixed(2)}px,${y}px) scale(${(ww/w).toFixed(4)},${sy.toFixed(3)})`}}),{duration:FMS(E),easing:'linear'});
+  DK.wa=a;const fin=()=>{if(DK.wa===a){DK.wa=null;p.classList.remove('nt')}};a.finished.then(fin,fin);return}
+ if(DK.wa){const[c0,c1]=cur();DK.wa.cancel();DK.wa=null;DK.L=c0;DK.R=c1;DK.vl=DK.vr=0}
  if(DK.raf)return;if(DK.L==null){DK.L=tl;DK.R=tl+w}DK.vl=DK.vl||0;DK.vr=DK.vr||0;p.classList.add('nt');let last=performance.now();
  const f=now=>{const dt=Math.min(.05,Math.max(0,(now-last)/1000)),n=Math.max(1,Math.ceil(dt*120)),s=dt/n,{kl,kr,tl,tr,w}=DK;last=now;
   for(let i=0;i<n;i++){DK.vl+=(-kl[0]*(DK.L-tl)-kl[1]*DK.vl)*s;DK.L+=DK.vl*s;DK.vr+=(-kr[0]*(DK.R-tr)-kr[1]*DK.vr)*s;DK.R+=DK.vr*s}
@@ -601,7 +612,7 @@ function dockGo(p,tl,w,y,h,kl,kr){Object.assign(DK,{p,tl,tr:tl+w,w,y,h,kl,kr});
  DK.raf=requestAnimationFrame(f)}
 function movePill(instant){const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpill'),a=nav&&nav.querySelector('a.on');if(!p||!a)return;if(!a.offsetWidth){pillAt=null;return}
  const x1=a.offsetLeft,y=a.offsetTop,w=a.offsetWidth,h=a.offsetHeight;clearTimeout(pillT);
- if(instant||pillAt===null||RM()||(!DK.raf&&Math.abs((DK.L??pillAt)-x1)<1)){cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=x1;DK.R=x1+w;DK.vl=DK.vr=0;p.classList.add('nt');p.style.setProperty('--px',x1+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psy',1);p.offsetWidth;p.classList.remove('nt');pillAt=x1;return}
+ if(instant||pillAt===null||RM()||(!DK.raf&&Math.abs((DK.L??pillAt)-x1)<1)){if(DK.wa){DK.wa.cancel();DK.wa=null}cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=x1;DK.R=x1+w;DK.vl=DK.vr=0;p.classList.add('nt');p.style.setProperty('--px',x1+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',1);p.style.setProperty('--psy',1);p.offsetWidth;p.classList.remove('nt');pillAt=x1;return}
  const right=x1>(DK.L??pillAt);pillAt=x1;dockGo(p,x1,w,y,h,right?TRAIL:LEAD,right?LEAD:TRAIL)}
 /* 12/14 Allen：分頁列可以按住左右滑（手機上的 hover）。水滴用 skill 的 follow 900／50 跟著手指走，手指下的分頁先亮起來，
    放開就切到那一頁；滑出分頁列或被系統取消就彈回原本的分頁。只是點一下的話照舊 */
@@ -781,7 +792,7 @@ function segSlide(fn){const o=document.querySelector('#main .seg>button.on'),r0=
  /* 12/14 Allen：滑塊會跑出底槽外。原本位置用 translate、寬度用 width，iPhone 會把兩者分開跑，對不上時右緣就衝出去；
     改成位置和寬度都用同一種（left＋width），每一格一定一致。兩邊的彈簧照舊，碰到底槽內緣就停住 */
  const cs=getComputedStyle(s),lo=sr.left+s.clientLeft+(parseFloat(cs.paddingLeft)||0)-r1.left,hi=sr.left+s.clientLeft+s.clientWidth-(parseFloat(cs.paddingRight)||0)-r1.right,
-  E=edges(r0.left-r1.left,r0.right-r1.right,r1.left>r0.left).map(([L,R])=>[Math.max(L,Math.min(0,lo)),Math.min(R,Math.max(0,hi))]),x0=r1.left-sr.left-s.clientLeft,a=g.animate(E.map(([L,R])=>({left:`${(x0+L).toFixed(1)}px`,width:`${(r1.width+R-L).toFixed(1)}px`})),{duration:FMS(E),easing:'linear'}),f=()=>{g.remove();n.classList.remove('segmv')};a.finished.then(f,f);
+  E=edges(r0.left-r1.left,r0.right-r1.right,r1.left>r0.left).map(([L,R])=>[Math.max(L,Math.min(0,lo)),Math.min(R,Math.max(0,hi))]),a=g.animate(E.map(([L,R])=>({transform:`translateX(${L.toFixed(1)}px) scaleX(${((r1.width+R-L)/r1.width).toFixed(4)})`})),{duration:FMS(E),easing:'linear'}),f=()=>{g.remove();n.classList.remove('segmv')};a.finished.then(f,f);
  for(let e=s.nextElementSibling;e;e=e.nextElementSibling)if(!e.matches('.card')||e!==s.nextElementSibling)e.animate([{opacity:.6},{opacity:1}],{duration:220,easing:'ease-out'})}
 /* 原生 <details>：高度順順地打開／收起 */
 function dTog(d){if(RM()){d.open=!d.open;return}if(d._a){d._a.cancel();d._a=null}const h0=d.offsetHeight,op=d.open;d.open=!op;const h1=d.offsetHeight;d.open=true;d.style.overflow='hidden';
@@ -874,12 +885,13 @@ function menu(title,items){return new Promise(res=>{
  const mo=!rm&&w>0&&h>0;
  if(!mo)p.animate([{opacity:0},{opacity:1}],{duration:160*SP,easing:'ease-out'});
  else{/* skill「Morph Island」：形狀變化用 soft 260／24 彈簧，內容用模糊淡入（原本就有） */p.animate(K,{duration:560*SP,easing:SPS?SOFTE:'cubic-bezier(.3,.7,.2,1)'});
-  p.animate([{opacity:.35,...gk(G&&G[0])},{offset:.25,opacity:1,...gk(G&&G[0])},{offset:.6,...gk(G&&G[0])},{opacity:1,...gk(G&&G[1])}],{duration:620*SP,easing:'ease-out'});
-  inner.forEach(e=>e.animate([{opacity:0,filter:'blur(10px)'},{offset:.45,opacity:.55,filter:'blur(8px)'},{opacity:1,filter:'blur(0)'}],{duration:560*SP,easing:'ease-out',fill:'backwards'}))}
+  /* 12/15 Allen：＋選單太卡。內容的模糊淡入（filter:blur）和內發光（會跟著動的 box-shadow）每格都要重畫，改成只淡入 */
+  p.animate([{opacity:.35},{offset:.25,opacity:1},{opacity:1}],{duration:620*SP,easing:'ease-out'});
+  inner.forEach(e=>e.animate([{opacity:0},{offset:.45,opacity:.55},{opacity:1}],{duration:560*SP,easing:'ease-out',fill:'backwards'}))}
  let shut=false;const close=i=>{if(shut)return;shut=true;UI.popClose=null;res(i);c.remove();
   const end=()=>{p.remove();show()};
   if(!mo){p.animate([{opacity:1},{opacity:0}],{duration:140*SP,fill:'forwards'}).finished.then(end,end);setTimeout(end,220*SP);return}
-  inner.forEach(e=>e.animate([{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(8px)'}],{duration:180*SP,fill:'forwards'}));
+  inner.forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:180*SP,fill:'forwards'}));
   p.animate([{transform:'none',borderRadius:'30px',opacity:1},{offset:.4,transform:at(.85,D*.9,D*.88),borderRadius:'50%',opacity:1},{offset:.8,transform:at(.15,bs*1.35,bs*1.25),borderRadius:'50%',opacity:.9},{transform:at(0,bs,bs),borderRadius:'50%',opacity:0}],{duration:400*SP,easing:'cubic-bezier(.4,0,.25,1)',fill:'forwards'}).finished.then(end,end);setTimeout(show,360*SP);setTimeout(()=>{if(p.isConnected)end()},700*SP)};
  UI.popClose=()=>close(-1);c.addEventListener('pointerdown',e=>{e.preventDefault();close(-1)});c.addEventListener('click',e=>e.stopPropagation());
  p.addEventListener('click',e=>{const b=e.target.closest('[data-i]');e.stopPropagation();if(b)close(+b.dataset.i)});
