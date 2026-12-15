@@ -1009,3 +1009,10 @@ nav.tabs>div.scrub a.hv{color:light-dark(var(--dacc),#eafff2)}
 .fld>input[type=date],.fld>input[type=time]{max-width:calc(100% + 4px)}
 .card.bk .fld>input,.card.bk .fld>select{margin-left:0;width:100%;max-width:100%}
 .fld>input:focus-visible,.fld>select:focus-visible{outline-offset:-3px}
+/* 12/15 Allen：動畫都不明顯。按下去縮得更深（原本 .94～.96），放開用 pop 彈簧彈回；打勾加一圈擴散的光環 */
+.ib:active,.big:active,.row:active,.tc:active,.fin:active{transform:scale(.9)}
+.mini:active{transform:translateX(-50%) scale(.94)}
+.ck:active{transform:scale(.72)}
+.sr button.rs:active{transform:scale(.88)}
+:is(.chips button,.seg>button,.sf button,.step button,.rrb,.restbar button,.sw button,.qs button,.h2 button,.addb,.tx):active:not(:disabled){transform:scale(.86)}
+.ck>.ckr{position:absolute;inset:0;border-radius:50%;border:2.5px solid var(--ok);pointer-events:none}

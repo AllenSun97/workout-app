@@ -613,7 +613,9 @@ function dockGo(p,tl,w,y,h,kl,kr){Object.assign(DK,{p,tl,tr:tl+w,w,y,h,kl,kr});
 function movePill(instant){const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpill'),a=nav&&nav.querySelector('a.on');if(!p||!a)return;if(!a.offsetWidth){pillAt=null;return}
  const x1=a.offsetLeft,y=a.offsetTop,w=a.offsetWidth,h=a.offsetHeight;clearTimeout(pillT);
  if(instant||pillAt===null||RM()||(!DK.raf&&Math.abs((DK.L??pillAt)-x1)<1)){if(DK.wa){DK.wa.cancel();DK.wa=null}cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=x1;DK.R=x1+w;DK.vl=DK.vr=0;p.classList.add('nt');p.style.setProperty('--px',x1+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',1);p.style.setProperty('--psy',1);p.offsetWidth;p.classList.remove('nt');pillAt=x1;return}
- const right=x1>(DK.L??pillAt);pillAt=x1;dockGo(p,x1,w,y,h,right?TRAIL:LEAD,right?LEAD:TRAIL)}
+ const right=x1>(DK.L??pillAt);pillAt=x1;dockGo(p,x1,w,y,h,right?TRAIL:LEAD,right?LEAD:TRAIL);
+ /* 12/15 Allen：動畫不明顯。新選到的分頁圖示跟著彈一下（先縮到 .65 再 pop 彈簧衝過頭落回 1） */
+ {const ic=a.querySelector('svg');if(ic&&ic.animate&&!RM())ic.animate(BURST,{duration:(BURST.length-1)*1000/60,easing:'linear'})}}
 /* 12/14 Allen：分頁列可以按住左右滑（手機上的 hover）。水滴用 skill 的 follow 900／50 跟著手指走，手指下的分頁先亮起來，
    放開就切到那一頁；滑出分頁列或被系統取消就彈回原本的分頁。只是點一下的話照舊 */
 {const nav=$('nav.tabs>div');let sc=null,eat=0;
@@ -758,14 +760,14 @@ function odo(el,to,dir,from){if(from==null)from=el._t!=null?el._t:el.textContent
   c.innerHTML=`<span class="d">${ch}</span><span class="d g" aria-hidden="true">${old}</span>`;const o={duration:FMS(ODU),easing:'linear',delay:k++*40,fill:'backwards'},[n,g]=c.children;
   n.animate(dir<0?ODD:ODU,o);g.animate(dir<0?ODGD:ODGU,{...o,fill:'both'}).finished.then(()=>g.remove(),()=>{})})}
 /* skill「Number Stepper」：數字改變時整組按鈕往同方向輕推 3px，再用 settle 彈回 */
-const NUDGE=d=>[{translate:'0 0'},{translate:`${d*3}px 0`},...SPR(280,22,d*3,0).slice(1).map(v=>({translate:`${v.toFixed(2)}px 0`}))];
+const NUDGE=d=>[{translate:'0 0'},{translate:`${d*7}px 0`},...SPR(280,22,d*7,0).slice(1).map(v=>({translate:`${v.toFixed(2)}px 0`}))];
 /* skill「Checkbox List」：打勾時把勾勾一筆畫出來（stroke-dashoffset 從滿到 0） */
-function drawCk(svg,ms=300){if(svg&&svg.animate&&!RM())svg.animate([{strokeDasharray:'20',strokeDashoffset:'20'},{strokeDasharray:'20',strokeDashoffset:'0'}],{duration:ms,easing:XF})}
+function drawCk(svg,ms=480){if(svg&&svg.animate&&!RM())svg.animate([{strokeDasharray:'20',strokeDashoffset:'20'},{strokeDasharray:'20',strokeDashoffset:'0'}],{duration:ms,easing:XF})}
 /* skill「Like Burst」：圖示先縮到 .8，再用 pop 彈簧衝到約 1.25 落回 1；同時 7 顆小點沿放射方向減速飛出、縮小消失 */
-const BURST=[1,.9,.8,...SPR(520,16,.8,1,12).slice(1)].map(v=>({scale:v.toFixed(3)}));
+const BURST=[1,.85,.65,...SPR(520,16,.65,1,14).slice(1)].map(v=>({scale:v.toFixed(3)}));
 function burst(host,icon){if(!icon||!icon.animate||RM())return;icon.animate(BURST,{duration:(BURST.length-1)*1000/60,easing:'linear'});
  const cx=icon.offsetLeft+icon.offsetWidth/2,cy=icon.offsetTop+icon.offsetHeight/2,col=getComputedStyle(icon).color;
- for(let i=0;i<7;i++){const p=document.createElement('i'),t=i/7*Math.PI*2-Math.PI/2,r=17;p.className='bst';p.setAttribute('aria-hidden','true');Object.assign(p.style,{left:cx+'px',top:cy+'px',background:col});host.appendChild(p);
+ for(let i=0;i<7;i++){const p=document.createElement('i'),t=i/7*Math.PI*2-Math.PI/2,r=28;p.className='bst';p.setAttribute('aria-hidden','true');Object.assign(p.style,{left:cx+'px',top:cy+'px',background:col});host.appendChild(p);
   p.animate([{translate:'0 0',scale:1,opacity:1},{translate:`${(Math.cos(t)*r).toFixed(1)}px ${(Math.sin(t)*r).toFixed(1)}px`,scale:0,opacity:.2}],{duration:620,easing:EXPO,delay:60,fill:'both'}).finished.then(()=>p.remove(),()=>p.remove())}}
 /* 好幾張卡片同時展開／收合（例如做完一個動作自動換下一個、全部展開） */
 function accordMany(key,ids,fn){ids.reduceRight((f,i)=>()=>accord(key,i,f),fn)()}
@@ -924,14 +926,19 @@ async function start(name,ex,tpl){
  saveActive(true);ST.length=0;if(location.hash==='#workout')render();else location.hash='workout';
 }
 /* 打勾鈕（d3motion-pro：選取時用 pop 520／16、狀態切換要 crossfade 不要瞬間換色）：打勾後整個畫面會重畫，新的按鈕和同一列的輸入框先從舊顏色淡到新顏色（200ms，soft 曲線），再用 pop 彈簧從按下的大小（.88）彈回 1，稍微超過一點再停。減少動態時只淡入淡出 */
-const CKS=SPR(520,16,.88,1).map(v=>({transform:`scale(${v.toFixed(4)})`}));
+/* 12/15 Allen：動畫都不明顯。打勾的圓從 .55 彈到約 1.2 再落回 1（原本從 .88 開始，只有 3% 看不出來） */
+const CKS=SPR(520,16,.55,1).map(v=>({transform:`scale(${v.toFixed(4)})`}));
 const ckEl=(i,j)=>document.querySelector(`#main .ck[data-e="${i}"][data-s="${j}"]`);
 const ckIn=b=>[...b.closest('.sr').querySelectorAll('input')];
 function ckWas(i,j){const b=ckEl(i,j);if(!b)return null;const c=getComputedStyle(b);return {bg:c.backgroundColor,c:c.color,ins:ckIn(b).map(e=>getComputedStyle(e).backgroundColor)}}
 function ckFx(i,j,o){const b=ckEl(i,j);if(!b||!o||!b.animate)return;const c=getComputedStyle(b);
  b.animate([{backgroundColor:o.bg,color:o.c},{backgroundColor:c.backgroundColor,color:c.color}],{duration:200,easing:XF});
  ckIn(b).forEach((e,k)=>{const n=getComputedStyle(e).backgroundColor;if(o.ins[k]&&o.ins[k]!==n)e.animate([{backgroundColor:o.ins[k]},{backgroundColor:n}],{duration:200,easing:XF})});
- if(!RM()){b.animate(CKS,{duration:(CKS.length-1)*1000/60,easing:'linear'});if(b.closest('.sr.d'))drawCk(b.querySelector('svg'))}}
+ if(!RM()){b.animate(CKS,{duration:(CKS.length-1)*1000/60,easing:'linear'});if(b.closest('.sr.d')){drawCk(b.querySelector('svg'));
+  /* 完成瞬間：一圈光環往外擴散＋整列淡淡閃一下綠，讓人一眼看到「這組做完了」 */
+  const r=document.createElement('i');r.className='ckr';r.setAttribute('aria-hidden','true');b.appendChild(r);
+  r.animate([{scale:.7,opacity:.75},{scale:2.6,opacity:0}],{duration:560,easing:EXPO,fill:'both'}).finished.then(()=>r.remove(),()=>r.remove());
+  const row=b.closest('.sr');row.animate([{boxShadow:'inset 0 0 0 100px rgb(34 179 122/.22)'},{boxShadow:'inset 0 0 0 100px rgb(34 179 122/0)'}],{duration:700,easing:'ease-out'})}}}
 function check(i,j){
  const a=S.active,x=a.ex[i],s=x.sets[j];
  if(Date.now()-(UI.ckT||0)<350&&UI.ckK===i+'-'+j)return;UI.ckT=Date.now();UI.ckK=i+'-'+j;
