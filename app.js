@@ -770,14 +770,16 @@ buildLens();
 {const nav=$('nav.tabs>div');let sc=null,eat=0;
  const tabAt=x=>{let best=null,d=1e9;nav.querySelectorAll(':scope>a').forEach(a=>{const r=a.getBoundingClientRect(),c=Math.abs(r.left+r.width/2-x);if(c<d){d=c;best=a}});return best};
  const hv=a=>{};/* 揭露式鏡片不再靠 .hv 改樣式，省掉每次切換的樣式重算 */
- const end=go=>{const s=sc;sc=null;nav.classList.remove('scrub');hv(null);DK.lt=0;if(!s||!s.moved){setTimeout(()=>{if(!DK.wa&&DK.lf>.02)movePill()},160);return}eat=Date.now();
+ const end=go=>{const s=sc;sc=null;nav.classList.remove('scrub');hv(null);DK.lt=0;if(!s||!s.moved){if(s&&s.touch&&go&&s.hv&&!s.hv.classList.contains('on')){eat=Date.now();location.hash=s.hv.getAttribute('href');return}setTimeout(()=>{if(!DK.wa&&DK.lf>.02)movePill()},160);return}eat=Date.now();
   const a=go&&s.hv;if(a&&!a.classList.contains('on'))location.hash=a.getAttribute('href');else movePill()};
  if(nav){
  /* 12/15 Allen：太滯後。按下去鏡片立刻跳到手指下面（原本要拖 8px 才動），拖曳全程都跟，不等門檻 */
  const lensTo=e=>{const p=nav.querySelector('.tpill'),as=[...nav.querySelectorAll(':scope>a')],a0=as[0],an=as[as.length-1],nr=nav.getBoundingClientRect();if(!p||!a0)return;
   const w=a0.offsetWidth,fx=e.clientX-nr.left-nav.clientLeft,L=Math.max(a0.offsetLeft,Math.min(an.offsetLeft,fx-w/2));
   const K=performance.now()-(sc?sc.t0:0)<260?FOLLOWS:FOLLOW;dockGo(p,L,w,a0.offsetTop,a0.offsetHeight,K,K);return tabAt(e.clientX)};
- nav.addEventListener('pointerdown',e=>{if(e.button>0||!e.isPrimary)return;sc={id:e.pointerId,x:e.clientX,moved:false,hv:null,t0:performance.now()};
+ /* 手指按在連結上，iOS 會當成長按：跳連結預覽、拖曳、選取。touchstart 直接擋掉，點擊改由 pointerup 自己切頁 */
+ nav.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+ nav.addEventListener('pointerdown',e=>{if(e.button>0||!e.isPrimary)return;sc={id:e.pointerId,x:e.clientX,moved:false,hv:null,t0:performance.now(),touch:e.pointerType==='touch'};
   if(!RM()){DK.lt=1;const t=lensTo(e);sc.hv=t;hv(t)}});
  nav.addEventListener('pointermove',e=>{if(!sc||e.pointerId!==sc.id)return;
   if(!sc.moved&&Math.abs(e.clientX-sc.x)>=8){sc.moved=true;try{nav.setPointerCapture(e.pointerId)}catch(_){}}
