@@ -651,15 +651,16 @@ function render(){
 /* size the home ring so 我的一星期 ends just above the nav (Allen 12/7) */
 /* 分頁列水滴（skill「Bottom Bar（Rubber Dock）」）：左右兩邊各一個彈簧，往前那邊用 lead 640／38、後面那邊用 trail 150／16，
    後緣慢半拍所以水滴會拉長再縮回；拉長時高度跟著稍微變扁（體積不變）。中途再點別的分頁會從目前的形狀接著動 */
-let pillAt=null,pillT=0;const DK={raf:0,L:null},FOLLOW=[900,50];
+let pillAt=null,pillT=0;const DK={raf:0,L:null},FOLLOW=[6400,160];/* 12/15 實測 900／50 跟手會落後約 26px，改硬 */
 /* 水滴的彈簧迴圈：目標可以隨時換（點分頁、手指拖），從目前的位置和速度接著動 */
 /* 12/15 Allen：果凍不適合，改成液態玻璃鏡片（skill ecc:liquid-glass-design、ecc:make-interfaces-feel-better）。
    按下去鏡片浮起（420／26，放大 1.3×1.2、上抬 6px、亮邊淡入）、圖示依距離放大；拖動用 follow 900／50；
    放開後落到分頁用 settle 的軟版 300／26（不拉長、不變扁），落下用比較硬的 520／36（退場比進場短、不彈）。
    鏡片只有一層玻璃（分頁列本身），鏡片是半透明加亮邊，不再疊第二層 backdrop-filter。 */
-const SETD=[300,26],dockMag=(nav,c,lf)=>nav.querySelectorAll('a').forEach(a=>{const d=Math.abs(a.offsetLeft+a.offsetWidth/2-c),pr=Math.max(0,1-d/(a.offsetWidth*.9));a.firstElementChild.style.transform=`scale(${(1+.28*pr*lf+.05*pr*(1-lf)).toFixed(3)})`});
+const SETD=[300,26],dockMag=(nav,c,lf)=>{const K=DK.ck&&DK.ck.n===nav?DK.ck:(DK.ck=dockCache(nav));K.as.forEach((a,k)=>{const pr=Math.max(0,1-Math.abs(K.ct[k]-c)/(K.aw*.9));a.firstElementChild.style.transform=`scale(${(1+.28*pr*lf+.05*pr*(1-lf)).toFixed(3)})`})},
+ dockCache=nav=>{const as=[...nav.querySelectorAll('a')];return{n:nav,as,ct:as.map(a=>a.offsetLeft+a.offsetWidth/2),aw:as[0].offsetWidth}};
 function dockGo(p,tl,w,y,h,kl,kr){Object.assign(DK,{p,tl,tr:tl+w,w,y,h,kl,kr});DK.lf=DK.lf||0;DK.lt=DK.lt||0;DK.vf=DK.vf||0;
- const nav=p.parentNode,as=[...nav.querySelectorAll('a')];
+ const nav=p.parentNode;if(!DK.ck||DK.ck.n!==nav)DK.ck=dockCache(nav);const as=DK.ck.as;
  /* 寬度固定，拉長用 scaleX；浮起把 scale 和 translateY 一起算進去，整個鏡片只靠合成器移動 */
  const set=(x,ww,sy,lf)=>{p.style.setProperty('--px',(x+(ww-w)/2)+'px');p.style.setProperty('--py',(y-6*lf)+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',(ww/w)*(1+.3*lf));p.style.setProperty('--psy',sy*(1+.2*lf));p.style.setProperty('--lf',lf)};
  const stopW=()=>{if(DK.wa){DK.wa.cancel();DK.wa=null}(DK.wx||[]).forEach(x=>x.cancel());DK.wx=[]};
@@ -671,19 +672,19 @@ function dockGo(p,tl,w,y,h,kl,kr){Object.assign(DK,{p,tl,tr:tl+w,w,y,h,kl,kr});D
   set(tl,w,1,0);p.classList.add('nt');DK.L=tl;DK.R=tl+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;
   const FR=[];for(let j=0;j<n;j++){const[L,R]=E[Math.min(j,E.length-1)],lf=LF[Math.min(j,LF.length-1)],ww=Math.max(w+R-L,w*.5);FR.push({L,R,lf,ww,sy:Math.max(.84,Math.min(1.06,Math.sqrt(w/ww)))})}
   const a=p.animate(FR.map(({L,lf,ww,sy})=>({transform:`translate(${(tl+L+(ww-w)/2).toFixed(2)}px,${(y-6*lf).toFixed(2)}px) scale(${(ww/w*(1+.3*lf)).toFixed(4)},${(sy*(1+.2*lf)).toFixed(3)})`})),{duration:dur,easing:'linear'});
-  DK.wa=a;DK.wx=as.map(t=>{const ic=t.firstElementChild,ct=t.offsetLeft+t.offsetWidth/2;return ic.animate(FR.map(({L,R,lf})=>{const c=tl+(L+R+w)/2,pr=Math.max(0,1-Math.abs(ct-c)/(t.offsetWidth*.9));return{transform:`scale(${(1+.28*pr*lf+.05*pr*(1-lf)).toFixed(3)})`}}),{duration:dur,easing:'linear'})});
+  DK.wa=a;DK.wx=as.map((t,ti)=>{const ic=t.firstElementChild,ct=DK.ck.ct[ti];return ic.animate(FR.map(({L,R,lf})=>{const c=tl+(L+R+w)/2,pr=Math.max(0,1-Math.abs(ct-c)/(DK.ck.aw*.9));return{transform:`scale(${(1+.28*pr*lf+.05*pr*(1-lf)).toFixed(3)})`}}),{duration:dur,easing:'linear'})});
   try{DK.wx.push(p.animate(FR.map(f=>({opacity:f.lf.toFixed(3)})),{duration:dur,easing:'linear',pseudoElement:'::after'}))}catch(e){}
   const fin=()=>{if(DK.wa===a){DK.wa=null;DK.wx=[];p.classList.remove('nt');dockMag(nav,tl+w/2,0)}};a.finished.then(fin,fin);return}
  if(DK.wa){const[c0,c1]=cur();stopW();DK.L=c0;DK.R=c1;DK.vl=DK.vr=0}
  if(DK.raf)return;if(DK.L==null){DK.L=tl;DK.R=tl+w}DK.vl=DK.vl||0;DK.vr=DK.vr||0;p.classList.add('nt');let last=performance.now();
  const f=now=>{const dt=Math.min(.05,Math.max(0,(now-last)/1000)),n=Math.max(1,Math.ceil(dt*120)),s=dt/n,{kl,kr,tl,tr,w}=DK;last=now;
   for(let i=0;i<n;i++){DK.vl+=(-kl[0]*(DK.L-tl)-kl[1]*DK.vl)*s;DK.L+=DK.vl*s;DK.vr+=(-kr[0]*(DK.R-tr)-kr[1]*DK.vr)*s;DK.R+=DK.vr*s;
-   const[ks,cs]=DK.lt?[420,26]:[520,36];DK.vf+=(-ks*(DK.lf-DK.lt)-cs*DK.vf)*s;DK.lf+=DK.vf*s}
+   const[ks,cs]=DK.lt?[560,32]:[520,36];DK.vf+=(-ks*(DK.lf-DK.lt)-cs*DK.vf)*s;DK.lf+=DK.vf*s}
   const ww=Math.max(DK.R-DK.L,w*.5);set(DK.L,ww,Math.max(.84,Math.min(1.06,Math.sqrt(w/ww))).toFixed(3),DK.lf);dockMag(nav,DK.L+ww/2,DK.lf);
   if(Math.abs(DK.L-tl)+Math.abs(DK.R-tr)<.3&&Math.abs(DK.vl)+Math.abs(DK.vr)<4&&Math.abs(DK.lf-DK.lt)<.003&&Math.abs(DK.vf)<.05){DK.raf=0;DK.L=tl;DK.R=tr;DK.vl=DK.vr=0;DK.lf=DK.lt;DK.vf=0;set(tl,w,1,DK.lf);dockMag(nav,tl+w/2,DK.lf);p.offsetWidth;p.classList.remove('nt');return}
   DK.raf=requestAnimationFrame(f)};
  DK.raf=requestAnimationFrame(f)}
-function movePill(instant){const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpill'),a=nav&&nav.querySelector('a.on');if(!p||!a)return;if(!a.offsetWidth){pillAt=null;return}
+function movePill(instant){if(instant)DK.ck=null;const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpill'),a=nav&&nav.querySelector('a.on');if(!p||!a)return;if(!a.offsetWidth){pillAt=null;return}
  const x1=a.offsetLeft,y=a.offsetTop,w=a.offsetWidth,h=a.offsetHeight;clearTimeout(pillT);
  if(instant||pillAt===null||RM()||(!DK.raf&&!(DK.lf>.02)&&Math.abs((DK.L??pillAt)-x1)<1)){if(DK.wa){DK.wa.cancel();DK.wa=null}(DK.wx||[]).forEach(x=>x.cancel());DK.wx=[];cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=x1;DK.R=x1+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;dockMag(nav,x1+w/2,0);p.style.setProperty('--lf',0);p.classList.add('nt');p.style.setProperty('--px',x1+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',1);p.style.setProperty('--psy',1);p.offsetWidth;p.classList.remove('nt');pillAt=x1;return}
  pillAt=x1;dockGo(p,x1,w,y,h,SETD,SETD)}
@@ -695,13 +696,15 @@ function movePill(instant){const nav=$('nav.tabs>div'),p=nav&&nav.querySelector(
  const end=go=>{const s=sc;sc=null;nav.classList.remove('scrub');hv(null);DK.lt=0;if(!s||!s.moved){setTimeout(()=>{if(!DK.wa&&DK.lf>.02)movePill()},160);return}eat=Date.now();
   const a=go&&s.hv;if(a&&!a.classList.contains('on'))location.hash=a.getAttribute('href');else movePill()};
  if(nav){
- nav.addEventListener('pointerdown',e=>{if(e.button>0||!e.isPrimary)return;sc={id:e.pointerId,x:e.clientX,moved:false,hv:null};
-  {const p=nav.querySelector('.tpill'),a=nav.querySelector('a.on');if(p&&a&&!RM()){DK.lt=1;dockGo(p,DK.L??a.offsetLeft,a.offsetWidth,a.offsetTop,a.offsetHeight,FOLLOW,FOLLOW)}}});
- nav.addEventListener('pointermove',e=>{if(!sc||e.pointerId!==sc.id)return;
-  if(!sc.moved){if(Math.abs(e.clientX-sc.x)<8)return;sc.moved=true;nav.classList.add('scrub');try{nav.setPointerCapture(e.pointerId)}catch(_){}}
-  const p=nav.querySelector('.tpill'),as=[...nav.querySelectorAll('a')],a0=as[0],an=as[as.length-1],nr=nav.getBoundingClientRect();if(!p||!a0)return;
+ /* 12/15 Allen：太滯後。按下去鏡片立刻跳到手指下面（原本要拖 8px 才動），拖曳全程都跟，不等門檻 */
+ const lensTo=e=>{const p=nav.querySelector('.tpill'),as=[...nav.querySelectorAll('a')],a0=as[0],an=as[as.length-1],nr=nav.getBoundingClientRect();if(!p||!a0)return;
   const w=a0.offsetWidth,fx=e.clientX-nr.left-nav.clientLeft,L=Math.max(a0.offsetLeft,Math.min(an.offsetLeft,fx-w/2));
-  dockGo(p,L,w,a0.offsetTop,a0.offsetHeight,FOLLOW,FOLLOW);const t=tabAt(e.clientX);if(t!==sc.hv){sc.hv=t;hv(t)}});
+  dockGo(p,L,w,a0.offsetTop,a0.offsetHeight,FOLLOW,FOLLOW);return tabAt(e.clientX)};
+ nav.addEventListener('pointerdown',e=>{if(e.button>0||!e.isPrimary)return;sc={id:e.pointerId,x:e.clientX,moved:false,hv:null};
+  if(!RM()){DK.lt=1;const t=lensTo(e);sc.hv=t;hv(t)}});
+ nav.addEventListener('pointermove',e=>{if(!sc||e.pointerId!==sc.id)return;
+  if(!sc.moved&&Math.abs(e.clientX-sc.x)>=8){sc.moved=true;nav.classList.add('scrub');try{nav.setPointerCapture(e.pointerId)}catch(_){}}
+  const t=lensTo(e);if(t!==sc.hv){sc.hv=t;hv(t)}});
  nav.addEventListener('pointerup',e=>{if(sc&&e.pointerId===sc.id){const r=nav.getBoundingClientRect(),inside=e.clientY>=r.top-40&&e.clientY<=r.bottom+40;end(inside)}});
  nav.addEventListener('pointercancel',()=>end(false));
  nav.addEventListener('click',e=>{if(Date.now()-eat<400){e.preventDefault();e.stopPropagation()}},true)}}
