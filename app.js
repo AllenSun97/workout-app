@@ -409,7 +409,7 @@ function doGet() {
 const bkErr=e=>e&&e.name==='AbortError'?'Apps Script 太久沒回應':navigator.onLine===false?'沒有網路':'連不上 Apps Script，請檢查網址和部署設定（存取權要選「任何人」）';
 let bkT=0,bkSeq=0,bkTry=0,bkRetry=0;
 /* 存檔時呼叫：記成待上傳，5 秒內沒有新的變更就同步 */
-function bkMark(){if(!bkOk(BKS.url))return;bkSeq++;if(!BKS.dirty){BKS.dirty=Date.now();bkSave()}clearTimeout(bkT);bkT=setTimeout(()=>bkSync(false),5000)}
+function bkMark(){fbMark();if(!bkOk(BKS.url))return;bkSeq++;if(!BKS.dirty){BKS.dirty=Date.now();bkSave()}clearTimeout(bkT);bkT=setTimeout(()=>bkSync(false),5000)}
 async function bkSync(manual){if(!bkOk(BKS.url)){if(manual)toast('先貼上 Apps Script 的網址');return false}
  if(bkSync.busy){if(manual)bkSync.again=true;else bkSync.later=true;return false}
  clearTimeout(bkT);clearTimeout(bkRetry);bkSync.busy=true;bkTry=Date.now();bkStat('同步中…');if(manual)toast('同步中…',20000);
@@ -429,6 +429,68 @@ async function bkSync(manual){if(!bkOk(BKS.url)){if(manual)toast('先貼上 Apps
 document.addEventListener('visibilitychange',()=>{if(!bkOk(BKS.url))return;if(document.hidden){if(BKS.dirty)bkSync(false)}else if(BKS.dirty||Date.now()-bkTry>30e3)bkSync(false)});
 window.addEventListener('online',()=>{if(bkOk(BKS.url))bkSync(false)});
 window.addEventListener('offline',()=>bkStat());
+/* ---------- 帳號同步（Firebase）：Email＋密碼登入，紀錄存在 Firestore 的 users/{uid}，每個人只能讀寫自己的 ----------
+ 12/15 Allen：其他人不會用 Apps Script，要能登入帳號就同步。不載 Firebase SDK，直接打它的網路 API（REST）。
+ 同步邏輯和 Drive 一樣：抓雲端最新一份、依 id 合併、有差異才上傳；上傳時帶「版本比對」，兩支手機同時存檔會自動重抓重合併。
+ 金鑰（apiKey）是公開值，不是密碼；誰能讀寫什麼由 Firestore 的安全規則管。 */
+const FBC={apiKey:'AIzaSyCEUC4Dsc1hHbCEjIk5Xnmc81e1D3PQjAs',projectId:'fitnesspro-9b29b'};
+const FB_K='fitlog.fb';let FBS={};try{FBS=JSON.parse(localStorage.getItem(FB_K)||'{}')||{}}catch(e){FBS={}}
+const fbSave=()=>{try{localStorage.setItem(FB_K,JSON.stringify(FBS))}catch(e){}};
+const fbOn=()=>!!(FBS.rt&&FBS.uid);
+const FBE={EMAIL_EXISTS:'這個 Email 已經註冊過了，請改按「登入」',INVALID_LOGIN_CREDENTIALS:'Email 或密碼不對',INVALID_PASSWORD:'密碼不對',EMAIL_NOT_FOUND:'找不到這個 Email，請先按「建立帳號」',WEAK_PASSWORD:'密碼至少要 6 個字',INVALID_EMAIL:'Email 格式不對',MISSING_PASSWORD:'請輸入密碼',MISSING_EMAIL:'請輸入 Email',TOO_MANY_ATTEMPTS_TRY_LATER:'試太多次了，請稍後再試',USER_DISABLED:'這個帳號已停用',OPERATION_NOT_ALLOWED:'後台還沒開啟 Email 登入',PERMISSION_DENIED:'沒有權限，請確認 Firestore 的安全規則已發布',INVALID_ARGUMENT:'資料太大或格式不對，上傳失敗'};
+const fbMsg=m=>{const k=String(m||'').split(/[ :]/)[0];return FBE[k]||(navigator.onLine===false?'沒有網路':'連不上雲端，請稍後再試')};
+async function fbPost(url,body,form){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const r=await fetch(url,{method:'POST',signal:c.signal,headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:form?body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error&&j.error.message||'HTTP '+r.status);e.fb=1;throw e}return j}finally{clearTimeout(t)}}
+const fbAuth=(path,b)=>fbPost(`https://identitytoolkit.googleapis.com/v1/accounts:${path}?key=${FBC.apiKey}`,b);
+function fbTok(j){FBS.uid=j.localId||j.user_id||FBS.uid;FBS.rt=j.refreshToken||j.refresh_token||FBS.rt;FBS.it=j.idToken||j.id_token;FBS.exp=Date.now()+(+(j.expiresIn||j.expires_in)||3600)*1000-60e3;fbSave()}
+async function fbToken(){if(FBS.it&&Date.now()<FBS.exp)return FBS.it;const j=await fbPost(`https://securetoken.googleapis.com/v1/token?key=${FBC.apiKey}`,`grant_type=refresh_token&refresh_token=${encodeURIComponent(FBS.rt)}`,true);fbTok(j);return FBS.it}
+const fbDoc=()=>`https://firestore.googleapis.com/v1/projects/${FBC.projectId}/databases/(default)/documents/users/${FBS.uid}`;
+async function fbReq(url,o){const t=await fbToken(),c=new AbortController(),tm=setTimeout(()=>c.abort(),20000);try{const r=await fetch(url,Object.assign({signal:c.signal},o,{headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'}}));const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error&&j.error.status||'HTTP '+r.status);e.code=r.status;e.fb=1;throw e}return j}finally{clearTimeout(tm)}}
+async function fbGet(){try{const j=await fbReq(fbDoc());let d=null;try{d=JSON.parse(j.fields.data.stringValue)}catch(e){}return {d,ut:j.updateTime}}catch(e){if(e.code===404)return {d:null,ut:null};throw e}}
+const fbPut=ut=>fbReq(fbDoc()+`?updateMask.fieldPaths=data&updateMask.fieldPaths=at&currentDocument.${ut?'updateTime='+encodeURIComponent(ut):'exists=false'}`,{method:'PATCH',body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(snap())},at:{integerValue:String(Date.now())}}})});
+let fbT=0,fbSeq=0,fbTry=0,fbRetry=0;const fbBad=/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED|CREDENTIAL_TOO_OLD/;
+function fbMark(){if(!fbOn())return;fbSeq++;if(!FBS.dirty){FBS.dirty=Date.now();fbSave()}clearTimeout(fbT);fbT=setTimeout(()=>fbSync(false),5000)}
+async function fbSync(manual){if(!fbOn()){if(manual)toast('先登入帳號');return false}
+ if(fbSync.busy){if(manual)fbSync.again=true;else fbSync.later=true;return false}
+ clearTimeout(fbT);clearTimeout(fbRetry);fbSync.busy=true;fbTry=Date.now();fbStat('同步中…');if(manual)toast('同步中…',20000);
+ const seq=fbSeq;let ok=false,n=0,up=false;
+ try{for(let k=0;k<4;k++){const g=await fbGet();let rh='';
+   if(g.d&&g.d.app==='fitlog'){rh=bkHash(g.d.profile,g.d.workouts);n+=restoreFrom(g.d,true)}
+   if(S.workouts.length&&bkHash(S.profile,S.workouts)!==rh){try{await fbPut(g.ut);up=true;break}catch(e){if(k<3&&(e.code===409||/FAILED_PRECONDITION|ABORTED|ALREADY_EXISTS/.test(e.message)))continue;throw e}}else break}
+  FBS.last=Date.now();FBS.err='';FBS.fails=0;if(seq===fbSeq)FBS.dirty=0;ok=true;
+  if(manual)toast(n?`已同步，帶回 ${n} 筆其他裝置的紀錄`:up?'已同步到你的帳號':'已經是最新的了')}
+ catch(e){if(e&&e.fb&&fbBad.test(e.message)){FBS.rt='';FBS.it='';FBS.err='登入過期了，請重新登入'}else FBS.err=fbMsg(e&&e.message);
+  if(navigator.onLine!==false)FBS.fails=(FBS.fails||0)+1;if(manual)toast(navigator.onLine===false?'沒有網路，連上後會自動同步':'同步失敗')}
+ fbSave();fbSync.busy=false;fbStat();
+ if(!ok&&fbOn()&&FBS.dirty)fbRetry=setTimeout(()=>fbSync(false),Math.min(10,Math.max(1,FBS.fails||1))*60e3);
+ if(fbSync.again||fbSync.later){const m=!!fbSync.again;fbSync.again=fbSync.later=false;if(ok||m)setTimeout(()=>fbSync(m),ok?500:0)}
+ return ok}
+document.addEventListener('visibilitychange',()=>{if(!fbOn())return;if(document.hidden){if(FBS.dirty)fbSync(false)}else if(FBS.dirty||Date.now()-fbTry>30e3)fbSync(false)});
+window.addEventListener('online',()=>{if(fbOn())fbSync(false)});
+window.addEventListener('offline',()=>fbStat());
+function fbStText(){if(!fbOn())return FBS.err?`<span style="color:var(--s-low)">${esc(FBS.err)}</span>`:'';
+ if(FBS.dirty&&navigator.onLine===false)return '沒有網路，新的紀錄先存在這支手機，連上後自動上傳';
+ if(FBS.err)return `<span style="color:var(--s-low)">同步失敗：${esc(FBS.err)}</span>${FBS.dirty?'，會自動再試':''}${FBS.last?`<br>上次成功：${bkAgo(FBS.last)}`:''}`;
+ if(FBS.dirty)return '有新的變更，馬上自動上傳';
+ return FBS.last?`上次同步：${bkAgo(FBS.last)}`:'已登入，還沒同步過'}
+function fbStat(t){const e=document.getElementById('fbst');if(e)e.innerHTML=t||fbStText()}
+async function fbSign(sign){const em=(($('#fbem')||{}).value||'').trim(),pw=($('#fbpw')||{}).value||'';if(!em||!pw){fbStat(esc(em?'請輸入密碼':'請輸入 Email 和密碼'));return}
+ fbStat('處理中…');
+ try{const j=await fbAuth(sign?'signUp':'signInWithPassword',{email:em,password:pw,returnSecureToken:true});
+  if(FBS.linked&&FBS.linked!==j.localId&&!confirm('這支手機上的紀錄原本屬於另一個帳號。\n繼續登入的話，這些紀錄會合併進這個帳號。\n\n要繼續嗎？')){fbStat('已取消');return}
+  FBS.email=j.email||em;FBS.linked=j.localId;FBS.err='';FBS.fails=0;fbTok(j);renderSheet();toast(sign?'帳號建好了，開始同步':'登入成功，開始同步');fbSync(true)}
+ catch(e){fbStat(esc(fbMsg(e&&e.message)))}}
+async function fbReset(){const em=(($('#fbem')||{}).value||'').trim();if(!em){fbStat('先輸入 Email，再按「忘記密碼」');return}
+ try{await fbAuth('sendOobCode',{requestType:'PASSWORD_RESET',email:em});fbStat('已寄出重設密碼的信，請到信箱收（也看看垃圾郵件）')}catch(e){fbStat(esc(fbMsg(e&&e.message)))}}
+function fbOut(){if(!confirm('要登出嗎？\n這支手機上的紀錄會保留，雲端的紀錄也不受影響。'))return;clearTimeout(fbT);clearTimeout(fbRetry);FBS={linked:FBS.linked};fbSave();renderSheet();toast('已登出')}
+function fbSec(){const on=fbOn();
+ return `<div class="h2 bkh"><h2>帳號同步</h2></div>
+ <div class="card bk"><b>${on?'已登入：'+esc(FBS.email||''):'用 Email 登入，紀錄自動同步'}</b>
+ <p class="mute">${on?'紀錄會自動同步到你的帳號，換手機登入同一個帳號就能帶回來。每個人的紀錄分開存，別人看不到。':'建立一個帳號，紀錄就會自動存到雲端，換手機、換瀏覽器登入同一個帳號就能帶回來。不用設定任何東西。每個人的紀錄分開存，別人看不到。'}</p>
+ ${on?'':`<label class="fld">Email<input id="fbem" type="email" value="${esc(FBS.email||'')}" placeholder="you@example.com" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email"></label>
+ <label class="fld">密碼（至少 6 個字）<input id="fbpw" type="password" placeholder="密碼" autocomplete="current-password"></label>`}
+ <p class="bkst" id="fbst">${fbStText()}</p>
+ <div class="bkb">${on?`<button class="big" data-act="fbnow">立即同步</button><button class="big" data-act="fbout">登出</button>`:`<button class="big pri" data-act="fblogin">登入</button><button class="big" data-act="fbsignup">建立帳號</button>`}</div>
+ ${on?'':`<button class="lnk" data-act="fbreset">忘記密碼</button>`}</div>`}
 const bkAgo=t=>{const m=Math.floor((Date.now()-t)/60e3);return m<1?'剛剛':m<60?m+' 分鐘前':m<24*60?Math.floor(m/60)+' 小時前':fmtD(t)+' '+hm(t)};
 function bkStText(){if(!bkOk(BKS.url))return '還沒設定';
  if(BKS.dirty&&navigator.onLine===false)return '沒有網路，新的紀錄先存在這支手機，連上後自動上傳';
@@ -449,7 +511,7 @@ async function bkExport(){const name='fitlog-'+isoD(Date.now())+'.json',blob=new
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'健身紀錄備份'});return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function bkSec(){const on=bkOk(BKS.url),st=bkStText();
- return `<div class="h2 bkh"><h2>備份</h2></div>
+ return fbSec()+`<div class="h2 bkh"><h2>備份</h2></div>
  <div class="card bk"><b>Google Drive 自動同步</b><p class="mute">設定一次後，每次存檔都會自動存進你的 Google Drive「健身紀錄備份」資料夾，打開 App 時也會自動抓最新的紀錄，不用手動備份或還原。沒網路時先存在這支手機，連上後自動補傳。換手機時，在新手機貼上同一個網址，紀錄就會自動回來。</p><p class="bkst" id="bkst">${st}</p>
  ${on?'':`<ol class="bksteps"><li>按「複製程式碼」。</li><li>到 script.google.com 按「新專案」，刪掉原本的內容後貼上。</li><li>按「部署 → 新增部署作業」，類型選「網頁應用程式」，執行身分選「我」，存取權選「任何人」，按「部署」並允許存取。</li><li>把產生的網址貼到下面。</li></ol>`}
  ${on?'':`<div class="bkb"><button class="big pri" data-act="bkcode">複製程式碼</button></div>`}
@@ -1126,6 +1188,7 @@ const A={
  me:()=>openSheet(shMe),
  bkcode:()=>{const c=bkCode();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast('已複製，貼到 Apps Script'),()=>{const d=$('.bkd');if(d){d.open=true;const t=d.querySelector('textarea');t.focus();t.select()}toast('請長按程式碼全選複製')})},
  bknow:()=>bkSync(true),
+ fblogin:()=>fbSign(false),fbsignup:()=>fbSign(true),fbreset:()=>fbReset(),fbout:()=>fbOut(),fbnow:()=>fbSync(true),
  bkexp:()=>bkExport(),
  bkimp:()=>{const f=$('#bkfile');f&&f.click()},
  sugadd:async d=>{const ts=S.profile.tpls.filter(t=>!t.sample).sort(byLast);const e=exById(d.id);
@@ -1182,6 +1245,6 @@ window.addEventListener('hashchange',()=>{ST.length=0;render();if(UI.after){cons
 /* 12/13 Allen：畫面固定 1 倍。擋掉 iPhone 的雙指縮放 */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
-loadCache();render();connect();setTimeout(()=>bkSync(false),1500);
+loadCache();render();connect();setTimeout(()=>bkSync(false),1500);setTimeout(()=>fbSync(false),2000);
 (async()=>{try{SAMPLE=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){SAMPLE=null}if(route()==='coach')render()})();
 }
