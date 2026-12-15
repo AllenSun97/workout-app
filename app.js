@@ -651,7 +651,7 @@ function render(){
 /* size the home ring so 我的一星期 ends just above the nav (Allen 12/7) */
 /* 分頁列水滴（skill「Bottom Bar（Rubber Dock）」）：左右兩邊各一個彈簧，往前那邊用 lead 640／38、後面那邊用 trail 150／16，
    後緣慢半拍所以水滴會拉長再縮回；拉長時高度跟著稍微變扁（體積不變）。中途再點別的分頁會從目前的形狀接著動 */
-let pillAt=null,pillT=0;const DK={raf:0,L:null},FOLLOW=[6400,160];/* 12/15 實測 900／50 跟手會落後約 26px，改硬 */
+let pillAt=null,pillT=0;const DK={raf:0,L:null},FOLLOW=[6400,160],FOLLOWS=[520,45];/* 拖曳貼手用硬的；剛按下的前 0.26 秒用軟的，鏡片是滑過去而不是瞬移 *//* 12/15 實測 900／50 跟手會落後約 26px，改硬 */
 /* 水滴的彈簧迴圈：目標可以隨時換（點分頁、手指拖），從目前的位置和速度接著動 */
 /* 12/15 Allen：果凍不適合，改成液態玻璃鏡片（skill ecc:liquid-glass-design、ecc:make-interfaces-feel-better）。
    按下去鏡片浮起（420／26，放大 1.3×1.2、上抬 6px、亮邊淡入）、圖示依距離放大；拖動用 follow 900／50；
@@ -667,7 +667,7 @@ function dockGo(p,tl,w,y,h,kl,kr){Object.assign(DK,{p,tl,tr:tl+w,w,y,h,kl,kr});D
  if(RM()){stopW();cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=tl;DK.R=tl+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;p.classList.add('nt');set(tl,w,1,0);dockMag(nav,tl+w/2,0);p.offsetWidth;p.classList.remove('nt');return}
  const cur=()=>{const nr=nav.getBoundingClientRect(),r=p.getBoundingClientRect();return[r.left-nr.left-nav.clientLeft,r.right-nr.left-nav.clientLeft]};
  /* 點分頁的彈簧先算好每一格，用 Web Animations 交給合成器跑（主執行緒卡住也不停）；按住拖的 FOLLOW 逐格算 */
- if(kl!==FOLLOW&&!DK.raf){let L0=DK.L??tl,R0=DK.R??tl+w;const lf0=DK.lf;if(DK.wa){[L0,R0]=cur();stopW()}
+ if(kl!==FOLLOW&&kl!==FOLLOWS&&!DK.raf){let L0=DK.L??tl,R0=DK.R??tl+w;const lf0=DK.lf;if(DK.wa){[L0,R0]=cur();stopW()}
   const E=edges(L0-tl,R0-tl-w,kl===TRAIL,kl===SETD?SETD:null),LF=SPR(520,36,lf0,0),n=Math.max(E.length,LF.length),dur=(n-1)*1000/60;
   set(tl,w,1,0);p.classList.add('nt');DK.L=tl;DK.R=tl+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;
   const FR=[];for(let j=0;j<n;j++){const[L,R]=E[Math.min(j,E.length-1)],lf=LF[Math.min(j,LF.length-1)],ww=Math.max(w+R-L,w*.5);FR.push({L,R,lf,ww,sy:Math.max(.84,Math.min(1.06,Math.sqrt(w/ww)))})}
@@ -699,8 +699,8 @@ function movePill(instant){if(instant)DK.ck=null;const nav=$('nav.tabs>div'),p=n
  /* 12/15 Allen：太滯後。按下去鏡片立刻跳到手指下面（原本要拖 8px 才動），拖曳全程都跟，不等門檻 */
  const lensTo=e=>{const p=nav.querySelector('.tpill'),as=[...nav.querySelectorAll('a')],a0=as[0],an=as[as.length-1],nr=nav.getBoundingClientRect();if(!p||!a0)return;
   const w=a0.offsetWidth,fx=e.clientX-nr.left-nav.clientLeft,L=Math.max(a0.offsetLeft,Math.min(an.offsetLeft,fx-w/2));
-  dockGo(p,L,w,a0.offsetTop,a0.offsetHeight,FOLLOW,FOLLOW);return tabAt(e.clientX)};
- nav.addEventListener('pointerdown',e=>{if(e.button>0||!e.isPrimary)return;sc={id:e.pointerId,x:e.clientX,moved:false,hv:null};
+  const K=performance.now()-(sc?sc.t0:0)<260?FOLLOWS:FOLLOW;dockGo(p,L,w,a0.offsetTop,a0.offsetHeight,K,K);return tabAt(e.clientX)};
+ nav.addEventListener('pointerdown',e=>{if(e.button>0||!e.isPrimary)return;sc={id:e.pointerId,x:e.clientX,moved:false,hv:null,t0:performance.now()};
   if(!RM()){DK.lt=1;const t=lensTo(e);sc.hv=t;hv(t)}});
  nav.addEventListener('pointermove',e=>{if(!sc||e.pointerId!==sc.id)return;
   if(!sc.moved&&Math.abs(e.clientX-sc.x)>=8){sc.moved=true;nav.classList.add('scrub');try{nav.setPointerCapture(e.pointerId)}catch(_){}}
