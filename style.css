@@ -1016,3 +1016,7 @@ nav.tabs>div.scrub a.hv{color:light-dark(var(--dacc),#eafff2)}
 .sr button.rs:active{transform:scale(.88)}
 :is(.chips button,.seg>button,.sf button,.step button,.rrb,.restbar button,.sw button,.qs button,.h2 button,.addb,.tx):active:not(:disabled){transform:scale(.86)}
 .ck>.ckr{position:absolute;inset:0;border-radius:50%;border:2.5px solid var(--ok);pointer-events:none}
+/* 12/15 Allen：App 內的文字不要被選取（長按會跳出 iOS 的選取框、拷貝選單）。輸入框要保留，不然打不了字 */
+html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+img,svg{-webkit-user-drag:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
