@@ -1057,3 +1057,6 @@ nav.tabs>div.scrub a.on:not(.hv) .ic .o{opacity:1;transform:none;filter:blur(0);
   box-shadow:inset 0 1px 0 light-dark(rgb(255 255 255/.85),rgb(255 255 255/.18)),0 5px 12px -6px light-dark(rgb(31 122 85/.45),rgb(0 0 0/.55))}
 :root:root nav.tabs a.on,:root:root nav.tabs>div.scrub a.hv{color:var(--navsel);font-weight:600}
 :root:root nav.tabs>div.scrub a.on:not(.hv){font-weight:400}
+
+/* 五格強制等寬：選到的字重 600 會讓字變寬，把分頁撐成 71／69 不等，鏡片和文字就對不齊 */
+:root:root nav.tabs a{flex:1 1 0;min-width:0;width:auto;box-sizing:border-box;border:1px solid transparent}
