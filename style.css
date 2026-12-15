@@ -1029,3 +1029,8 @@ html:not(#_) .prh,html:not(#_) .prh svg{color:var(--warm)}
 .bkadv>summary::-webkit-details-marker{display:none}
 .bkadv>summary .mute{font-weight:400;font-size:12px}
 .bkadv[open]>summary{margin-bottom:var(--space-xs)}
+
+/* 12/15 液態玻璃鏡片：同心圓角（外 22 = 內 17 + 邊距 5）、浮起時的亮邊／微彩邊／疊層陰影（opacity 跟 --lf） */
+nav.tabs a,nav.tabs a.on,nav.tabs .tpill{border-radius:17px}
+nav.tabs .tpill::after{content:"";position:absolute;inset:-1px;border-radius:inherit;opacity:var(--lf,0);pointer-events:none;box-shadow:inset 0 1px 1px light-dark(#fff,rgb(255 255 255/.4)),inset 0 -7px 12px -8px light-dark(rgb(40 150 105/.35),rgb(120 230 170/.45)),inset 2px 0 5px -3px rgb(255 120 170/.4),inset -2px 0 5px -3px rgb(90 200 255/.4),0 1px 2px rgb(0 0 0/.14),0 8px 14px -6px rgb(0 0 0/.26),0 20px 30px -14px rgb(0 0 0/.34)}
+nav.tabs a svg{will-change:transform}
