@@ -1045,3 +1045,15 @@ nav.tabs a.on .ic .o,nav.tabs>div.scrub a.hv .ic .o{opacity:0;transform:scale(1.
 nav.tabs>div.scrub a.on:not(.hv) .ic .f{opacity:0;transform:scale(.82);filter:blur(3px);transition-duration:.15s}
 nav.tabs>div.scrub a.on:not(.hv) .ic .o{opacity:1;transform:none;filter:blur(0);transition-duration:.15s}
 @media (prefers-reduced-motion:reduce){nav.tabs .ic svg{transition-duration:1ms!important}}
+
+/* 12/15 Allen：圓角不好看、白天選到的不夠明顯、深色也用綠色。
+   外框和鏡片都改成完整膠囊（同心）；鏡片底色用主題綠加深，邊緣細綠線；選到的字和圖示綠色、字重 600 */
+:root{--navsel:light-dark(#1a6e4c,#8fe3b4)}
+:root:root nav.tabs>div{border-radius:999px}
+:root:root nav.tabs a,:root:root nav.tabs a.on,:root:root nav.tabs .tpill{border-radius:999px}
+:root:root nav.tabs .tpill{
+  background:linear-gradient(180deg,light-dark(rgb(31 122 85/.20),rgb(120 230 170/.24)),light-dark(rgb(31 122 85/.11),rgb(120 230 170/.11)));
+  border:1px solid light-dark(rgb(31 122 85/.34),rgb(143 227 180/.36));
+  box-shadow:inset 0 1px 0 light-dark(rgb(255 255 255/.85),rgb(255 255 255/.18)),0 5px 12px -6px light-dark(rgb(31 122 85/.45),rgb(0 0 0/.55))}
+:root:root nav.tabs a.on,:root:root nav.tabs>div.scrub a.hv{color:var(--navsel);font-weight:600}
+:root:root nav.tabs>div.scrub a.on:not(.hv){font-weight:400}
