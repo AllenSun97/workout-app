@@ -1003,3 +1003,8 @@ nav.tabs>div.scrub a.hv{color:light-dark(var(--dacc),#eafff2)}
 .pop .poph-l.danger{background:light-dark(rgb(184 67 47/.08),rgb(235 154 134/.10))}
 .pop.scrub button:active,.pop.scrub button.danger:active{background:none}
 @media (prefers-reduced-motion:reduce){.pop .poph-l{transition:opacity .15s}}
+/* 12/14 Allen：輸入框和下面的卡片左右對齊；聚焦的綠框畫在框裡面，不會比旁邊的卡片寬 */
+.fld>input,.fld>select{margin-left:-4px;width:calc(100% + 4px)}
+.fld>input[type=date],.fld>input[type=time]{max-width:calc(100% + 4px)}
+.card.bk .fld>input,.card.bk .fld>select{margin-left:0;width:100%;max-width:100%}
+.fld>input:focus-visible,.fld>select:focus-visible{outline-offset:-3px}
