@@ -1020,3 +1020,7 @@ nav.tabs>div.scrub a.hv{color:light-dark(var(--dacc),#eafff2)}
 html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 img,svg{-webkit-user-drag:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+/* 12/15 Allen：方案 A，只加暖橘。「連續週數」的數字和「新紀錄」的標題與獎盃用暖橘，整個畫面只有這兩處，不跟綠色打架 */
+:root{--warm:light-dark(#b84d0a,#ff9a5c)}
+html:not(#_) .kpi>div:first-child b{color:var(--warm)}
+html:not(#_) .prh,html:not(#_) .prh svg{color:var(--warm)}
