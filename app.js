@@ -630,7 +630,7 @@ function render(){
  let pk=null;if((kind==='push'||kind==='pop')&&PGX){pk=kind;kind=null}
  if(kind){main.classList.remove('p-fwd','p-back','p-push','p-pop');void main.offsetWidth;main.classList.add('p-'+kind);for(const x of (kind==='pop'?[$('nav.tabs')]:[])){x.classList.remove('p-in');void x.offsetWidth;x.classList.add('p-in');setTimeout(()=>x.classList.remove('p-in'),500)}main.addEventListener('animationend',function f(e){if(e.target!==main)return;main.classList.remove('p-'+kind);main.removeEventListener('animationend',f)})}
  document.body.classList.toggle('wo',r==='workout');document.body.classList.toggle('rlog',r==='log');
- document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.dataset.tab===r;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.querySelectorAll('nav.tabs>div>a').forEach(a=>{const on=a.dataset.tab===r;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  {const rb=$('#restbox'),h=r==='workout'?restHtml():'';if(r!=='workout')rb.innerHTML='';const cur=rb.querySelector('.restbar:not(.out)');
   if(!h){if(cur){if(RM())cur.remove();else{cur.classList.remove('rin');cur.classList.add('out');cur.inert=true;setTimeout(()=>cur.remove(),230)}}}
   else if(cur){const t=document.createElement('div');t.innerHTML=h;cur.innerHTML=t.firstElementChild.innerHTML}
@@ -657,53 +657,62 @@ let pillAt=null,pillT=0;const DK={raf:0,L:null},FOLLOW=[6400,160],FOLLOWS=[520,4
    按下去鏡片浮起（420／26，放大 1.3×1.2、上抬 6px、亮邊淡入）、圖示依距離放大；拖動用 follow 900／50；
    放開後落到分頁用 settle 的軟版 300／26（不拉長、不變扁），落下用比較硬的 520／36（退場比進場短、不彈）。
    鏡片只有一層玻璃（分頁列本身），鏡片是半透明加亮邊，不再疊第二層 backdrop-filter。 */
-const SETD=[300,26],dockMag=(nav,c,lf)=>{const K=DK.ck&&DK.ck.n===nav?DK.ck:(DK.ck=dockCache(nav));K.as.forEach((a,k)=>{const pr=Math.max(0,1-Math.abs(K.ct[k]-c)/(K.aw*.9));a.firstElementChild.style.transform=`scale(${(1+.28*pr*lf+.05*pr*(1-lf)).toFixed(3)})`})},
- dockCache=nav=>{const as=[...nav.querySelectorAll('a')];return{n:nav,as,ct:as.map(a=>a.offsetLeft+a.offsetWidth/2),aw:as[0].offsetWidth}};
+/* 12/15 Allen：太卡。原本每次切換都改字重（重排版）、圖示做模糊過渡、每格寫 5 個圖示的縮放，樣式重算很重。
+   改成「揭露式鏡片」：底層永遠是一般版（線條、灰字），鏡片裡面放一份綠色實心加粗版的複本，鏡片用 overflow:hidden 裁出來，
+   複本反向位移對齊底層。鏡片移動只動兩個 transform（外層位移＋放大，內層反向位移），不切 class、不改字重、不做模糊；
+   鏡片放大時裡面的圖示和字自然跟著放大（像放大鏡）。 */
+const SETD=[300,26],dockCache=nav=>{const p=nav.querySelector('.tpill'),as=[...nav.querySelectorAll(':scope>a')];
+ if(p){p.style.setProperty('--nw',nav.clientWidth+'px');p.style.setProperty('--nh',nav.clientHeight+'px');p.style.setProperty('--lp',getComputedStyle(nav).padding)}
+ return{n:nav,as,aw:as[0]?as[0].offsetWidth:0}};
+function buildLens(){const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpill'),lr=p&&p.querySelector('.lr');if(!lr||lr.firstChild)return;
+ nav.querySelectorAll(':scope>a').forEach(a=>{const c=a.cloneNode(true);c.removeAttribute('href');c.removeAttribute('data-tab');c.removeAttribute('aria-current');c.classList.remove('on');c.classList.add('lt');c.tabIndex=-1;c.setAttribute('aria-hidden','true');lr.appendChild(c)})}
 function dockGo(p,tl,w,y,h,kl,kr){Object.assign(DK,{p,tl,tr:tl+w,w,y,h,kl,kr});DK.lf=DK.lf||0;DK.lt=DK.lt||0;DK.vf=DK.vf||0;
- const nav=p.parentNode;if(!DK.ck||DK.ck.n!==nav)DK.ck=dockCache(nav);const as=DK.ck.as;
- /* 寬度固定，拉長用 scaleX；浮起把 scale 和 translateY 一起算進去，整個鏡片只靠合成器移動 */
- const set=(x,ww,sy,lf)=>{p.style.setProperty('--px',(x+(ww-w)/2)+'px');p.style.setProperty('--py',(y-6*lf)+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',(ww/w)*(1+.3*lf));p.style.setProperty('--psy',sy*(1+.2*lf));p.style.setProperty('--lf',lf)};
+ const nav=p.parentNode;if(!DK.ck||DK.ck.n!==nav)DK.ck=dockCache(nav);
+ /* 寬度固定；浮起把「等比放大 1.25 倍」和上抬 6px 一起算進 transform，內層用 CSS 變數反向位移 */
+ const set=(x,ww,sy,lf)=>{p.style.setProperty('--px',(x+(ww-w)/2)+'px');p.style.setProperty('--py',(y-6*lf)+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',(ww/w)*(1+.25*lf));p.style.setProperty('--psy',sy*(1+.25*lf));p.style.setProperty('--lf',lf);const li=DK.li||(DK.li=p.querySelector('.lensin'));if(li)li.style.transform=`translate(${-(x+(ww-w)/2)}px,${-(y-6*lf)}px)`};
  const stopW=()=>{if(DK.wa){DK.wa.cancel();DK.wa=null}(DK.wx||[]).forEach(x=>x.cancel());DK.wx=[]};
- if(RM()){stopW();cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=tl;DK.R=tl+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;p.classList.add('nt');set(tl,w,1,0);dockMag(nav,tl+w/2,0);p.offsetWidth;p.classList.remove('nt');return}
+ if(RM()){stopW();cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=tl;DK.R=tl+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;p.classList.add('nt');set(tl,w,1,0);p.offsetWidth;p.classList.remove('nt');return}
  const cur=()=>{const nr=nav.getBoundingClientRect(),r=p.getBoundingClientRect();return[r.left-nr.left-nav.clientLeft,r.right-nr.left-nav.clientLeft]};
  /* 點分頁的彈簧先算好每一格，用 Web Animations 交給合成器跑（主執行緒卡住也不停）；按住拖的 FOLLOW 逐格算 */
  if(kl!==FOLLOW&&kl!==FOLLOWS&&!DK.raf){let L0=DK.L??tl,R0=DK.R??tl+w;const lf0=DK.lf;if(DK.wa){[L0,R0]=cur();stopW()}
   const E=edges(L0-tl,R0-tl-w,kl===TRAIL,kl===SETD?SETD:null),LF=SPR(520,36,lf0,0),n=Math.max(E.length,LF.length),dur=(n-1)*1000/60;
   set(tl,w,1,0);p.classList.add('nt');DK.L=tl;DK.R=tl+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;
   const FR=[];for(let j=0;j<n;j++){const[L,R]=E[Math.min(j,E.length-1)],lf=LF[Math.min(j,LF.length-1)],ww=Math.max(w+R-L,w*.5);FR.push({L,R,lf,ww,sy:Math.max(.84,Math.min(1.06,Math.sqrt(w/ww)))})}
-  const a=p.animate(FR.map(({L,lf,ww,sy})=>({transform:`translate(${(tl+L+(ww-w)/2).toFixed(2)}px,${(y-6*lf).toFixed(2)}px) scale(${(ww/w*(1+.3*lf)).toFixed(4)},${(sy*(1+.2*lf)).toFixed(3)})`})),{duration:dur,easing:'linear'});
-  DK.wa=a;DK.wx=as.map((t,ti)=>{const ic=t.firstElementChild,ct=DK.ck.ct[ti];return ic.animate(FR.map(({L,R,lf})=>{const c=tl+(L+R+w)/2,pr=Math.max(0,1-Math.abs(ct-c)/(DK.ck.aw*.9));return{transform:`scale(${(1+.28*pr*lf+.05*pr*(1-lf)).toFixed(3)})`}}),{duration:dur,easing:'linear'})});
+  const a=p.animate(FR.map(({L,lf,ww,sy})=>({transform:`translate(${(tl+L+(ww-w)/2).toFixed(2)}px,${(y-6*lf).toFixed(2)}px) scale(${(ww/w*(1+.25*lf)).toFixed(4)},${(sy*(1+.25*lf)).toFixed(3)})`})),{duration:dur,easing:'linear'});
+  DK.wa=a;DK.wx=[];const li=p.querySelector('.lensin');
+  if(li)DK.wx.push(li.animate(FR.map(({L,lf,ww})=>({transform:`translate(${(-(tl+L+(ww-w)/2)).toFixed(2)}px,${(-(y-6*lf)).toFixed(2)}px)`})),{duration:dur,easing:'linear'}));
   try{DK.wx.push(p.animate(FR.map(f=>({opacity:f.lf.toFixed(3)})),{duration:dur,easing:'linear',pseudoElement:'::after'}))}catch(e){}
-  const fin=()=>{if(DK.wa===a){DK.wa=null;DK.wx=[];p.classList.remove('nt');dockMag(nav,tl+w/2,0)}};a.finished.then(fin,fin);return}
+  const fin=()=>{if(DK.wa===a){DK.wa=null;DK.wx=[];p.classList.remove('nt')}};a.finished.then(fin,fin);return}
  if(DK.wa){const[c0,c1]=cur();stopW();DK.L=c0;DK.R=c1;DK.vl=DK.vr=0}
  if(DK.raf)return;if(DK.L==null){DK.L=tl;DK.R=tl+w}DK.vl=DK.vl||0;DK.vr=DK.vr||0;p.classList.add('nt');let last=performance.now();
  const f=now=>{const dt=Math.min(.05,Math.max(0,(now-last)/1000)),n=Math.max(1,Math.ceil(dt*120)),s=dt/n,{kl,kr,tl,tr,w}=DK;last=now;
   for(let i=0;i<n;i++){DK.vl+=(-kl[0]*(DK.L-tl)-kl[1]*DK.vl)*s;DK.L+=DK.vl*s;DK.vr+=(-kr[0]*(DK.R-tr)-kr[1]*DK.vr)*s;DK.R+=DK.vr*s;
    const[ks,cs]=DK.lt?[560,32]:[520,36];DK.vf+=(-ks*(DK.lf-DK.lt)-cs*DK.vf)*s;DK.lf+=DK.vf*s}
-  const ww=Math.max(DK.R-DK.L,w*.5);set(DK.L,ww,Math.max(.84,Math.min(1.06,Math.sqrt(w/ww))).toFixed(3),DK.lf);dockMag(nav,DK.L+ww/2,DK.lf);
-  if(Math.abs(DK.L-tl)+Math.abs(DK.R-tr)<.3&&Math.abs(DK.vl)+Math.abs(DK.vr)<4&&Math.abs(DK.lf-DK.lt)<.003&&Math.abs(DK.vf)<.05){DK.raf=0;DK.L=tl;DK.R=tr;DK.vl=DK.vr=0;DK.lf=DK.lt;DK.vf=0;set(tl,w,1,DK.lf);dockMag(nav,tl+w/2,DK.lf);p.offsetWidth;p.classList.remove('nt');return}
+  const ww=Math.max(DK.R-DK.L,w*.5);set(DK.L,ww,Math.max(.84,Math.min(1.06,Math.sqrt(w/ww))).toFixed(3),DK.lf);
+  if(Math.abs(DK.L-tl)+Math.abs(DK.R-tr)<.3&&Math.abs(DK.vl)+Math.abs(DK.vr)<4&&Math.abs(DK.lf-DK.lt)<.003&&Math.abs(DK.vf)<.05){DK.raf=0;DK.L=tl;DK.R=tr;DK.vl=DK.vr=0;DK.lf=DK.lt;DK.vf=0;set(tl,w,1,DK.lf);p.offsetWidth;p.classList.remove('nt');return}
   DK.raf=requestAnimationFrame(f)};
  DK.raf=requestAnimationFrame(f)}
-function movePill(instant){if(instant)DK.ck=null;const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpill'),a=nav&&nav.querySelector('a.on');if(!p||!a)return;if(!a.offsetWidth){pillAt=null;return}
+function movePill(instant){if(instant)DK.ck=null;const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpill'),a=nav&&nav.querySelector(':scope>a.on');if(!p||!a)return;if(!a.offsetWidth){pillAt=null;return}
  const x1=a.offsetLeft,y=a.offsetTop,w=a.offsetWidth,h=a.offsetHeight;clearTimeout(pillT);
- if(instant||pillAt===null||RM()||(!DK.raf&&!(DK.lf>.02)&&Math.abs((DK.L??pillAt)-x1)<1)){if(DK.wa){DK.wa.cancel();DK.wa=null}(DK.wx||[]).forEach(x=>x.cancel());DK.wx=[];cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=x1;DK.R=x1+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;dockMag(nav,x1+w/2,0);p.style.setProperty('--lf',0);p.classList.add('nt');p.style.setProperty('--px',x1+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',1);p.style.setProperty('--psy',1);p.offsetWidth;p.classList.remove('nt');pillAt=x1;return}
+ if(instant||pillAt===null||RM()||(!DK.raf&&!(DK.lf>.02)&&Math.abs((DK.L??pillAt)-x1)<1)){if(DK.wa){DK.wa.cancel();DK.wa=null}(DK.wx||[]).forEach(x=>x.cancel());DK.wx=[];cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=x1;DK.R=x1+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;p.style.setProperty('--lf',0);p.classList.add('nt');p.style.setProperty('--px',x1+'px');p.style.setProperty('--py',y+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',1);p.style.setProperty('--psy',1);{const li=p.querySelector('.lensin');if(li)li.style.transform=`translate(${-x1}px,${-y}px)`}p.offsetWidth;p.classList.remove('nt');pillAt=x1;return}
  pillAt=x1;dockGo(p,x1,w,y,h,SETD,SETD)}
+buildLens();
 /* 12/14 Allen：分頁列可以按住左右滑（手機上的 hover）。水滴用 skill 的 follow 900／50 跟著手指走，手指下的分頁先亮起來，
    放開就切到那一頁；滑出分頁列或被系統取消就彈回原本的分頁。只是點一下的話照舊 */
 {const nav=$('nav.tabs>div');let sc=null,eat=0;
- const tabAt=x=>{let best=null,d=1e9;nav.querySelectorAll('a').forEach(a=>{const r=a.getBoundingClientRect(),c=Math.abs(r.left+r.width/2-x);if(c<d){d=c;best=a}});return best};
- const hv=a=>nav.querySelectorAll('a').forEach(t=>t.classList.toggle('hv',t===a));
+ const tabAt=x=>{let best=null,d=1e9;nav.querySelectorAll(':scope>a').forEach(a=>{const r=a.getBoundingClientRect(),c=Math.abs(r.left+r.width/2-x);if(c<d){d=c;best=a}});return best};
+ const hv=a=>{};/* 揭露式鏡片不再靠 .hv 改樣式，省掉每次切換的樣式重算 */
  const end=go=>{const s=sc;sc=null;nav.classList.remove('scrub');hv(null);DK.lt=0;if(!s||!s.moved){setTimeout(()=>{if(!DK.wa&&DK.lf>.02)movePill()},160);return}eat=Date.now();
   const a=go&&s.hv;if(a&&!a.classList.contains('on'))location.hash=a.getAttribute('href');else movePill()};
  if(nav){
  /* 12/15 Allen：太滯後。按下去鏡片立刻跳到手指下面（原本要拖 8px 才動），拖曳全程都跟，不等門檻 */
- const lensTo=e=>{const p=nav.querySelector('.tpill'),as=[...nav.querySelectorAll('a')],a0=as[0],an=as[as.length-1],nr=nav.getBoundingClientRect();if(!p||!a0)return;
+ const lensTo=e=>{const p=nav.querySelector('.tpill'),as=[...nav.querySelectorAll(':scope>a')],a0=as[0],an=as[as.length-1],nr=nav.getBoundingClientRect();if(!p||!a0)return;
   const w=a0.offsetWidth,fx=e.clientX-nr.left-nav.clientLeft,L=Math.max(a0.offsetLeft,Math.min(an.offsetLeft,fx-w/2));
   const K=performance.now()-(sc?sc.t0:0)<260?FOLLOWS:FOLLOW;dockGo(p,L,w,a0.offsetTop,a0.offsetHeight,K,K);return tabAt(e.clientX)};
  nav.addEventListener('pointerdown',e=>{if(e.button>0||!e.isPrimary)return;sc={id:e.pointerId,x:e.clientX,moved:false,hv:null,t0:performance.now()};
-  if(!RM()){DK.lt=1;nav.classList.add('scrub');const t=lensTo(e);sc.hv=t;hv(t)}});
+  if(!RM()){DK.lt=1;const t=lensTo(e);sc.hv=t;hv(t)}});
  nav.addEventListener('pointermove',e=>{if(!sc||e.pointerId!==sc.id)return;
-  if(!sc.moved&&Math.abs(e.clientX-sc.x)>=8){sc.moved=true;nav.classList.add('scrub');try{nav.setPointerCapture(e.pointerId)}catch(_){}}
+  if(!sc.moved&&Math.abs(e.clientX-sc.x)>=8){sc.moved=true;try{nav.setPointerCapture(e.pointerId)}catch(_){}}
   const t=lensTo(e);if(t!==sc.hv){sc.hv=t;hv(t)}});
  nav.addEventListener('pointerup',e=>{if(sc&&e.pointerId===sc.id){const r=nav.getBoundingClientRect(),inside=e.clientY>=r.top-40&&e.clientY<=r.bottom+40;end(inside)}});
  nav.addEventListener('pointercancel',()=>end(false));
