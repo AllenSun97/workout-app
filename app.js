@@ -785,6 +785,8 @@ buildLens();
  nav.addEventListener('pointerup',e=>{if(sc&&e.pointerId===sc.id){const r=nav.getBoundingClientRect(),inside=e.clientY>=r.top-40&&e.clientY<=r.bottom+40;end(inside)}});
  nav.addEventListener('pointercancel',()=>end(false));
  nav.addEventListener('click',e=>{if(Date.now()-eat<400){e.preventDefault();e.stopPropagation()}},true)}}
+/* 12/15 iPhone 長按分頁會跳出連結預覽／拖曳影像（出現灰色網址框、黑色方塊）。全部擋掉 */
+{const nv=$('nav.tabs>div');if(nv){nv.querySelectorAll('a,img,svg').forEach(e=>e.setAttribute('draggable','false'));['contextmenu','dragstart','selectstart'].forEach(t=>nv.addEventListener(t,e=>e.preventDefault()))}}
 addEventListener('resize',()=>{movePill(true);GLN.refresh()});document.fonts&&document.fonts.ready.then(()=>{movePill(true);GLN.on?GLN.refresh():GLN.init()});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>GLN.refresh());setTimeout(()=>GLN.init(),0);
 /* Home dial: one fixed ring; only the text slides. The arc and colour animate to the shown muscle's recovery. */
 function ringFix(car){const first=car.querySelector('.ring');if(!first||car.parentNode.querySelector('.rfix'))return;

@@ -1143,3 +1143,7 @@ nav.tabs>div.gl canvas.glens{filter:drop-shadow(0 7px 7px light-dark(rgb(20 40 3
 :root:root:root:root:root nav.tabs>div{border-radius:30px}
 :root:root:root:root:root nav.tabs>div>a{border-radius:24px}
 :root:root:root:root:root nav.tabs>div>.tpill,:root:root:root:root:root nav.tabs .tpill .lclip,:root:root:root:root:root nav.tabs .tpill::after{border-radius:24px}
+
+/* 長按分頁時不要出現連結預覽、文字選取或拖曳（iPhone 會跳出網址框和黑色方塊） */
+nav.tabs,nav.tabs *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+nav.tabs>div>a{-webkit-touch-callout:none}
