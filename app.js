@@ -768,7 +768,9 @@ const BURST=[1,.85,.65,...SPR(520,16,.65,1,14).slice(1)].map(v=>({scale:v.toFixe
 function burst(host,icon){if(!icon||!icon.animate||RM())return;icon.animate(BURST,{duration:(BURST.length-1)*1000/60,easing:'linear'});
  const cx=icon.offsetLeft+icon.offsetWidth/2,cy=icon.offsetTop+icon.offsetHeight/2,col=getComputedStyle(icon).color;
  for(let i=0;i<7;i++){const p=document.createElement('i'),t=i/7*Math.PI*2-Math.PI/2,r=28;p.className='bst';p.setAttribute('aria-hidden','true');Object.assign(p.style,{left:cx+'px',top:cy+'px',background:col});host.appendChild(p);
-  p.animate([{translate:'0 0',scale:1,opacity:1},{translate:`${(Math.cos(t)*r).toFixed(1)}px ${(Math.sin(t)*r).toFixed(1)}px`,scale:0,opacity:.2}],{duration:620,easing:EXPO,delay:60,fill:'both'}).finished.then(()=>p.remove(),()=>p.remove())}}
+  /* 12/15 Allen：粒子一出來就淡掉。先用減速飛到位（透明度維持），再縮小淡出，整段約 0.9 秒 */
+  const X=`${(Math.cos(t)*r).toFixed(1)}px ${(Math.sin(t)*r).toFixed(1)}px`,X2=`${(Math.cos(t)*r*1.25).toFixed(1)}px ${(Math.sin(t)*r*1.25).toFixed(1)}px`;
+  p.animate([{translate:'0 0',scale:1,opacity:1,easing:EXPO},{offset:.5,translate:X,scale:1,opacity:1,easing:'ease-in'},{translate:X2,scale:0,opacity:0}],{duration:900,easing:'linear',delay:60,fill:'both'}).finished.then(()=>p.remove(),()=>p.remove())}}
 /* 好幾張卡片同時展開／收合（例如做完一個動作自動換下一個、全部展開） */
 function accordMany(key,ids,fn){ids.reduceRight((f,i)=>()=>accord(key,i,f),fn)()}
 /* 一列消失：先把高度收到 0 再改資料，下面的東西跟著順順地往上補 */

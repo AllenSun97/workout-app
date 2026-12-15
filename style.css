@@ -991,7 +991,7 @@ html:not(#_) nav.tabs>div{
 .rc>.g{position:absolute;left:0;top:0}
 .odo{font-style:normal;font-variant-numeric:tabular-nums}
 /* skill「Like Burst」的小點 */
-.toast .bst{position:absolute;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;pointer-events:none}
+.toast .bst{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;pointer-events:none}
 /* 12/14 Allen：分頁列按住左右滑，手指下的分頁先亮；滑動時拖不動頁面 */
 nav.tabs>div{touch-action:none}
 nav.tabs>div.scrub a.on:not(.hv){color:inherit}
