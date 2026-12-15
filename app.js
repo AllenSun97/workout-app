@@ -510,14 +510,16 @@ async function bkExport(){const name='fitlog-'+isoD(Date.now())+'.json',blob=new
  if(window.claude&&claude.use){let dl=null;try{dl=await claude.use('downloads')}catch(e){}if(dl){try{await dl.save({filename:name,data:JSON.stringify(snap())});toast('已存成備份檔')}catch(e){if(!e||e.code!=='declined')toast('這裡存不了檔案，請改用網址版')}return}}
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'健身紀錄備份'});return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+let bkAdv=false;
+document.addEventListener('toggle',e=>{if(e.target.id==='bkadv')bkAdv=e.target.open},true);
 function bkSec(){const on=bkOk(BKS.url),st=bkStText();
  return fbSec()+`<div class="h2 bkh"><h2>備份</h2></div>
- <div class="card bk"><b>Google Drive 自動同步</b><p class="mute">設定一次後，每次存檔都會自動存進你的 Google Drive「健身紀錄備份」資料夾，打開 App 時也會自動抓最新的紀錄，不用手動備份或還原。沒網路時先存在這支手機，連上後自動補傳。換手機時，在新手機貼上同一個網址，紀錄就會自動回來。</p><p class="bkst" id="bkst">${st}</p>
+ <details class="card bk bkadv" id="bkadv"${bkAdv?' open':''}><summary>進階：Google Drive 備份<span class="mute">（額外一份，一般不用設定）</span></summary><b>Google Drive 自動同步</b><p class="mute">設定一次後，每次存檔都會自動存進你的 Google Drive「健身紀錄備份」資料夾，打開 App 時也會自動抓最新的紀錄，不用手動備份或還原。沒網路時先存在這支手機，連上後自動補傳。換手機時，在新手機貼上同一個網址，紀錄就會自動回來。</p><p class="bkst" id="bkst">${st}</p>
  ${on?'':`<ol class="bksteps"><li>按「複製程式碼」。</li><li>到 script.google.com 按「新專案」，刪掉原本的內容後貼上。</li><li>按「部署 → 新增部署作業」，類型選「網頁應用程式」，執行身分選「我」，存取權選「任何人」，按「部署」並允許存取。</li><li>把產生的網址貼到下面。</li></ol>`}
  ${on?'':`<div class="bkb"><button class="big pri" data-act="bkcode">複製程式碼</button></div>`}
  <label class="fld">Apps Script 網址<input id="bkurl" value="${esc(BKS.url||'')}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></label>
  ${on?`<div class="bkb"><button class="big" data-act="bknow">立即同步</button></div>`:''}
- <details class="bkd"><summary>${on?'Apps Script 程式碼（重新設定時用）':'看程式碼'}</summary><textarea readonly rows="8">${esc(bkCode())}</textarea>${on?`<button class="lnk" data-act="bkcode">複製程式碼</button>`:''}</details></div>
+ <details class="bkd"><summary>${on?'Apps Script 程式碼（重新設定時用）':'看程式碼'}</summary><textarea readonly rows="8">${esc(bkCode())}</textarea>${on?`<button class="lnk" data-act="bkcode">複製程式碼</button>`:''}</details></details>
  <div class="card bk"><b>備份檔</b><p class="mute">手動存一份檔案，或把 Claude 版、別台裝置的紀錄搬過來。要用 Drive 裡較舊的備份，先下載那個檔案再按「匯入備份檔」。</p><div class="bkb"><button class="big" data-act="bkexp">匯出備份檔</button><button class="big" data-act="bkimp">匯入備份檔</button></div><input type="file" id="bkfile" accept=".json,application/json" hidden></div>`}
 function shSrc(){return {title:'資料來源與算法',body:`<div class="src">
  <h4>動作插圖</h4><p>Open Exercise Art，作者 Alex Mollard，CC BY-SA 4.0 授權（creativecommons.org/licenses/by-sa/4.0）。原始專案：github.com/AlexMollard/Open-Exercise-Art。插圖由 AI 生成，再經作者審閱。本 App 做了裁切，並把線條改成配合淺色、深色模式的單色；少數動作沒有對應的圖，改用最接近的動作圖。</p>

@@ -1024,3 +1024,8 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-sel
 :root{--warm:light-dark(#b84d0a,#ff9a5c)}
 html:not(#_) .kpi>div:first-child b{color:var(--warm)}
 html:not(#_) .prh,html:not(#_) .prh svg{color:var(--warm)}
+
+.bkadv>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px;font-weight:600;min-height:44px;justify-content:center}
+.bkadv>summary::-webkit-details-marker{display:none}
+.bkadv>summary .mute{font-weight:400;font-size:12px}
+.bkadv[open]>summary{margin-bottom:var(--space-xs)}
