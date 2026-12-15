@@ -671,7 +671,7 @@ function buildLens(){const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpil
 
 /* 12/15 WebGL 折射鏡片（實驗頁 Allen 說不錯）。底層分頁列不動；鏡片是一張只畫鏡片範圍的 WebGL 畫布，
    貼圖是「綠色實心版」分頁列（位置全部從 DOM 量出來，所以和底層對得準）。不支援 WebGL2／減少動態效果／出錯就退回 CSS 鏡片。 */
-const GLN={on:false,tried:false,PAD:16};
+const GLN={on:false,tried:false,PAD:16,rk:.8};window.GLN=GLN;
 GLN.init=async function(){
  if(GLN.tried||RM())return;const nav=$('nav.tabs>div');if(!nav||!nav.offsetWidth)return;GLN.tried=true;
  const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');cv.className='glens';
@@ -732,7 +732,7 @@ GLN.rebuild=async function(){
 GLN.draw=function(x,ww,y,h,lf){const{g,U,cv,PAD,dpr}=GLN;if(!GLN.on||!g)return;
  const sc=1+.12*lf,hw=ww/2*sc,hh=h/2*sc,cx=x+ww/2,cy=y+h/2-5*lf;
  g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.uniform1i(U.t,0);g.uniform2f(U.res,cv.width,cv.height);
- g.uniform2f(U.c,(PAD+cx)*dpr,(PAD+cy)*dpr);g.uniform2f(U.hs,hw*dpr,hh*dpr);g.uniform1f(U.r,hh*dpr);g.uniform1f(U.lift,lf);g.uniform1f(U.dk,GLN.dark()?1:0);g.drawArrays(g.TRIANGLE_STRIP,0,4)};
+ g.uniform2f(U.c,(PAD+cx)*dpr,(PAD+cy)*dpr);g.uniform2f(U.hs,hw*dpr,hh*dpr);g.uniform1f(U.r,hh*dpr*(GLN.rk||1));g.uniform1f(U.lift,lf);g.uniform1f(U.dk,GLN.dark()?1:0);g.drawArrays(g.TRIANGLE_STRIP,0,4)};
 GLN.refresh=function(){if(GLN.on)GLN.rebuild().then(()=>movePill(true))};
 function dockGo(p,tl,w,y,h,kl,kr){Object.assign(DK,{p,tl,tr:tl+w,w,y,h,kl,kr});DK.lf=DK.lf||0;DK.lt=DK.lt||0;DK.vf=DK.vf||0;
  const nav=p.parentNode;if(!DK.ck||DK.ck.n!==nav)DK.ck=dockCache(nav);
