@@ -243,3 +243,14 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd .srch{border-radius:var(--rd-r);background:var(--fill);box-shadow:none;border:0}
 .rd.rd.rd.rd.rd.rd.rd.rd .srch::before,.rd.rd.rd.rd.rd.rd.rd.rd .srch::after{display:none}
 .rd.rd.rd.rd.rd.rd.rd.rd .sheet .shb>h3:first-child{font-size:24px;font-weight:800}
+
+/* ===== ⑬ 分段切換（訓練量／恢復）、小按鈕 ===== */
+.rd.rd.rd.rd.rd.rd.rd.rd .seg{border-radius:var(--rd-r);padding:3px;background:var(--fill)}
+.rd.rd.rd.rd.rd.rd.rd.rd .seg button{border-radius:6px;color:var(--rd-mute);font-weight:600;background:transparent;box-shadow:none;border:0}
+.rd.rd.rd.rd.rd.rd.rd.rd .seg button.on{background:var(--y)!important;color:var(--y-ink)!important;box-shadow:none!important;border:0!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .seg>button.segmv{color:var(--y-ink)}
+.rd.rd.rd.rd.rd.rd.rd.rd .seg>.segg{background:var(--y)!important;border-radius:6px!important;box-shadow:none!important;border:0!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .seg>.segg::before,.rd.rd.rd.rd.rd.rd.rd.rd .seg>.segg::after{display:none}
+.rd.rd.rd.rd.rd.rd.rd.rd .addb,.rd.rd.rd.rd.rd.rd.rd.rd .h2 button,.rd.rd.rd.rd.rd.rd.rd.rd .qs button{border-radius:6px;box-shadow:none}
+.rd.rd.rd.rd.rd.rd.rd.rd .addb{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rd-line);color:var(--rd-ink)}
+.rd.rd.rd.rd.rd.rd.rd.rd .mini b,.rd.rd.rd.rd.rd.rd.rd.rd .mini strong{font-family:var(--disp);color:var(--y)}
