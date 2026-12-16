@@ -1147,3 +1147,13 @@ nav.tabs>div.gl canvas.glens{filter:drop-shadow(0 7px 7px light-dark(rgb(20 40 3
 /* 長按分頁時不要出現連結預覽、文字選取或拖曳（iPhone 會跳出網址框和黑色方塊） */
 nav.tabs,nav.tabs *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 nav.tabs>div>a{-webkit-touch-callout:none}
+/* 12/15 Allen：白天的鏡片改灰色液態玻璃（深色維持綠色）。WebGL 鏡片在 app.js，這裡是備用的 CSS 鏡片 */
+nav.tabs .tpill .lclip{background:
+ linear-gradient(180deg,light-dark(rgb(255 255 255/.75),rgb(255 255 255/.14)),transparent 46%),
+ linear-gradient(180deg,light-dark(rgb(80 90 100/.14),rgb(120 230 170/.20)),light-dark(rgb(80 90 100/.07),rgb(120 230 170/.09)))}
+nav.tabs .tpill .lclip::after{box-shadow:
+ inset 0 0 0 1px light-dark(rgb(80 90 100/.25),rgb(143 227 180/.26)),
+ inset 1.5px 1.5px 0 -.5px light-dark(rgb(255 255 255/.95),rgb(255 255 255/.34)),
+ inset -1px -1px 0 -.5px light-dark(rgb(255 255 255/.8),rgb(255 255 255/.16)),
+ inset 0 -6px 10px -8px light-dark(rgb(60 70 80/.25),rgb(0 0 0/.35))}
+:root:root:root:root nav.tabs>div>.tpill{box-shadow:0 1px 2px light-dark(rgb(30 40 50/.12),rgb(0 0 0/.35)),0 8px 16px -8px light-dark(rgb(30 40 50/.30),rgb(0 0 0/.6))}

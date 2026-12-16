@@ -691,7 +691,12 @@ void main(){
  float lit=dot(n,normalize(vec2(-.7,-.9)));
  float rim=pow(k,4.)*(.35+.65*max(lit,0.))+pow(k,10.)*.25;float rimD=pow(k,3.)*max(-lit,0.)*(dk>.5?.10:.07);
  col=mix(col,vec3(1.),rim*(dk>.5?.34:.62));col-=rimD;
- float edge=smoothstep(2.,0.,depth);col=mix(col,dk>.5?vec3(.56,.89,.71):vec3(.12,.48,.33),edge*.45);
+ float ay=p.y/hs.y;
+ float top=pow(k,2.2)*smoothstep(.05,-.75,n.y);col=mix(col,vec3(1.),top*(.55+.30*lift)*(dk>.5?.34:.80));
+ float bot=pow(k,3.)*smoothstep(.25,.9,n.y);col=mix(col,vec3(1.),bot*(dk>.5?.16:.38));
+ float gl=smoothstep(.25,-1.,ay)*(1.-k*.6);col+=gl*(dk>.5?.05:.11);
+ col-=smoothstep(.35,1.,ay)*(1.-k)*(dk>.5?.0:.045);
+ float edge=smoothstep(2.,0.,depth);col=mix(col,dk>.5?vec3(.56,.89,.71):vec3(.42,.46,.50),edge*.45);
  o=vec4(col,1.)*cov;}`;
  const sh=(t,src)=>{const x=g.createShader(t);g.shaderSource(x,src);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(x));return x};
  try{
@@ -712,10 +717,10 @@ GLN.rebuild=async function(){
  const{nav,cv,g,tex,PAD}=GLN;if(!nav||!cv)return;const dpr=Math.min(devicePixelRatio||1,2),dk=GLN.dark();
  const W=nav.clientWidth,H=nav.clientHeight,CW=W+PAD*2,CH=H+PAD*2;GLN.dpr=dpr;GLN.W=W;GLN.H=H;
  cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr);cv.style.width=CW+'px';cv.style.height=CH+'px';cv.style.left=-PAD+'px';cv.style.top=-PAD+'px';g.viewport(0,0,cv.width,cv.height);
- const probe=document.createElement('i');probe.style.color='var(--navsel)';nav.appendChild(probe);const sel=getComputedStyle(probe).color;probe.remove();
+ const probe=document.createElement('i');probe.style.color='var(--navsel)';nav.appendChild(probe);const sel=(!dk&&GLN.ink)||getComputedStyle(probe).color;probe.remove();
  const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.scale(dpr,dpr);
- x.fillStyle=dk?'#2b2f2d':'#fbfdfc';x.fillRect(0,0,CW,CH);x.fillStyle=dk?'rgba(120,230,170,.16)':'rgba(31,122,85,.10)';x.fillRect(0,0,CW,CH);
- const nr=nav.getBoundingClientRect(),hole=dk?'#34443b':'#dfece5';
+ x.fillStyle=dk?'#2b2f2d':'#fbfdfc';x.fillRect(0,0,CW,CH);x.fillStyle=dk?'rgba(120,230,170,.16)':'rgba(80,90,100,.12)';x.fillRect(0,0,CW,CH);
+ const nr=nav.getBoundingClientRect(),hole=dk?'#34443b':'#e6e9ec';
  const as=[...nav.querySelectorAll(':scope>a')];
  const imgs=await Promise.all(as.map(a=>{const u=a.querySelector('.f use'),id=u&&u.getAttribute('href'),sym=id&&document.querySelector(id);if(!sym)return null;
   const ic=a.querySelector('.ic svg.f'),z=ic.getBoundingClientRect().width||27;
