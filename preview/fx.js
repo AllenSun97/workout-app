@@ -75,6 +75,15 @@ if(typeof origBeep==='function'){
   };
 }
 
+
+/* ---------- 原本「完成一組」那一列會閃一下綠光：換成黃色 ---------- */
+(function(){var A=Element.prototype.animate;if(!A)return;
+  Element.prototype.animate=function(k,o){
+    try{if(Array.isArray(k)&&k.length&&typeof k[0].boxShadow==='string'&&k[0].boxShadow.indexOf('34 179 122')>=0)
+      k=k.map(function(f){return Object.assign({},f,{boxShadow:f.boxShadow.replace(/34 179 122\/[.0-9]+/,function(m){var a=m.split('/')[1];return '255 214 10/'+(a==='0'?'0':'.16')})})})}catch(e){}
+    return A.call(this,k,o)};
+})();
+
 /* ---------- 畫面變化 ---------- */
 var SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path class="w1" d="M15.5 9a4 4 0 0 1 0 6"/><path class="w2" d="M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg>';
 function syncBtn(){
