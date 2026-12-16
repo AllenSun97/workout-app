@@ -14,7 +14,7 @@
    ========================================================= */
 (function(){
 'use strict';
-var WORLD='bell',BASE='sounds/'+WORLD+'/',TAKES=4,VOL=.4;
+var WORLD='wood',BASE='sounds/'+WORLD+'/',TAKES=4,VOL=.4;
 var MOMENTS=['tap','toggle','send','success','error','notify'];
 var MUTE_KEY='sound:muted';
 var ctx=null,master=null,buf={},last={},loading=null;
