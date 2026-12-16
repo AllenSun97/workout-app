@@ -219,3 +219,14 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd .ring .tube .t-body,.rd.rd.rd.rd.rd.rd.rd.rd .ring .liq .l-fill{stroke-linecap:butt!important}
 .rd.rd.rd.rd.rd.rd.rd.rd .kpi b{color:var(--rd-ink)!important}
 .rd.rd.rd.rd.rd.rd.rd.rd .kpi>div:first-child b{color:var(--y-txt)!important}
+
+/* ===== ⑪ 日曆、標題對齊 ===== */
+.rd.rd.rd.rd.rd.rd.rd.rd .cd{border-radius:6px;font-family:var(--disp);font-weight:600;font-size:17px}
+.rd.rd.rd.rd.rd.rd.rd.rd .cd.on{background:var(--y);color:var(--y-ink);border-radius:6px}
+.rd.rd.rd.rd.rd.rd.rd.rd .cd.today{box-shadow:inset 0 -3px 0 var(--y);border:0;border-radius:6px}
+.rd.rd.rd.rd.rd.rd.rd.rd .cd.today.on{box-shadow:none}
+.rd.rd.rd.rd.rd.rd.rd.rd .cd.sel{box-shadow:inset 0 0 0 2px var(--rd-ink)}
+.rd.rd.rd.rd.rd.rd.rd.rd .cal h3{font:800 24px var(--disp);letter-spacing:.02em}
+.rd.rd.rd.rd.rd.rd.rd.rd .h2{padding-left:2px;padding-right:2px}
+.rd.rd.rd.rd.rd.rd.rd.rd #wk .h2{margin:30px 0 10px}
+.rd.rd.rd.rd.rd.rd.rd.rd .navbar b,.rd.rd.rd.rd.rd.rd.rd.rd .navbar>div>div:first-child{font:800 19px var(--disp);text-transform:uppercase;letter-spacing:.04em}
