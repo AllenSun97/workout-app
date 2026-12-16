@@ -1158,12 +1158,20 @@ nav.tabs .tpill .lclip::after{box-shadow:
  inset 0 -6px 10px -8px light-dark(rgb(60 70 80/.25),rgb(0 0 0/.35))}
 :root:root:root:root nav.tabs>div>.tpill{box-shadow:0 1px 2px light-dark(rgb(30 40 50/.12),rgb(0 0 0/.35)),0 8px 16px -8px light-dark(rgb(30 40 50/.30),rgb(0 0 0/.6))}
 
-/* 12/15 Allen：白天版 = 8 號（軟底）x 5 號（分段）。整條白色，選取項是一塊凹下去的淺灰凹槽，像 iOS 分段控制。
-   白天不用 WebGL 鏡片、不浮起、不放大；深色維持綠色玻璃。 */
+/* 12/16 Allen：白天分頁列三選一（html[data-ns]）。green 沿用上面原本的綠色鏡片（WebGL）。
+   groove = 8 號 x 5 號：整條白色，選取項是凹下去的淺灰凹槽。soft = 8 號：極淡灰底，選取項圖示彈起一下（app.js popIc）。
+   兩者白天都不用 WebGL、不浮起、不放大；深色一律綠色玻璃 */
 @media (prefers-color-scheme:light){
- nav.tabs .tpill .lclip{background:linear-gradient(180deg,#e2e6e9,#eceff1)}
- nav.tabs .tpill .lclip::after{box-shadow:inset 0 1.5px 3px rgb(20 30 40/.16),inset 0 0 0 .5px rgb(20 30 40/.07),inset 0 -1px 0 rgb(255 255 255/.9)}
- :root:root:root:root nav.tabs>div>.tpill{box-shadow:0 1px 0 rgb(255 255 255/.95)}
- nav.tabs .tpill .lr{--hole:#e9ecef}
- nav.tabs .tpill::after{box-shadow:none}
+ html[data-ns=groove] nav.tabs .tpill .lclip{background:linear-gradient(180deg,#e2e6e9,#eceff1)}
+ html[data-ns=groove] nav.tabs .tpill .lclip::after{box-shadow:inset 0 1.5px 3px rgb(20 30 40/.16),inset 0 0 0 .5px rgb(20 30 40/.07),inset 0 -1px 0 rgb(255 255 255/.9)}
+ html[data-ns=groove] :root:root:root:root nav.tabs>div>.tpill,html[data-ns=groove] nav.tabs>div>.tpill{box-shadow:0 1px 0 rgb(255 255 255/.95)}
+ html[data-ns=groove] nav.tabs .tpill .lr{--hole:#e9ecef}
+ html[data-ns=soft] nav.tabs .tpill .lclip{background:#eef0ef}
+ html[data-ns=soft] nav.tabs .tpill .lclip::after{box-shadow:none}
+ html[data-ns=soft] nav.tabs .tpill .lr{--hole:#eef0ef}
+ html[data-ns=groove] nav.tabs .tpill::after,html[data-ns=soft] nav.tabs .tpill::after{box-shadow:none}
+}
+@media (prefers-color-scheme:light){
+ html[data-ns=soft]:root:root:root:root:root:root nav.tabs>div>.tpill,html[data-ns=groove]:root:root:root:root:root:root nav.tabs>div>.tpill{box-shadow:none}
+ html[data-ns=groove]:root:root:root:root:root:root nav.tabs>div>.tpill{box-shadow:0 1px 0 rgb(255 255 255/.95)}
 }
