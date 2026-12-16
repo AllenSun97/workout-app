@@ -317,8 +317,8 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd .nudge svg{color:var(--rd-ink)}
 /* 一星期：每天像一張小號碼布，練過的是黑底螢光字 */
 .rd.rd.rd.rd.rd.rd.rd.rd .wk .dy{border-radius:6px;font:900 24px var(--disp);background:var(--rd-up);color:var(--rd-ink);box-shadow:none}
-.rd.rd.rd.rd.rd.rd.rd.rd #main .wk .dy.on,.rd.rd.rd.rd.rd.rd.rd.rd .wk .dy.on{background:var(--rd-ink);color:var(--y)}
-.rd.rd.rd.rd.rd.rd.rd.rd #main .wk .dy.on svg,.rd.rd.rd.rd.rd.rd.rd.rd .wk .dy.on svg{color:var(--y)}
+.rd.rd.rd.rd.rd.rd.rd.rd #main .wk .dy.on,.rd.rd.rd.rd.rd.rd.rd.rd .wk .dy.on{background:light-dark(#0F1009,#D8FF3E);color:light-dark(#D8FF3E,#0F1009)}
+.rd.rd.rd.rd.rd.rd.rd.rd #main .wk .dy.on svg,.rd.rd.rd.rd.rd.rd.rd.rd .wk .dy.on svg{color:light-dark(#D8FF3E,#0F1009)}
 .rd.rd.rd.rd.rd.rd.rd.rd .wk .dy.today{box-shadow:inset 0 0 0 2.5px var(--rd-ink)}
 .rd.rd.rd.rd.rd.rd.rd.rd .wk small{color:var(--rd-ink)}
 .rd.rd.rd.rd.rd.rd.rd.rd .tc{background:var(--rd-up);box-shadow:none}
@@ -329,13 +329,13 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd nav.tabs a[aria-current],.rd.rd.rd.rd.rd.rd.rd.rd nav.tabs a.on{color:#D8FF3E}
 /* 訓練中 */
 .rd.rd.rd.rd.rd.rd.rd.rd .wh .clock{font:900 54px/1 var(--disp);letter-spacing:.01em}
-.rd.rd.rd.rd.rd.rd.rd.rd .fin{background:var(--rd-ink);color:var(--rd-bg);font-weight:800}
+.rd.rd.rd.rd.rd.rd.rd.rd .fin{background:light-dark(#0F1009,#D8FF3E);color:light-dark(#D8FF3E,#0F1009);font-weight:800}
 .rd.rd.rd.rd.rd.rd.rd.rd .wname{font:900 30px var(--disp);text-transform:uppercase;border-bottom:2px solid var(--rd-ink)}
 .rd.rd.rd.rd.rd.rd.rd.rd .exh b{font-weight:800}
 .rd.rd.rd.rd.rd.rd.rd.rd .sr input{border-radius:6px;font:900 24px var(--disp);background:var(--rd-up2)}
 .rd.rd.rd.rd.rd.rd.rd.rd .sr .sn{font:900 22px var(--disp);color:var(--rd-ink)}
 .rd.rd.rd.rd.rd.rd.rd.rd .ck{border-radius:50%;background:var(--fill)}
-.rd.rd.rd.rd.rd.rd.rd.rd .sr.d .ck{background:var(--rd-ink);color:var(--y)}
+.rd.rd.rd.rd.rd.rd.rd.rd .sr.d .ck{background:light-dark(#0F1009,#D8FF3E);color:light-dark(#D8FF3E,#0F1009)}
 .rd.rd.rd.rd.rd.rd.rd.rd .dash i.d{background:var(--rd-ink)}
 .rd.rd.rd.rd.rd.rd.rd.rd .restbar,.rd.rd.rd.rd.rd.rd.rd.rd .mini,.rd.rd.rd.rd.rd.rd.rd.rd .toast{background:#0F1009;color:#F1F5E6;border-radius:18px}
 .rd.rd.rd.rd.rd.rd.rd.rd .restbar b,.rd.rd.rd.rd.rd.rd.rd.rd .mini .cw .c{color:#D8FF3E;font-family:var(--disp);font-weight:900;font-size:34px}
