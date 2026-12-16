@@ -15,7 +15,7 @@ var P=[
  ['臀＋腿','s-legs',[['squat',S(4,8,80)],['rdl',S(3,10,70)],['legpress',S(3,12,140)],['lcurl',S(3,12,40)],['thrust',S(3,10,90)],['calf',S(3,15,60)]]],
  ['肩＋腹肌','s-sh',[['ohp',S(4,8,37.5)],['lat',S(4,15,8)],['clat',S(3,15,5)],['crfly',S(3,15,10)],['hlr',S(3,12,'')],['ccrunch',S(3,12,30)]]]];
 var offs=[2,5,7,9,12,14,16,19,21,23,26,28,30,33,35],w=[];
-offs.forEach(function(d,i){var p=P[i%4],st=t0-d*day-(i%3)*1800e3,ex=JSON.parse(JSON.stringify(p[2]));
+offs.forEach(function(d,i){var p=P[i%4],st=t0-d*day-(i%3)*1800e3,ex=JSON.parse(JSON.stringify(p[2])).map(function(a){return {id:a[0],sets:a[1]}});
  ex.forEach(function(x){x.sets.forEach(function(s){if(s.kg!=='')s.kg=Math.max(0,s.kg-Math.floor(i/4)*2.5)})});
  w.push({id:'w'+(1000+i),name:p[0],start:st,end:st+(46+i%4*7)*60e3,tpl:p[1],ex:ex})});
 localStorage.setItem(K,JSON.stringify({active:null,activeT:0,workouts:w}));
