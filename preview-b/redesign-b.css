@@ -332,3 +332,10 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd .restbar b.over,.rd.rd.rd.rd.rd.rd.rd.rd .mini .cw .c.over{color:#FF7A66}
 .rd.rd.rd.rd.rd.rd.rd.rd .restbar .pb i{background:#3B78F0}
 .rd.rd.rd.rd.rd.rd.rd.rd .restbar,.rd.rd.rd.rd.rd.rd.rd.rd .mini{border-radius:22px}
+/* 槓片外圈：細一點的白線，不要立體光影 */
+.rd.rd.rd.rd.rd.rd.rd.rd .ring *{filter:none!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring .tube{-webkit-mask:none!important;mask:none!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring .tube .t-body{mask:none!important;stroke-width:11px!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring .liq .l-fill{stroke-width:11px!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt strong{font-size:calc(var(--rw)*.19)!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt strong em{font-size:.42em}
