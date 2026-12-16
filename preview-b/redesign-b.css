@@ -339,3 +339,6 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd .ring .liq .l-fill{stroke-width:11px!important}
 .rd.rd.rd.rd.rd.rd.rd.rd .dial .rt strong{font-size:calc(var(--rw)*.19)!important}
 .rd.rd.rd.rd.rd.rd.rd.rd .dial .rt strong em{font-size:.42em}
+/* 底軌改畫在槓片上（一整圈溝），舊的玻璃管整個不用 */
+.rd.rd.rd.rd.rd.rd.rd.rd .ring .tube{display:none!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring::before{background:radial-gradient(closest-side,#1E5BD0 0 52%,rgb(0 10 40/.24) 52.6% 53.8%,#1C57CA 54.4% 70%,rgb(255 255 255/.12) 70.4% 71.2%,#1A51BE 71.8% 76.2%,rgb(0 12 50/.28) 76.6% 87.4%,#1A51BE 87.8% 100%)}
