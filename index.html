@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#E8E7E3" id="theme-color">
+<meta name="theme-color" content="#F2F4F8" id="theme-color">
 <script>
 // 主畫面 App 最上面的狀態列顏色：iPhone 不看 media 條件，只用第一個 theme-color，
 // 所以只留一個，依目前亮暗模式改它的顏色，切換模式時也跟著改。
 // 預覽用：網址加 ?theme=dark 或 ?theme=light 可以強制深色／淺色（截圖用，記在這個分頁）
 (function(){try{var q=/[?&]theme=(dark|light)/.exec(location.search);if(q)sessionStorage.setItem('rd-theme',q[1]);var t=sessionStorage.getItem('rd-theme');if(t){document.documentElement.style.colorScheme=t;document.documentElement.setAttribute('data-theme',t)}}catch(e){}})();
 (function(){var m=document.getElementById('theme-color'),q=matchMedia('(prefers-color-scheme: dark)');
-function set(){var t=document.documentElement.getAttribute('data-theme'),d=t?t==='dark':q.matches;m.setAttribute('content',d?'#0F1011':'#E8E7E3')}
+function set(){var t=document.documentElement.getAttribute('data-theme'),d=t?t==='dark':q.matches;m.setAttribute('content',d?'#0A0F1C':'#F2F4F8')}
 set();if(q.addEventListener)q.addEventListener('change',set);else if(q.addListener)q.addListener(set);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)set()})})();
 </script>
@@ -35,8 +35,8 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
 <link rel="apple-touch-startup-image" href="splash/splash-828x1792.png?v=mint6" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="splash/splash-750x1334.png?v=mint6" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="stylesheet" href="style.css?v=20261216c">
-<link rel="preload" href="fonts/bc-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="redesign.css?v=rd1">
+<link rel="preload" href="fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="redesign-b.css?v=rd1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

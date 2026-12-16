@@ -14,7 +14,7 @@
    ========================================================= */
 (function(){
 'use strict';
-var WORLD='wood',BASE='sounds/'+WORLD+'/',TAKES=4,VOL=.55;
+var WORLD='bell',BASE='sounds/'+WORLD+'/',TAKES=4,VOL=.4;
 var MOMENTS=['tap','toggle','send','success','error','notify'];
 var MUTE_KEY='sound:muted';
 var ctx=null,master=null,buf={},last={},loading=null;
@@ -80,7 +80,7 @@ if(typeof origBeep==='function'){
 (function(){var A=Element.prototype.animate;if(!A)return;
   Element.prototype.animate=function(k,o){
     try{if(Array.isArray(k)&&k.length&&typeof k[0].boxShadow==='string'&&k[0].boxShadow.indexOf('34 179 122')>=0)
-      k=k.map(function(f){return Object.assign({},f,{boxShadow:f.boxShadow.replace(/34 179 122\/[.0-9]+/,function(m){var a=m.split('/')[1];return '255 214 10/'+(a==='0'?'0':'.16')})})})}catch(e){}
+      k=k.map(function(f){return Object.assign({},f,{boxShadow:f.boxShadow.replace(/34 179 122\/[.0-9]+/,function(m){var a=m.split('/')[1];var c=(getComputedStyle(document.documentElement).getPropertyValue('--flash-rgb')||'').trim()||'255 214 10';return c+'/'+(a==='0'?'0':'.2')})})})}catch(e){}
     /* 玻璃水滴變形（圓 50%）換成乾脆的彈出：開 140ms、關 100ms */
     try{if(this.classList&&this.classList.contains('pop')&&Array.isArray(k)&&k.some(function(f){return f.borderRadius==='50%'})){
       var open=k[0].borderRadius==='50%';

@@ -1,57 +1,52 @@
 /* =========================================================
-   redesign.css · 新風格「重訓室地板」（預覽版）
+   redesign-b.css · 新風格 B「20 公斤槓片」（預覽版）
    ---------------------------------------------------------
    疊在 style.css 後面，只改外觀，App 的功能、資料完全不動。
-   概念：深色橡膠地板、粉筆白字、黃色地板漆線。
-   字：數字和英文標題用 Barlow Condensed（窄體，放在 fonts/），中文用系統的蘋方。
-   顏色只有一個強調色：黃色 --y，代表「可以練／現在／完成」。
-   .rd.rd.rd.rd.rd.rd.rd.rd 會在發布時換成 .rd.rd.rd.rd（<html class="rd">），用來蓋過舊的玻璃樣式。
+   概念：比賽槓片的鈷藍色。首頁上半是一整片藍，中間是一片槓片，槓片外圈就是恢復度。
+   字：數字和英文用 Archivo 寬體（fonts/archivo-wdth.woff2，OFL），中文用系統的蘋方。
+   強調色只有鈷藍 --y（沿用 A 版的變數名稱，方便兩版共用規則）。
    ========================================================= */
-@font-face{font-family:"BC";font-weight:500;font-display:swap;src:url(fonts/bc-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
-@font-face{font-family:"BC";font-weight:600;font-display:swap;src:url(fonts/bc-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
-@font-face{font-family:"BC";font-weight:700;font-display:swap;src:url(fonts/bc-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
-@font-face{font-family:"BC";font-weight:800;font-display:swap;src:url(fonts/bc-800.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
-@font-face{font-family:"BC";font-weight:800;font-style:italic;font-display:swap;src:url(fonts/bc-800i.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
+@font-face{font-family:"AW";font-weight:100 900;font-stretch:125%;font-display:swap;src:url(fonts/archivo-wdth.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
 
 /* ===== ① 顏色、字、圓角（想改顏色先看這裡） ===== */
 .rd.rd.rd.rd.rd.rd.rd.rd{
-  --y:#FFD60A;                                   /* 地板漆黃：唯一的強調色 */
-  --y-ink:#121212;                               /* 黃底上的字 */
-  --y-txt:light-dark(#6B5200,#FFD60A);           /* 黃色當「字」用時（白天黃字看不清，換成深芥末色） */
-  --hot:light-dark(#C8391B,#FF6B45);             /* 只給「超時、還很累、刪除」 */
-  --rd-bg:light-dark(#E8E7E3,#0F1011);           /* 地板 */
-  --rd-up:light-dark(#F4F3EF,#18191B);           /* 墊高一層（卡片、面板） */
-  --rd-up2:light-dark(#FFFFFF,#222326);          /* 再高一層（輸入框、選單） */
-  --rd-ink:light-dark(#141516,#EEECE6);          /* 粉筆白／墨黑 */
-  --rd-mute:light-dark(rgb(20 21 22/.62),rgb(238 236 230/.58));
-  --rd-line:light-dark(rgb(20 21 22/.13),rgb(238 236 230/.11));
-  --rd-r:8px;                                    /* 圓角：像地上貼的膠帶、標示牌，不做大圓 */
-  --disp:"BC","PingFang TC","Noto Sans TC",-apple-system,sans-serif;
+  --y:light-dark(#1F5FD6,#3B78F0);              /* 槓片鈷藍：唯一的強調色 */
+  --y-ink:#FFFFFF;                               /* 藍底上的字 */
+  --y-txt:light-dark(#1F5FD6,#8AB0FF);           /* 黃色當「字」用時（白天黃字看不清，換成深芥末色） */
+  --hot:light-dark(#D23A2A,#FF6B5A);             /* 只給「超時、還很累、刪除」 */
+  --rd-bg:light-dark(#F2F4F8,#0A0F1C);           /* 地板 */
+  --rd-up:light-dark(#FFFFFF,#121A2D);           /* 墊高一層（卡片、面板） */
+  --rd-up2:light-dark(#FFFFFF,#1A2540);          /* 再高一層（輸入框、選單） */
+  --rd-ink:light-dark(#0E1626,#F4F6FB);          /* 粉筆白／墨黑 */
+  --rd-mute:light-dark(rgb(14 22 38/.6),rgb(244 246 251/.6));
+  --rd-line:light-dark(rgb(14 22 38/.1),rgb(244 246 251/.1));
+  --rd-r:16px;                                    /* 圓角：像地上貼的膠帶、標示牌，不做大圓 */
+  --disp:"AW","PingFang TC","Noto Sans TC",-apple-system,sans-serif;
   --text:-apple-system,"PingFang TC","Noto Sans TC",BlinkMacSystemFont,sans-serif;
 
   /* 把舊的顏色名稱接到新顏色上 */
-  --dbg:#E8E7E3;--bg:var(--rd-bg);--ink:var(--rd-ink);--mute:var(--rd-mute);--line:var(--rd-line);
-  --fill:light-dark(rgb(20 21 22/.06),rgb(238 236 230/.06));--tile:var(--fill);
+  --dbg:#F2F4F8;--bg:var(--rd-bg);--ink:var(--rd-ink);--mute:var(--rd-mute);--line:var(--rd-line);
+  --fill:light-dark(rgb(14 22 38/.05),rgb(244 246 251/.07));--tile:var(--fill);
   --card:var(--rd-up);--card2:var(--rd-up2);--cardline:var(--rd-line);
-  --dacc:#141516;--blue:var(--rd-ink);--dsel:#141516;--sel:var(--rd-ink);
+  --dacc:#0E1626;--blue:var(--rd-ink);--dsel:#0E1626;--sel:var(--rd-ink);
   --tintbg:var(--fill);--btnink:var(--y-ink);
   --hit:var(--y);--hit-ink:var(--y-ink);
-  --ok:var(--y-txt);--okbg:light-dark(rgb(255 214 10/.28),rgb(255 214 10/.14));
+  --ok:var(--y-txt);--okbg:light-dark(rgb(31 95 214/.12),rgb(59 120 240/.18));
   --warn:var(--y-txt);--bad:var(--hot);
   --s-ok:var(--y-txt);--s-mid:var(--rd-ink);--s-low:var(--hot);
-  --vok:var(--y);--vlow:light-dark(#8A8780,#8C8A84);--vlow2:var(--hot);--vhi:light-dark(#141516,#EEECE6);
+  --vok:var(--y);--vlow:light-dark(#8A93A6,#7C879E);--vlow2:var(--hot);--vhi:light-dark(#0E1626,#F4F6FB);
   --acc:var(--y);--ln:var(--rd-ink);
-  --eqf:light-dark(#D9D8D3,#3A3B3E);--bmn:light-dark(#CFCDC7,#34353A);--bmk:light-dark(#DEDDD8,#232427);--bmo:light-dark(#A9A7A1,#5C5D62);
-  --num:"BC","PingFang TC",-apple-system,sans-serif;--numl:var(--num);
+  --eqf:light-dark(#D5DBE6,#2C3852);--bmn:light-dark(#CBD2DF,#2A3550);--bmk:light-dark(#DDE2EB,#1B2438);--bmo:light-dark(#9AA5B9,#56627C);
+  --num:"AW","PingFang TC",-apple-system,sans-serif;--numl:var(--num);
   /* 玻璃全部關掉：內容是平的地板，只有分頁列浮在上面 */
-  --glass:light-dark(rgb(244 243 239/.94),rgb(24 25 27/.94));--glassline:var(--rd-line);--glassshadow:none;
+  --glass:light-dark(rgb(255 255 255/.9),rgb(18 26 45/.92));--glassline:var(--rd-line);--glassshadow:none;
   --g-f1:transparent;--g-f2:transparent;--g-rim:none;--g-sheen:none;--g-glint:none;--g-in:none;--g-lift:none;
   --gc-p1:var(--rd-up2);--gc-p2:var(--rd-up2);--gc-rim:none;--gc-sheen:none;--gc-in:none;
   --gc-lift:0 18px 40px -12px light-dark(rgb(0 0 0/.25),rgb(0 0 0/.7));
-  --tab-a1:light-dark(rgb(20 21 22/.92),rgb(30 31 33/.94));--tab-a2:var(--tab-a1);
+  --tab-a1:light-dark(rgb(14 22 38/.94),rgb(26 37 64/.96));--tab-a2:var(--tab-a1);
   --hio:0;--hao:0%;
 }
-/* ===== ② 地板、字 ===== */
+/* ===== ② 底色、字 ===== */
 html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-bg)}
 .rd.rd.rd.rd.rd.rd.rd.rd body{color:var(--rd-ink);font-family:var(--text);letter-spacing:.01em}
 .rd.rd.rd.rd.rd.rd.rd.rd body::before{background:none}
@@ -83,7 +78,7 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd .row .t b{font-weight:600}
 .rd.rd.rd.rd.rd.rd.rd.rd .row .t span{color:var(--rd-mute)}
 .rd.rd.rd.rd.rd.rd.rd.rd .empty{color:var(--rd-mute);background:transparent;box-shadow:inset 0 0 0 1.5px var(--rd-line)}
-.rd.rd.rd.rd.rd.rd.rd.rd .pill{background:var(--fill);color:var(--rd-mute);font-family:var(--disp);font-weight:600;border-radius:4px}
+.rd.rd.rd.rd.rd.rd.rd.rd .pill{background:var(--fill);color:var(--rd-mute);font-family:var(--disp);font-weight:600;border-radius:10px}
 
 /* ===== ⑤ 首頁 ===== */
 .rd.rd.rd.rd.rd.rd.rd.rd .top.home{align-items:flex-end;margin-top:6px}
@@ -122,7 +117,7 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 /* 我的一星期 */
 .rd.rd.rd.rd.rd.rd.rd.rd #wk{background:none;padding:0}
 .rd.rd.rd.rd.rd.rd.rd.rd #wk .h2{margin:30px 2px 10px}
-.rd.rd.rd.rd.rd.rd.rd.rd .wk .dy{background:none;border:0;box-shadow:none;color:var(--rd-mute);font:700 22px var(--disp);border-radius:4px}
+.rd.rd.rd.rd.rd.rd.rd.rd .wk .dy{background:none;border:0;box-shadow:none;color:var(--rd-mute);font:700 22px var(--disp);border-radius:10px}
 .rd.rd.rd.rd.rd.rd.rd.rd .wk .dy.on{color:var(--y-ink);background:var(--y)}
 .rd.rd.rd.rd.rd.rd.rd.rd .wk .dy.on svg{color:var(--y-ink)}
 .rd.rd.rd.rd.rd.rd.rd.rd .wk .dy.today{color:var(--rd-ink);box-shadow:inset 0 -3px 0 var(--y)}
@@ -137,9 +132,9 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd .sync{color:var(--rd-mute)}
 
 /* ===== ⑥ 分頁列：一條深色漆條，選到的分頁是黃字＋底線 ===== */
-.rd.rd.rd.rd.rd.rd.rd.rd nav.tabs>div{background:var(--tab-a1)!important;border:0;box-shadow:0 12px 30px -10px rgb(0 0 0/.5);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:14px}
+.rd.rd.rd.rd.rd.rd.rd.rd nav.tabs>div{background:var(--tab-a1)!important;border:0;box-shadow:0 12px 30px -10px rgb(0 0 0/.5);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:22px}
 .rd.rd.rd.rd.rd.rd.rd.rd nav.tabs>div::before,.rd.rd.rd.rd.rd.rd.rd.rd nav.tabs>div::after{display:none}
-.rd.rd.rd.rd.rd.rd.rd.rd nav.tabs a{color:rgb(238 236 230/.62);letter-spacing:.06em}
+.rd.rd.rd.rd.rd.rd.rd.rd nav.tabs a{color:rgb(244 246 251/.62);letter-spacing:.06em}
 .rd.rd.rd.rd.rd.rd.rd.rd nav.tabs a[aria-current],.rd.rd.rd.rd.rd.rd.rd.rd nav.tabs a.on{color:var(--y)}
 .rd.rd.rd.rd.rd.rd.rd.rd nav.tabs .tpill{display:none!important}
 .rd.rd.rd.rd.rd.rd.rd.rd .navbar{background:var(--rd-bg);border-color:var(--rd-line);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -151,42 +146,42 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd .wname{font-size:22px;font-weight:700;background:none;border:0;border-bottom:1.5px solid var(--rd-line);border-radius:0}
 .rd.rd.rd.rd.rd.rd.rd.rd .ex{background:var(--rd-up)}
 .rd.rd.rd.rd.rd.rd.rd.rd .exh b{font-size:17px}
-.rd.rd.rd.rd.rd.rd.rd.rd .dash i{background:var(--fill);border-radius:2px}
+.rd.rd.rd.rd.rd.rd.rd.rd .dash i{background:var(--fill);border-radius:3px}
 .rd.rd.rd.rd.rd.rd.rd.rd .dash i.d{background:var(--y)}
 .rd.rd.rd.rd.rd.rd.rd.rd .sr.hd{color:var(--rd-mute)}
-.rd.rd.rd.rd.rd.rd.rd.rd .sr input{background:var(--rd-up2);border:0;border-radius:6px;font:700 20px var(--disp);color:var(--rd-ink);box-shadow:none}
+.rd.rd.rd.rd.rd.rd.rd.rd .sr input{background:var(--rd-up2);border:0;border-radius:12px;font:700 20px var(--disp);color:var(--rd-ink);box-shadow:none}
 .rd.rd.rd.rd.rd.rd.rd.rd .sr .sn{font:700 18px var(--disp);color:var(--rd-mute)}
-.rd.rd.rd.rd.rd.rd.rd.rd .ck{border-radius:6px;background:var(--fill);color:var(--rd-mute);box-shadow:none}
+.rd.rd.rd.rd.rd.rd.rd.rd .ck{border-radius:12px;background:var(--fill);color:var(--rd-mute);box-shadow:none}
 .rd.rd.rd.rd.rd.rd.rd.rd .sr.d .ck{background:var(--y);color:var(--y-ink)}
 .rd.rd.rd.rd.rd.rd.rd.rd .sr.d input{background:transparent;color:var(--rd-ink)}
 .rd.rd.rd.rd.rd.rd.rd.rd .sr.d{background:none}
-.rd.rd.rd.rd.rd.rd.rd.rd .rrb{background:var(--fill);color:var(--rd-ink);border-radius:4px;font-family:var(--disp);font-weight:700;box-shadow:none}
+.rd.rd.rd.rd.rd.rd.rd.rd .rrb{background:var(--fill);color:var(--rd-ink);border-radius:10px;font-family:var(--disp);font-weight:700;box-shadow:none}
 .rd.rd.rd.rd.rd.rd.rd.rd .hint.up span{color:var(--y-txt)}
 .rd.rd.rd.rd.rd.rd.rd.rd .sf button{color:var(--rd-mute)}
 .rd.rd.rd.rd.rd.rd.rd.rd .prev{color:var(--rd-mute);font-family:var(--disp);letter-spacing:.02em}
 .rd.rd.rd.rd.rd.rd.rd.rd .blk{color:var(--y-txt);font:700 14px var(--disp);letter-spacing:.12em;text-transform:uppercase}
 /* 休息倒數：黃色進度條，超時變紅 */
-.rd.rd.rd.rd.rd.rd.rd.rd .restbar{background:var(--tab-a1);color:#EEECE6;border:0;box-shadow:0 12px 30px -10px rgb(0 0 0/.5);border-radius:14px}
+.rd.rd.rd.rd.rd.rd.rd.rd .restbar{background:var(--tab-a1);color:#F4F6FB;border:0;box-shadow:0 12px 30px -10px rgb(0 0 0/.5);border-radius:22px}
 .rd.rd.rd.rd.rd.rd.rd.rd .restbar::before,.rd.rd.rd.rd.rd.rd.rd.rd .restbar::after{display:none}
 .rd.rd.rd.rd.rd.rd.rd.rd .restbar b{font:800 30px var(--disp);color:var(--y)}
 .rd.rd.rd.rd.rd.rd.rd.rd .restbar b.over{color:var(--hot)}
-.rd.rd.rd.rd.rd.rd.rd.rd .restbar .pb{background:rgb(238 236 230/.14);border-radius:2px}
-.rd.rd.rd.rd.rd.rd.rd.rd .restbar .pb i{background:var(--y);border-radius:2px}
+.rd.rd.rd.rd.rd.rd.rd.rd .restbar .pb{background:rgb(244 246 251/.14);border-radius:3px}
+.rd.rd.rd.rd.rd.rd.rd.rd .restbar .pb i{background:var(--y);border-radius:3px}
 .rd.rd.rd.rd.rd.rd.rd.rd .restbar .pb i.over{background:var(--hot)}
-.rd.rd.rd.rd.rd.rd.rd.rd .mini{background:var(--tab-a1);color:#EEECE6;border:0;border-radius:14px}
+.rd.rd.rd.rd.rd.rd.rd.rd .mini{background:var(--tab-a1);color:#F4F6FB;border:0;border-radius:22px}
 .rd.rd.rd.rd.rd.rd.rd.rd .mini::before,.rd.rd.rd.rd.rd.rd.rd.rd .mini::after{display:none}
 
 /* ===== ⑧ 面板、選單、提示 ===== */
-.rd.rd.rd.rd.rd.rd.rd.rd .sheet{background:var(--rd-up);border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgb(0 0 0/.35)}
+.rd.rd.rd.rd.rd.rd.rd.rd .sheet{background:var(--rd-up);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgb(0 0 0/.35)}
 .rd.rd.rd.rd.rd.rd.rd.rd .sheet::before,.rd.rd.rd.rd.rd.rd.rd.rd .sheet::after{display:none}
-.rd.rd.rd.rd.rd.rd.rd.rd .modal{background:var(--rd-up2);border:0;border-radius:14px;box-shadow:var(--gc-lift);-webkit-backdrop-filter:none;backdrop-filter:none}
+.rd.rd.rd.rd.rd.rd.rd.rd .modal{background:var(--rd-up2);border:0;border-radius:22px;box-shadow:var(--gc-lift);-webkit-backdrop-filter:none;backdrop-filter:none}
 .rd.rd.rd.rd.rd.rd.rd.rd .modal::before,.rd.rd.rd.rd.rd.rd.rd.rd .modal::after{display:none}
-.rd.rd.rd.rd.rd.rd.rd.rd .toast{background:var(--tab-a1);color:#EEECE6;border:0;border-radius:var(--rd-r);box-shadow:0 12px 30px -10px rgb(0 0 0/.5)}
+.rd.rd.rd.rd.rd.rd.rd.rd .toast{background:var(--tab-a1);color:#F4F6FB;border:0;border-radius:var(--rd-r);box-shadow:0 12px 30px -10px rgb(0 0 0/.5)}
 .rd.rd.rd.rd.rd.rd.rd.rd .toast::before,.rd.rd.rd.rd.rd.rd.rd.rd .toast::after{display:none}
-.rd.rd.rd.rd.rd.rd.rd.rd .fld input,.rd.rd.rd.rd.rd.rd.rd.rd .fld select,.rd.rd.rd.rd.rd.rd.rd.rd .fld textarea{background:var(--rd-up2);border:0;border-radius:6px;color:var(--rd-ink)}
+.rd.rd.rd.rd.rd.rd.rd.rd .fld input,.rd.rd.rd.rd.rd.rd.rd.rd .fld select,.rd.rd.rd.rd.rd.rd.rd.rd .fld textarea{background:var(--rd-up2);border:0;border-radius:12px;color:var(--rd-ink)}
 .rd.rd.rd.rd.rd.rd.rd.rd .seg{background:var(--fill);border-radius:var(--rd-r);box-shadow:none}
 .rd.rd.rd.rd.rd.rd.rd.rd .seg::before,.rd.rd.rd.rd.rd.rd.rd.rd .seg::after{display:none}
-.rd.rd.rd.rd.rd.rd.rd.rd .chips button,.rd.rd.rd.rd.rd.rd.rd.rd .chips span{border-radius:4px}
+.rd.rd.rd.rd.rd.rd.rd.rd .chips button,.rd.rd.rd.rd.rd.rd.rd.rd .chips span{border-radius:10px}
 
 /* ===== ⑨ 手感：一種節奏「俐落」——按下去很快（80ms），放開稍微慢一點回彈 ===== */
 .rd.rd.rd.rd.rd.rd.rd.rd :is(.big,.fin,.ib,.tc,.ck,.rrb,.pill,.wk .dy,.sw button,.row,.chips button){transition:transform .16s cubic-bezier(.2,.9,.3,1.2),background-color .16s,color .16s,box-shadow .16s}
@@ -221,9 +216,9 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd .kpi>div:first-child b{color:var(--y-txt)!important}
 
 /* ===== ⑪ 日曆、標題對齊 ===== */
-.rd.rd.rd.rd.rd.rd.rd.rd .cd{border-radius:6px;font-family:var(--disp);font-weight:600;font-size:17px}
-.rd.rd.rd.rd.rd.rd.rd.rd .cd.on{background:var(--y);color:var(--y-ink);border-radius:6px}
-.rd.rd.rd.rd.rd.rd.rd.rd .cd.today{box-shadow:inset 0 -3px 0 var(--y);border:0;border-radius:6px}
+.rd.rd.rd.rd.rd.rd.rd.rd .cd{border-radius:12px;font-family:var(--disp);font-weight:600;font-size:17px}
+.rd.rd.rd.rd.rd.rd.rd.rd .cd.on{background:var(--y);color:var(--y-ink);border-radius:12px}
+.rd.rd.rd.rd.rd.rd.rd.rd .cd.today{box-shadow:inset 0 -3px 0 var(--y);border:0;border-radius:12px}
 .rd.rd.rd.rd.rd.rd.rd.rd .cd.today.on{box-shadow:none}
 .rd.rd.rd.rd.rd.rd.rd.rd .cd.sel{box-shadow:inset 0 0 0 2px var(--rd-ink)}
 .rd.rd.rd.rd.rd.rd.rd.rd .cal h3{font:800 24px var(--disp);letter-spacing:.02em}
@@ -232,11 +227,11 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd .navbar b,.rd.rd.rd.rd.rd.rd.rd.rd .navbar>div>div:first-child{font:800 19px var(--disp);text-transform:uppercase;letter-spacing:.04em}
 
 /* ===== ⑫ 訓練中細節：休息格、加減組、提示條都改成方角；完成的組不要綠光 ===== */
-.rd.rd.rd.rd.rd.rd.rd.rd button.rs{border-radius:6px;font:600 16px var(--disp);letter-spacing:.03em;box-shadow:inset 0 0 0 1.5px var(--rd-line);background:transparent;color:var(--rd-mute)}
+.rd.rd.rd.rd.rd.rd.rd.rd button.rs{border-radius:12px;font:600 16px var(--disp);letter-spacing:.03em;box-shadow:inset 0 0 0 1.5px var(--rd-line);background:transparent;color:var(--rd-mute)}
 .rd.rd.rd.rd.rd.rd.rd.rd button.rs.rsl{box-shadow:inset 0 0 0 1.5px var(--y);color:var(--y-txt);background:transparent}
 .rd.rd.rd.rd.rd.rd.rd.rd button.rs.over{box-shadow:inset 0 0 0 1.5px var(--hot);color:var(--hot)}
-.rd.rd.rd.rd.rd.rd.rd.rd .sf button{border-radius:6px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--rd-line)}
-.rd.rd.rd.rd.rd.rd.rd.rd .hint{border-radius:6px;background:var(--fill)}
+.rd.rd.rd.rd.rd.rd.rd.rd .sf button{border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--rd-line)}
+.rd.rd.rd.rd.rd.rd.rd.rd .hint{border-radius:12px;background:var(--fill)}
 .rd.rd.rd.rd.rd.rd.rd.rd .hint.up{background:var(--okbg);color:var(--y-txt)}
 .rd.rd.rd.rd.rd.rd.rd.rd .ck::after{display:none}
 .rd.rd.rd.rd.rd.rd.rd.rd .exh b{font-size:18px;font-weight:700}
@@ -246,29 +241,104 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 
 /* ===== ⑬ 分段切換（訓練量／恢復）、小按鈕 ===== */
 .rd.rd.rd.rd.rd.rd.rd.rd .seg{border-radius:var(--rd-r);padding:3px;background:var(--fill)}
-.rd.rd.rd.rd.rd.rd.rd.rd .seg button{border-radius:6px;color:var(--rd-mute);font-weight:600;background:transparent;box-shadow:none;border:0}
+.rd.rd.rd.rd.rd.rd.rd.rd .seg button{border-radius:12px;color:var(--rd-mute);font-weight:600;background:transparent;box-shadow:none;border:0}
 .rd.rd.rd.rd.rd.rd.rd.rd .seg button.on{background:var(--y)!important;color:var(--y-ink)!important;box-shadow:none!important;border:0!important}
 .rd.rd.rd.rd.rd.rd.rd.rd .seg>button.segmv{color:var(--y-ink)}
-.rd.rd.rd.rd.rd.rd.rd.rd .seg>.segg{background:var(--y)!important;border-radius:6px!important;box-shadow:none!important;border:0!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .seg>.segg{background:var(--y)!important;border-radius:18px!important;box-shadow:none!important;border:0!important}
 .rd.rd.rd.rd.rd.rd.rd.rd .seg>.segg::before,.rd.rd.rd.rd.rd.rd.rd.rd .seg>.segg::after{display:none}
-.rd.rd.rd.rd.rd.rd.rd.rd .addb,.rd.rd.rd.rd.rd.rd.rd.rd .h2 button,.rd.rd.rd.rd.rd.rd.rd.rd .qs button{border-radius:6px;box-shadow:none}
+.rd.rd.rd.rd.rd.rd.rd.rd .addb,.rd.rd.rd.rd.rd.rd.rd.rd .h2 button,.rd.rd.rd.rd.rd.rd.rd.rd .qs button{border-radius:12px;box-shadow:none}
 .rd.rd.rd.rd.rd.rd.rd.rd .addb{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rd-line);color:var(--rd-ink)}
 
 /* ===== ⑭ 底部「訓練中」小條：白天也是深色條，字要亮 ===== */
-.rd.rd.rd.rd.rd.rd.rd.rd .mini .t b{color:#EEECE6}
-.rd.rd.rd.rd.rd.rd.rd.rd .mini .t span,.rd.rd.rd.rd.rd.rd.rd.rd .mini .cw small{color:rgb(238 236 230/.6)}
+.rd.rd.rd.rd.rd.rd.rd.rd .mini .t b{color:#F4F6FB}
+.rd.rd.rd.rd.rd.rd.rd.rd .mini .t span,.rd.rd.rd.rd.rd.rd.rd.rd .mini .cw small{color:rgb(244 246 251/.6)}
 .rd.rd.rd.rd.rd.rd.rd.rd .mini .cw .c{font:800 28px var(--disp);color:var(--y)}
 .rd.rd.rd.rd.rd.rd.rd.rd .mini .cw .c.over{color:#FF6B45}
-.rd.rd.rd.rd.rd.rd.rd.rd .mini .thumb{background:rgb(238 236 230/.1);border-radius:6px}
-.rd.rd.rd.rd.rd.rd.rd.rd .restbar .tg,.rd.rd.rd.rd.rd.rd.rd.rd .restbar small{color:rgb(238 236 230/.6)}
+.rd.rd.rd.rd.rd.rd.rd.rd .mini .thumb{background:rgb(244 246 251/.1);border-radius:12px}
+.rd.rd.rd.rd.rd.rd.rd.rd .restbar .tg,.rd.rd.rd.rd.rd.rd.rd.rd .restbar small{color:rgb(244 246 251/.6)}
 
 /* ===== ⑮ 彈出選單：方一點、平的 ===== */
 /* .popc 是整個畫面的點擊層，要保持透明 */
 .rd.rd.rd.rd.rd.rd.rd.rd .popc{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.rd.rd.rd.rd.rd.rd.rd.rd .pop{background:var(--rd-up2)!important;border-radius:12px!important;border:0!important;box-shadow:var(--gc-lift),0 0 0 1px var(--rd-line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .pop{background:var(--rd-up2)!important;border-radius:18px!important;border:0!important;box-shadow:var(--gc-lift),0 0 0 1px var(--rd-line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .rd.rd.rd.rd.rd.rd.rd.rd .pop::before,.rd.rd.rd.rd.rd.rd.rd.rd .pop::after{display:none}
-.rd.rd.rd.rd.rd.rd.rd.rd .poph-l{border-radius:6px}
+.rd.rd.rd.rd.rd.rd.rd.rd .poph-l{border-radius:12px}
 .rd.rd.rd.rd.rd.rd.rd.rd .poph{color:var(--rd-mute);font-weight:600;letter-spacing:.06em}
-.rd.rd.rd.rd.rd.rd.rd.rd .popi{color:var(--rd-ink);border-radius:6px}
+.rd.rd.rd.rd.rd.rd.rd.rd .popi{color:var(--rd-ink);border-radius:12px}
 .rd.rd.rd.rd.rd.rd.rd.rd .popi:active{background:var(--y);color:var(--y-ink)}
 .rd.rd.rd.rd.rd.rd.rd.rd .pops{background:var(--rd-line)}
+
+/* =========================================================
+   ⑯ B 版專屬：鈷藍色場、槓片、圓的按鈕
+   ========================================================= */
+.rd.rd.rd.rd.rd.rd.rd.rd{
+  --cob:light-dark(#1F5FD6,#1A4FBF);             /* 首頁上半那片藍 */
+  --flash-rgb:31 95 214;                         /* 完成一組時那一列閃的顏色（fx.js 會讀） */
+}
+/* 寬體字比較寬，標題縮小一點，不用斜體 */
+.rd.rd.rd.rd.rd.rd.rd.rd .top h1{font:900 30px/1 var(--disp);letter-spacing:-.005em}
+.rd.rd.rd.rd.rd.rd.rd.rd .wh .clock{font:800 40px/1 var(--disp);letter-spacing:-.01em}
+.rd.rd.rd.rd.rd.rd.rd.rd .kpi b{font-size:27px;font-weight:800;letter-spacing:-.01em}
+.rd.rd.rd.rd.rd.rd.rd.rd .restbar b{font-size:26px}
+.rd.rd.rd.rd.rd.rd.rd.rd .mini .cw .c{font-size:24px}
+
+/* 首頁上半：一整片鈷藍，從螢幕最上面一直到部位切換下面，底部圓角像接著一張白卡 */
+.rd.rd.rd.rd.rd.rd.rd.rd .top.home{position:relative;z-index:2;align-items:center}
+.rd.rd.rd.rd.rd.rd.rd.rd .top.home h1{color:#fff}
+.rd.rd.rd.rd.rd.rd.rd.rd .top.home .ib{background:rgb(255 255 255/.14);color:#fff}
+.rd.rd.rd.rd.rd.rd.rd.rd .top.home .rd-snd.off{color:rgb(255 255 255/.55)}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial{position:relative;z-index:1;padding-bottom:24px}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial::before{content:"";display:block;position:absolute;z-index:-1;left:50%;width:100vw;transform:translateX(-50%);top:-400px;bottom:0;background:var(--cob);border-radius:0 0 28px 28px}
+/* 槓片：同心圓的溝紋，外圈那一條就是恢復度 */
+.rd.rd.rd.rd.rd.rd.rd.rd .ring::before{content:"";display:block;position:absolute;inset:0;z-index:-1;border-radius:50%;
+  background:radial-gradient(closest-side,#1E5BD0 0 56%,rgb(0 10 40/.22) 56.6% 57.6%,#1C57CA 58.2% 72%,rgb(255 255 255/.12) 72.5% 73.5%,#1A51BE 74% 100%);
+  box-shadow:0 22px 44px -18px rgb(0 8 40/.6),inset 0 0 0 1px rgb(255 255 255/.10)}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring .tube .t-body{stroke:rgb(255 255 255/.16)!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring .liq .l-fill{stroke:#fff!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .slide[data-lvl=mid] .ring .liq .l-fill{stroke:#9EC0FF!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .slide[data-lvl=low] .ring .liq .l-fill{stroke:#FF7A66!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring .tube .t-body,.rd.rd.rd.rd.rd.rd.rd.rd .ring .liq .l-fill{stroke-linecap:round!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt,.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt *{color:#fff!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt b{font:800 14px var(--disp);letter-spacing:.14em}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt span,.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt span *{color:rgb(255 255 255/.72)!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt strong{font-weight:900;letter-spacing:-.03em}
+/* 部位切換：藍底上的白色細框 */
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .sw{box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.28);border-radius:999px;color:#fff}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .sw b,.rd.rd.rd.rd.rd.rd.rd.rd .dial .sw a,.rd.rd.rd.rd.rd.rd.rd.rd .dial .sw button{color:#fff}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .sw *{color:#fff}
+
+/* 按鈕：膠囊形 */
+.rd.rd.rd.rd.rd.rd.rd.rd .big,.rd.rd.rd.rd.rd.rd.rd.rd .fin{border-radius:999px}
+.rd.rd.rd.rd.rd.rd.rd.rd .ib{border-radius:50%}
+.rd.rd.rd.rd.rd.rd.rd.rd .btns .big.accb{padding:0 22px}
+.rd.rd.rd.rd.rd.rd.rd.rd .btns .big.accb::after{content:"GO →";font:800 18px var(--disp);letter-spacing:.06em;font-style:normal}
+.rd.rd.rd.rd.rd.rd.rd.rd .btns .big.dark{box-shadow:inset 0 0 0 1.5px var(--rd-line);background:var(--rd-up)}
+.rd.rd.rd.rd.rd.rd.rd.rd .kpi{margin-top:22px}
+/* 一星期：圓的日期，練過的是藍色實心 */
+.rd.rd.rd.rd.rd.rd.rd.rd .wk .dy{border-radius:50%;font:800 19px var(--disp)}
+.rd.rd.rd.rd.rd.rd.rd.rd .wk .dy.today{box-shadow:inset 0 0 0 2px var(--y)}
+.rd.rd.rd.rd.rd.rd.rd.rd .cd,.rd.rd.rd.rd.rd.rd.rd.rd .cd.on,.rd.rd.rd.rd.rd.rd.rd.rd .cd.today{border-radius:50%}
+.rd.rd.rd.rd.rd.rd.rd.rd .cd.today{box-shadow:inset 0 0 0 2px var(--y)}
+.rd.rd.rd.rd.rd.rd.rd.rd .nudge{box-shadow:inset 0 0 0 1.5px var(--rd-line)}
+/* 打勾：圓的，像槓片的中心孔 */
+.rd.rd.rd.rd.rd.rd.rd.rd .ck{border-radius:50%}
+.rd.rd.rd.rd.rd.rd.rd.rd .dash i,.rd.rd.rd.rd.rd.rd.rd.rd .restbar .pb,.rd.rd.rd.rd.rd.rd.rd.rd .restbar .pb i{border-radius:999px}
+/* 分頁列：白色霧面膠囊，選到的是藍字 */
+.rd.rd.rd.rd.rd.rd.rd.rd nav.tabs>div{background:light-dark(rgb(255 255 255/.86),rgb(18 26 45/.9))!important;border-radius:999px;box-shadow:0 10px 30px -12px rgb(0 10 40/.35),inset 0 0 0 1px var(--rd-line)}
+.rd.rd.rd.rd.rd.rd.rd.rd nav.tabs a{color:var(--rd-mute)}
+.rd.rd.rd.rd.rd.rd.rd.rd nav.tabs a[aria-current],.rd.rd.rd.rd.rd.rd.rd.rd nav.tabs a.on{color:var(--y-txt);font-weight:700}
+/* 深藍色條上的數字用淺藍，才看得清楚 */
+.rd.rd.rd.rd.rd.rd.rd.rd .restbar b,.rd.rd.rd.rd.rd.rd.rd.rd .mini .cw .c{color:#8AB0FF}
+.rd.rd.rd.rd.rd.rd.rd.rd .restbar b.over,.rd.rd.rd.rd.rd.rd.rd.rd .mini .cw .c.over{color:#FF7A66}
+.rd.rd.rd.rd.rd.rd.rd.rd .restbar .pb i{background:#3B78F0}
+.rd.rd.rd.rd.rd.rd.rd.rd .restbar,.rd.rd.rd.rd.rd.rd.rd.rd .mini{border-radius:22px}
+/* 槓片外圈：細一點的白線，不要立體光影 */
+.rd.rd.rd.rd.rd.rd.rd.rd .ring *{filter:none!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring .tube{-webkit-mask:none!important;mask:none!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring .tube .t-body{mask:none!important;stroke-width:11px!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring .liq .l-fill{stroke-width:11px!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt strong{font-size:calc(var(--rw)*.19)!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt strong em{font-size:.42em}
+/* 底軌改畫在槓片上（一整圈溝），舊的玻璃管整個不用 */
+.rd.rd.rd.rd.rd.rd.rd.rd .ring .tube{display:none!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring::before{background:radial-gradient(closest-side,#1E5BD0 0 52%,rgb(0 10 40/.24) 52.6% 53.8%,#1C57CA 54.4% 70%,rgb(255 255 255/.12) 70.4% 71.2%,#1A51BE 71.8% 76.2%,rgb(0 12 50/.28) 76.6% 87.4%,#1A51BE 87.8% 100%)}
