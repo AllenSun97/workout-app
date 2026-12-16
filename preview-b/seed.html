@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>示範資料</title></head>
+<body style="font:16px -apple-system,sans-serif;padding:24px">
+<p id="o">…</p>
+<script>
+/* 只給雲端瀏覽器截圖用：這個瀏覽器裡已經有紀錄就什麼都不寫 */
+(function(){
+var K='fitlog.v1',o=document.getElementById('o');
+try{var c=JSON.parse(localStorage.getItem(K)||'null');if(c&&c.workouts&&c.workouts.length){o.textContent='這個瀏覽器已經有紀錄，沒有寫入任何東西。';return}}catch(e){}
+var day=864e5,now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate(),19,10).getTime();
+function S(n,r,kg){var a=[];for(var i=0;i<n;i++)a.push({r:r,kg:kg,rest:90});return a}
+var P=[
+ ['胸＋三頭','s-push',[['bench',S(4,8,60)],['incdb',S(3,10,22)],['cross',S(3,12,15)],['ropepd',S(3,12,25)],['cohext',S(3,12,20)]]],
+ ['背＋二頭','s-back',[['latwide',S(4,10,55)],['bbrow',S(3,8,50)],['singlerow',S(3,10,20)],['straightpd',S(3,12,20)],['altcurl',S(3,10,12)],['hammer',S(3,12,12)]]],
+ ['臀＋腿','s-legs',[['squat',S(4,8,80)],['rdl',S(3,10,70)],['legpress',S(3,12,140)],['lcurl',S(3,12,40)],['thrust',S(3,10,90)],['calf',S(3,15,60)]]],
+ ['肩＋腹肌','s-sh',[['ohp',S(4,8,37.5)],['lat',S(4,15,8)],['clat',S(3,15,5)],['crfly',S(3,15,10)],['hlr',S(3,12,'')],['ccrunch',S(3,12,30)]]]];
+var offs=[2,5,7,9,12,14,16,19,21,23,26,28,30,33,35],w=[];
+offs.forEach(function(d,i){var p=P[i%4],st=t0-d*day-(i%3)*1800e3,ex=JSON.parse(JSON.stringify(p[2])).map(function(a){return {id:a[0],sets:a[1]}});
+ ex.forEach(function(x){x.sets.forEach(function(s){if(s.kg!=='')s.kg=Math.max(0,s.kg-Math.floor(i/4)*2.5)})});
+ w.push({id:'w'+(1000+i),name:p[0],start:st,end:st+(46+i%4*7)*60e3,tpl:p[1],ex:ex})});
+localStorage.setItem(K,JSON.stringify({active:null,activeT:0,workouts:w}));
+o.textContent='已寫入 '+w.length+' 筆示範紀錄。';setTimeout(function(){location.href='./'},400);
+})();
+</script></body></html>
