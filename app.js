@@ -673,7 +673,7 @@ function buildLens(){const nav=$('nav.tabs>div'),p=nav&&nav.querySelector('.tpil
    貼圖是「綠色實心版」分頁列（位置全部從 DOM 量出來，所以和底層對得準）。不支援 WebGL2／減少動態效果／出錯就退回 CSS 鏡片。 */
 const GLN={on:false,tried:false,PAD:16,rk:.8};window.GLN=GLN;
 GLN.init=async function(){
- if(GLN.tried||RM())return;const nav=$('nav.tabs>div');if(!nav||!nav.offsetWidth)return;GLN.tried=true;
+ if(GLN.tried||RM()||!GLN.dark())return;const nav=$('nav.tabs>div');if(!nav||!nav.offsetWidth)return;GLN.tried=true;
  const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');cv.className='glens';
  const g=cv.getContext('webgl2',{premultipliedAlpha:true,alpha:true,antialias:false});if(!g){GLN.tried=false;GLN.dead=true;return}
  const VS='#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
@@ -751,7 +751,7 @@ GLN.refresh=function(){if(GLN.on)GLN.rebuild().then(()=>movePill(true))};
 function dockGo(p,tl,w,y,h,kl,kr){Object.assign(DK,{p,tl,tr:tl+w,w,y,h,kl,kr});DK.lf=DK.lf||0;DK.lt=DK.lt||0;DK.vf=DK.vf||0;
  const nav=p.parentNode;if(!DK.ck||DK.ck.n!==nav)DK.ck=dockCache(nav);
  /* 寬度固定；浮起把「等比放大 1.25 倍」和上抬 6px 一起算進 transform，內層用 CSS 變數反向位移 */
- const set=(x,ww,sy,lf)=>{if(GLN.on){GLN.draw(x,ww,y,h,lf);return}p.style.setProperty('--px',(x+(ww-w)/2)+'px');p.style.setProperty('--py',(y-6*lf)+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',(ww/w)*(1+.25*lf));p.style.setProperty('--psy',sy*(1+.25*lf));p.style.setProperty('--lf',lf);const li=DK.li||(DK.li=p.querySelector('.lensin'));if(li)li.style.transform=LT(x+(ww-w)/2,y-6*lf,(ww/w)*(1+.25*lf),sy*(1+.25*lf),w,h)};
+ const set=(x,ww,sy,lf)=>{lf=GLN.dark()?lf:0;if(GLN.on){GLN.draw(x,ww,y,h,lf);return}p.style.setProperty('--px',(x+(ww-w)/2)+'px');p.style.setProperty('--py',(y-6*lf)+'px');p.style.setProperty('--pw',w+'px');p.style.setProperty('--ph',h+'px');p.style.setProperty('--psx',(ww/w)*(1+.25*lf));p.style.setProperty('--psy',sy*(1+.25*lf));p.style.setProperty('--lf',lf);const li=DK.li||(DK.li=p.querySelector('.lensin'));if(li)li.style.transform=LT(x+(ww-w)/2,y-6*lf,(ww/w)*(1+.25*lf),sy*(1+.25*lf),w,h)};
  const stopW=()=>{if(DK.wa){DK.wa.cancel();DK.wa=null}(DK.wx||[]).forEach(x=>x.cancel());DK.wx=[]};
  if(RM()){stopW();cancelAnimationFrame(DK.raf);DK.raf=0;DK.L=tl;DK.R=tl+w;DK.vl=DK.vr=0;DK.lf=DK.lt=DK.vf=0;p.classList.add('nt');set(tl,w,1,0);p.offsetWidth;p.classList.remove('nt');return}
  const cur=()=>{const nr=nav.getBoundingClientRect(),r=p.getBoundingClientRect();return[r.left-nr.left-nav.clientLeft,r.right-nr.left-nav.clientLeft]};
@@ -803,7 +803,7 @@ buildLens();
  nav.addEventListener('click',e=>{if(Date.now()-eat<400){e.preventDefault();e.stopPropagation()}},true)}}
 /* 12/15 iPhone 長按分頁會跳出連結預覽／拖曳影像（出現灰色網址框、黑色方塊）。全部擋掉 */
 {const nv=$('nav.tabs>div');if(nv){nv.querySelectorAll('a,img,svg').forEach(e=>e.setAttribute('draggable','false'));['contextmenu','dragstart','selectstart'].forEach(t=>nv.addEventListener(t,e=>e.preventDefault()))}}
-addEventListener('resize',()=>{movePill(true);GLN.refresh()});document.fonts&&document.fonts.ready.then(()=>{movePill(true);GLN.on?GLN.refresh():GLN.init()});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>GLN.refresh());setTimeout(()=>GLN.init(),0);
+addEventListener('resize',()=>{movePill(true);GLN.refresh()});document.fonts&&document.fonts.ready.then(()=>{movePill(true);GLN.on?GLN.refresh():GLN.init()});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(GLN.on&&!GLN.dark()){GLN.off();GLN.dead=false;GLN.tried=false}else if(!GLN.on&&GLN.dark()&&!GLN.dead)GLN.init();else GLN.refresh()});setTimeout(()=>GLN.init(),0);
 /* Home dial: one fixed ring; only the text slides. The arc and colour animate to the shown muscle's recovery. */
 function ringFix(car){const first=car.querySelector('.ring');if(!first||car.parentNode.querySelector('.rfix'))return;
  const fx=first.cloneNode(true);fx.querySelector('.rt')?.remove();fx.classList.add('rfix');fx.style.removeProperty('--gl');fx.setAttribute('aria-hidden','true');
