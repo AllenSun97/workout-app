@@ -284,26 +284,29 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
   radial-gradient(circle at calc(100% - 16px) calc(100% - 16px),var(--rd-bg) 0 5px,rgb(0 0 0/.25) 5.5px 6.5px,transparent 7px),
   var(--bib)!important;
   box-shadow:0 1px 0 rgb(0 0 0/.08),0 18px 30px -18px rgb(0 0 0/.45)!important}
-.rd.rd.rd.rd.rd.rd.rd.rd .ring .tube,.rd.rd.rd.rd.rd.rd.rd.rd .ring .liq{display:none!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring .tube,.rd.rd.rd.rd.rd.rd.rd.rd .ring .liq,.rd.rd.rd.rd.rd.rd.rd.rd .rfix{display:none!important}
+/* 圓環版會用圓形遮罩把旁邊的部位藏起來；號碼布是長方形，改成整張滑過去 */
+.rd.rd.rd.rd.rd.rd.rd.rd .dial{margin-top:16px}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .car{-webkit-mask-image:none;mask-image:none}
 .rd.rd.rd.rd.rd.rd.rd.rd .ring::before{content:"";display:block!important;position:absolute;left:0;right:0;top:0;height:22%;background:var(--bib-ink);border-radius:12px 12px 0 0;
   -webkit-mask:radial-gradient(circle at 16px 16px,transparent 0 6px,#000 6.5px),radial-gradient(circle at calc(100% - 16px) 16px,transparent 0 6px,#000 6.5px);-webkit-mask-composite:source-in;mask:radial-gradient(circle at 16px 16px,transparent 0 6px,#000 6.5px) ,radial-gradient(circle at calc(100% - 16px) 16px,transparent 0 6px,#000 6.5px);mask-composite:intersect}
 /* 撕線＋進度：虛線是撕線，黑條是恢復度 */
-.rd.rd.rd.rd.rd.rd.rd.rd .ring::after{content:"";display:block!important;position:absolute;left:12%;right:12%;bottom:11%;height:10px;border-radius:2px;
+.rd.rd.rd.rd.rd.rd.rd.rd .ring::after{content:"";display:block!important;position:absolute;left:12%;right:12%;bottom:9%;height:10px;border-radius:2px;
   background:linear-gradient(90deg,var(--bib-ink) calc(var(--p,100)*1%),rgb(15 16 9/.14) 0)}
 .rd.rd.rd.rd.rd.rd.rd.rd .slide[data-lvl=low] .ring::after{background:linear-gradient(90deg,#D7261E calc(var(--p,100)*1%),rgb(15 16 9/.14) 0)}
-.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt{inset:0;justify-content:flex-start;padding-top:4.5%;gap:0}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt{inset:0;justify-content:center;align-content:start;padding-top:0;gap:0}
 .rd.rd.rd.rd.rd.rd.rd.rd .dial .rt,.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt *{color:var(--bib-ink)!important}
-.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt b{font:900 calc(var(--rw)*.062)/1 var(--disp);letter-spacing:.12em;color:var(--bib)!important;height:calc(var(--rw)*.135);display:flex;align-items:center;margin:0}
-.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt strong{font:900 calc(var(--rw)*.36)/.86 var(--disp)!important;letter-spacing:-.01em;margin-top:2%}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt b{font:900 calc(var(--rw)*.062)/1 var(--disp);letter-spacing:.12em;color:var(--bib)!important;height:calc(var(--rw)*.176);display:flex;align-items:center;justify-content:center;margin:0}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt strong{font:900 calc(var(--rw)*.27)/.9 var(--disp)!important;letter-spacing:0;margin-top:calc(var(--rw)*.03)}
 .rd.rd.rd.rd.rd.rd.rd.rd .dial .rt strong em{font-size:.38em;font-style:normal}
-.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt span{margin-top:1%;font-weight:700}
+.rd.rd.rd.rd.rd.rd.rd.rd .dial .rt span{margin-top:calc(var(--rw)*.01);font-weight:700;flex-direction:row;gap:8px}
 .rd.rd.rd.rd.rd.rd.rd.rd .dial .rt span i{font-weight:800}
 .rd.rd.rd.rd.rd.rd.rd.rd .dial .sw{margin-top:14px;border-radius:999px;background:var(--rd-ink);color:var(--rd-bg);box-shadow:none}
 .rd.rd.rd.rd.rd.rd.rd.rd .dial .sw *{color:var(--rd-bg)!important}
 /* 三個數字：直接印在螢光底上，大大的窄字 */
 .rd.rd.rd.rd.rd.rd.rd.rd .kpi{border-color:var(--rd-ink);border-width:2px 0}
 .rd.rd.rd.rd.rd.rd.rd.rd .kpi>div{border-left-color:var(--rd-line)}
-.rd.rd.rd.rd.rd.rd.rd.rd .kpi b{font-size:42px;font-weight:900;letter-spacing:.01em}
+.rd.rd.rd.rd.rd.rd.rd.rd .kpi b{font-size:38px;font-weight:900;letter-spacing:.01em;line-height:1.15;overflow:visible}
 .rd.rd.rd.rd.rd.rd.rd.rd .kpi span{font-weight:700;color:var(--rd-ink)}
 /* 按鈕：黑色實心，開始寫 RACE */
 .rd.rd.rd.rd.rd.rd.rd.rd .big,.rd.rd.rd.rd.rd.rd.rd.rd .fin{border-radius:var(--rd-r)}
