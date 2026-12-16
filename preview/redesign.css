@@ -261,3 +261,11 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd .mini .cw .c.over{color:#FF6B45}
 .rd.rd.rd.rd.rd.rd.rd.rd .mini .thumb{background:rgb(238 236 230/.1);border-radius:6px}
 .rd.rd.rd.rd.rd.rd.rd.rd .restbar .tg,.rd.rd.rd.rd.rd.rd.rd.rd .restbar small{color:rgb(238 236 230/.6)}
+
+/* ===== ⑮ 彈出選單：方一點、平的 ===== */
+.rd.rd.rd.rd.rd.rd.rd.rd .pop,.rd.rd.rd.rd.rd.rd.rd.rd .popc{background:var(--rd-up2)!important;border-radius:12px!important;border:0!important;box-shadow:var(--gc-lift),0 0 0 1px var(--rd-line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .pop::before,.rd.rd.rd.rd.rd.rd.rd.rd .pop::after,.rd.rd.rd.rd.rd.rd.rd.rd .popc::before,.rd.rd.rd.rd.rd.rd.rd.rd .popc::after{display:none}
+.rd.rd.rd.rd.rd.rd.rd.rd .poph{color:var(--rd-mute);font-weight:600;letter-spacing:.06em}
+.rd.rd.rd.rd.rd.rd.rd.rd .popi{color:var(--rd-ink);border-radius:6px}
+.rd.rd.rd.rd.rd.rd.rd.rd .popi:active{background:var(--y);color:var(--y-ink)}
+.rd.rd.rd.rd.rd.rd.rd.rd .pops{background:var(--rd-line)}
