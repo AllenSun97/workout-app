@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三個方向</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700;125,800;125,900&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Noto+Serif+TC:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#888;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;display:flex;gap:28px;padding:28px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;width:390px}.cap{font:600 14px/1.4 sans-serif;color:#fff}.cap b{display:block;font-size:17px}
+.ph{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;box-shadow:0 20px 50px rgb(0 0 0/.35)}
+.sb{height:50px;display:flex;justify-content:space-between;align-items:center;padding:14px 30px 0;font:600 16px -apple-system,sans-serif}
+/* ===== A 重訓室地板 ===== */
+.A{background:#121314;color:#ECEAE4;--y:#FFD60A;--m:rgb(236 234 228/.58);--l:rgb(236 234 228/.12)}
+.A .bc{font-family:"Barlow Condensed",sans-serif}
+.A .hd{display:flex;align-items:flex-end;justify-content:space-between;padding:10px 20px 0}
+.A .hd h1{margin:0;font:800 40px/1 "Barlow Condensed";letter-spacing:.01em;text-transform:uppercase}
+.A .hd .d{font:600 15px "Barlow Condensed";letter-spacing:.06em;color:var(--m);text-transform:uppercase}
+.A .ring{position:relative;height:330px;margin-top:6px}
+.A .ring svg{position:absolute;inset:0;width:100%;height:100%}
+.A .rv{position:absolute;left:0;right:0;top:92px;text-align:center}
+.A .rv .mus{font-size:17px;font-weight:600}
+.A .rv .pct{font:800 128px/0.86 "Barlow Condensed";letter-spacing:-.02em;display:block;margin-top:6px}
+.A .rv .pct i{font-style:normal;font-size:48px;vertical-align:top;margin-left:2px}
+.A .rv .st{font-size:14px;color:var(--m);margin-top:8px}
+.A .rv .st b{color:var(--y);font-weight:600}
+.A .mrow{display:flex;justify-content:center;gap:6px;margin-top:-6px}
+.A .mrow span{font:600 13px "Barlow Condensed";letter-spacing:.06em;padding:5px 10px;border:1px solid var(--l);border-radius:4px;color:var(--m)}
+.A .mrow span.on{border-color:var(--y);color:var(--y)}
+.A .stats{display:grid;grid-template-columns:1fr 1fr 1.3fr;margin:26px 20px 0;border-top:1px solid var(--l);border-bottom:1px solid var(--l)}
+.A .stats div{padding:12px 0 12px 12px;border-left:1px solid var(--l)}.A .stats div:first-child{border-left:0;padding-left:0}
+.A .stats small{display:block;font-size:12px;color:var(--m)}.A .stats b{font:700 30px/1.05 "Barlow Condensed"}.A .stats b em{font-style:normal;font-size:15px;color:var(--m);margin-left:3px;font-weight:600}
+.A .go{display:flex;margin:18px 20px 0;height:64px;background:var(--y);color:#121314;border-radius:6px;align-items:center;justify-content:space-between;padding:0 18px;font-weight:700;font-size:18px}
+.A .go span{font:800 italic 22px "Barlow Condensed";letter-spacing:.04em}
+.A .alt{margin:10px 20px 0;display:flex;gap:10px}.A .alt div{flex:1;height:46px;border:1px solid var(--l);border-radius:6px;display:grid;place-items:center;font-size:15px;color:var(--m)}
+.A .wk{display:flex;justify-content:space-between;margin:24px 20px 0}
+.A .wk div{text-align:center;width:40px}.A .wk b{display:block;font:700 22px "Barlow Condensed";color:var(--m)}.A .wk small{font-size:11px;color:var(--m)}
+.A .wk .dn b{color:#ECEAE4}.A .wk .dn{box-shadow:inset 0 -3px var(--y)}.A .wk .td b{color:var(--y)}
+.A .tab{position:absolute;left:16px;right:16px;bottom:22px;height:62px;border-radius:31px;background:rgb(34 35 37/.82);backdrop-filter:blur(20px);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--m)}
+.A .tab .on{color:var(--y)}
+/* ===== B 槓片色場 ===== */
+.B{background:#1F5FD6;color:#fff;--m:rgb(255 255 255/.72);--l:rgb(255 255 255/.22)}
+.B .x{font-family:Archivo,sans-serif;font-stretch:125%}
+.B .hd{padding:8px 22px 0;display:flex;justify-content:space-between;align-items:center}
+.B .hd h1{margin:0;font:900 26px Archivo;font-stretch:125%;letter-spacing:-.01em}
+.B .plate{margin:22px auto 0;width:300px;height:300px;border-radius:50%;background:#1A54C2;box-shadow:inset 0 0 0 14px #2A6BE6,inset 0 0 0 16px #1849AE,inset 0 0 0 60px #1D59CC;position:relative;display:grid;place-items:center}
+.B .plate:after{content:"";position:absolute;width:52px;height:52px;border-radius:50%;background:#1F5FD6;box-shadow:inset 0 3px 6px rgb(0 0 0/.35)}
+.B .plate .t{position:absolute;top:66px;font:800 15px Archivo;font-stretch:125%;letter-spacing:.12em}
+.B .plate .n{position:absolute;bottom:62px;font:900 64px/1 Archivo;font-stretch:125%;letter-spacing:-.03em}
+.B .plate .n i{font-style:normal;font-size:26px}
+.B .sub{text-align:center;margin-top:16px;font-size:15px;color:var(--m)}
+.B .sheet{position:absolute;left:0;right:0;bottom:0;height:372px;background:#F4F5F7;color:#0E1626;border-radius:28px 28px 0 0;padding:22px 22px 0}
+.B .sheet h2{margin:0;font:800 30px/1 Archivo;font-stretch:125%;letter-spacing:-.02em}
+.B .sheet p{margin:6px 0 0;color:#4A5568;font-size:15px}
+.B .bt{margin-top:18px;height:58px;border-radius:29px;background:#0E1626;color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px}
+.B .row3{display:flex;justify-content:space-between;margin-top:20px}.B .row3 div small{display:block;font-size:12px;color:#4A5568}.B .row3 b{font:800 26px Archivo;font-stretch:125%}
+.B .tab{position:absolute;left:16px;right:16px;bottom:22px;height:62px;border-radius:31px;background:rgb(255 255 255/.75);backdrop-filter:blur(20px);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:#4A5568;box-shadow:0 6px 20px rgb(0 0 0/.12)}.B .tab .on{color:#1F5FD6;font-weight:700}
+/* ===== C 訓練日誌 ===== */
+.C{background:#EEF0EC;color:#15171A;--r:#D93A26;--m:#5C6058;--l:rgb(21 23 26/.14)}
+.C .sf{font-family:"Noto Serif TC","Songti TC",serif}
+.C .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.C .hd{padding:10px 22px 0}
+.C .hd .d{font:500 13px "IBM Plex Mono";color:var(--m);letter-spacing:.02em}
+.C .hd h1{margin:6px 0 0;font:900 44px/1.08 "Noto Serif TC",serif;letter-spacing:-.01em}
+.C .hd h1 em{font-style:normal;color:var(--r)}
+.C .fig{margin:18px 22px 0;display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:end;border-top:1px solid var(--l);padding-top:16px}
+.C .fig svg{width:150px;height:150px}
+.C .fig .cap2{font-size:14px;color:var(--m);line-height:1.5}.C .fig .cap2 b{display:block;font:700 19px "Noto Serif TC",serif;color:#15171A;margin-bottom:4px}
+.C ol{list-style:none;margin:18px 22px 0;padding:0;border-top:1px solid var(--l)}
+.C li{display:grid;grid-template-columns:28px 1fr auto;padding:11px 0;border-bottom:1px solid var(--l);font-size:15px;align-items:baseline}
+.C li .k{font:500 12px "IBM Plex Mono";color:var(--m)}.C li .v{font:500 14px "IBM Plex Mono"}
+.C .bt{margin:20px 22px 0;height:54px;background:var(--r);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;border-radius:2px}
+.C .rec{margin:16px 22px 0;font:500 13px "IBM Plex Mono";color:var(--m);display:flex;gap:14px}.C .rec b{color:#15171A;font-weight:500}
+.C .tab{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:1px solid var(--l);display:flex;justify-content:space-around;padding-top:12px;font-size:12px;color:var(--m);background:#EEF0EC}.C .tab .on{color:var(--r);font-weight:700}
+</style></head><body>
+
+<div class="col"><div class="cap"><b>A · 重訓室地板</b>深色橡膠地板、粉筆白字、黃色地板漆線。窄體數字。</div>
+<div class="ph A"><div class="sb"><span>18:52</span><span>●●● ▮</span></div>
+ <div class="hd"><h1>Today</h1><span class="d">Wed · Dec 16</span></div>
+ <div class="ring"><svg viewBox="0 0 390 330" fill="none">
+  <path d="M75 285 A140 140 0 1 1 315 285" stroke="rgb(236 234 228/.10)" stroke-width="22"/>
+  <path d="M75 285 A140 140 0 1 1 290 95" stroke="#FFD60A" stroke-width="22"/>
+  <g stroke="rgb(236 234 228/.35)" stroke-width="2">
+   <path d="M60 300l-10 10"/><path d="M330 300l10 10"/>
+  </g></svg>
+  <div class="rv"><div class="mus">胸</div><b class="pct">92<i>%</i></b><div class="st"><b>快恢復好了</b> · 3 天前練過</div></div>
+ </div>
+ <div class="mrow"><span class="on">CHEST</span><span>BACK</span><span>LEGS</span><span>SHLD</span><span>ARMS</span></div>
+ <div class="stats"><div><small>連續週數</small><b>6<em>週</em></b></div><div><small>本週</small><b>2<em>次</em></b></div><div><small>本週總量</small><b>14,820<em>kg</em></b></div></div>
+ <div class="go">從範本開始 <span>START →</span></div>
+ <div class="alt"><div>空白訓練</div><div>補登</div></div>
+ <div class="wk"><div class="dn"><b>14</b><small>一</small></div><div><b>15</b><small>二</small></div><div class="td"><b>16</b><small>三</small></div><div><b>17</b><small>四</small></div><div><b>18</b><small>五</small></div><div><b>19</b><small>六</small></div><div><b>20</b><small>日</small></div></div>
+ <div class="tab"><span class="on">訓練</span><span>紀錄</span><span>範本</span><span>部位</span><span>教練</span></div>
+</div></div>
+
+<div class="col"><div class="cap"><b>B · 20 公斤槓片</b>整片鈷藍色場，畫面主角是一片槓片；寬體字。</div>
+<div class="ph B"><div class="sb"><span>18:52</span><span>●●● ▮</span></div>
+ <div class="hd"><h1>WORKOUT</h1><span style="font-size:14px;color:var(--m)">12/16 週三</span></div>
+ <div class="plate"><span class="t">CHEST · 胸</span><span class="n">92<i>%</i></span></div>
+ <div class="sub">3 天前練過，快恢復好了</div>
+ <div class="sheet"><h2>胸＋三頭</h2><p>上次 12/13 · 5 個動作 · 52 分鐘</p>
+  <div class="bt">開始這份範本</div>
+  <div class="row3"><div><small>連續</small><b>6 週</b></div><div><small>本週</small><b>2 次</b></div><div><small>總量</small><b>14,820</b></div></div>
+ </div>
+ <div class="tab"><span class="on">訓練</span><span>紀錄</span><span>範本</span><span>部位</span><span>教練</span></div>
+</div></div>
+
+<div class="col"><div class="cap"><b>C · 訓練日誌</b>冷灰紙張、明體大標、等寬數字、一個紅色。用 App 自己的動作線稿。</div>
+<div class="ph C"><div class="sb"><span>18:52</span><span>●●● ▮</span></div>
+ <div class="hd"><div class="d">2026-12-16 · WED · 第 6 週</div><h1>今天練<em>胸</em>，<br>它恢復了 92%。</h1></div>
+ <div class="fig"><svg viewBox="0 0 100 100" fill="none" stroke="#15171A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 70h80M22 70v-6h56v6"/><circle cx="30" cy="56" r="5"/><path d="M35 58l30 2 10-2"/><path d="M48 46v-18M72 46v-18M40 28h40"/><path d="M42 28h-4M82 28h-4" stroke-width="5"/></svg>
+  <div class="cap2"><b>槓鈴臥推</b>上次 60 kg × 8 · 3 組<br>建議今天 62.5 kg</div></div>
+ <ol><li><span class="k">01</span>槓鈴臥推<span class="v">4×8</span></li><li><span class="k">02</span>上斜啞鈴臥推<span class="v">3×10</span></li><li><span class="k">03</span>纜繩夾胸<span class="v">3×12</span></li><li><span class="k">04</span>繩索三頭下壓<span class="v">3×12</span></li></ol>
+ <div class="bt">開始：胸＋三頭</div>
+ <div class="rec"><span>連續 <b>6 週</b></span><span>本週 <b>2 次</b></span><span>總量 <b>14,820 kg</b></span></div>
+ <div class="tab"><span class="on">訓練</span><span>紀錄</span><span>範本</span><span>部位</span><span>教練</span></div>
+</div></div>
+</body></html>
