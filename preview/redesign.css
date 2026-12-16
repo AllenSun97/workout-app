@@ -212,3 +212,10 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
   .rd.rd.rd.rd.rd.rd.rd.rd *{animation:none!important}
   .rd.rd.rd.rd.rd.rd.rd.rd :is(.big,.fin,.ib,.tc,.ck,.rrb,.pill,.wk .dy,.sw button,.row,.chips button):active{transform:none}
 }
+
+/* ===== ⑩ 修正：圓弧兩端是平的、沒有光暈；連續週數不要紅字 ===== */
+.rd.rd.rd.rd.rd.rd.rd.rd .ring{--gl:transparent;--gk:0;--hao:0%}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring svg,.rd.rd.rd.rd.rd.rd.rd.rd .ring svg.liq,.rd.rd.rd.rd.rd.rd.rd.rd .ring svg.tube{filter:none!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring .tube .t-body,.rd.rd.rd.rd.rd.rd.rd.rd .ring .liq .l-fill{stroke-linecap:butt!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .kpi b{color:var(--rd-ink)!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .kpi>div:first-child b{color:var(--y-txt)!important}
