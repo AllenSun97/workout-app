@@ -291,7 +291,7 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd .ring::before{content:"";display:block!important;position:absolute;left:0;right:0;top:0;height:22%;background:var(--bib-ink);border-radius:12px 12px 0 0;
   -webkit-mask:radial-gradient(circle at 16px 16px,transparent 0 6px,#000 6.5px),radial-gradient(circle at calc(100% - 16px) 16px,transparent 0 6px,#000 6.5px);-webkit-mask-composite:source-in;mask:radial-gradient(circle at 16px 16px,transparent 0 6px,#000 6.5px) ,radial-gradient(circle at calc(100% - 16px) 16px,transparent 0 6px,#000 6.5px);mask-composite:intersect}
 /* 撕線＋進度：虛線是撕線，黑條是恢復度 */
-.rd.rd.rd.rd.rd.rd.rd.rd .ring::after{content:"";display:block!important;position:absolute;left:12%;right:12%;bottom:9%;height:10px;border-radius:2px;
+.rd.rd.rd.rd.rd.rd.rd.rd .ring::after{content:"";display:block!important;position:absolute;left:15%;right:15%;bottom:9%;height:10px;border-radius:2px;
   background:linear-gradient(90deg,var(--bib-ink) calc(var(--p,100)*1%),rgb(15 16 9/.14) 0)}
 .rd.rd.rd.rd.rd.rd.rd.rd .slide[data-lvl=low] .ring::after{background:linear-gradient(90deg,#D7261E calc(var(--p,100)*1%),rgb(15 16 9/.14) 0)}
 .rd.rd.rd.rd.rd.rd.rd.rd .dial .rt{inset:0;justify-content:center;align-content:start;padding-top:0;gap:0}
@@ -317,8 +317,8 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd .nudge svg{color:var(--rd-ink)}
 /* 一星期：每天像一張小號碼布，練過的是黑底螢光字 */
 .rd.rd.rd.rd.rd.rd.rd.rd .wk .dy{border-radius:6px;font:900 24px var(--disp);background:var(--rd-up);color:var(--rd-ink);box-shadow:none}
-.rd.rd.rd.rd.rd.rd.rd.rd .wk .dy.on{background:var(--rd-ink);color:var(--y)}
-.rd.rd.rd.rd.rd.rd.rd.rd .wk .dy.on svg{color:var(--y)}
+.rd.rd.rd.rd.rd.rd.rd.rd #main .wk .dy.on,.rd.rd.rd.rd.rd.rd.rd.rd .wk .dy.on{background:var(--rd-ink);color:var(--y)}
+.rd.rd.rd.rd.rd.rd.rd.rd #main .wk .dy.on svg,.rd.rd.rd.rd.rd.rd.rd.rd .wk .dy.on svg{color:var(--y)}
 .rd.rd.rd.rd.rd.rd.rd.rd .wk .dy.today{box-shadow:inset 0 0 0 2.5px var(--rd-ink)}
 .rd.rd.rd.rd.rd.rd.rd.rd .wk small{color:var(--rd-ink)}
 .rd.rd.rd.rd.rd.rd.rd.rd .tc{background:var(--rd-up);box-shadow:none}
