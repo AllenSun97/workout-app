@@ -253,4 +253,11 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
 .rd.rd.rd.rd.rd.rd.rd.rd .seg>.segg::before,.rd.rd.rd.rd.rd.rd.rd.rd .seg>.segg::after{display:none}
 .rd.rd.rd.rd.rd.rd.rd.rd .addb,.rd.rd.rd.rd.rd.rd.rd.rd .h2 button,.rd.rd.rd.rd.rd.rd.rd.rd .qs button{border-radius:6px;box-shadow:none}
 .rd.rd.rd.rd.rd.rd.rd.rd .addb{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rd-line);color:var(--rd-ink)}
-.rd.rd.rd.rd.rd.rd.rd.rd .mini b,.rd.rd.rd.rd.rd.rd.rd.rd .mini strong{font-family:var(--disp);color:var(--y)}
+
+/* ===== ⑭ 底部「訓練中」小條：白天也是深色條，字要亮 ===== */
+.rd.rd.rd.rd.rd.rd.rd.rd .mini .t b{color:#EEECE6}
+.rd.rd.rd.rd.rd.rd.rd.rd .mini .t span,.rd.rd.rd.rd.rd.rd.rd.rd .mini .cw small{color:rgb(238 236 230/.6)}
+.rd.rd.rd.rd.rd.rd.rd.rd .mini .cw .c{font:800 28px var(--disp);color:var(--y)}
+.rd.rd.rd.rd.rd.rd.rd.rd .mini .cw .c.over{color:#FF6B45}
+.rd.rd.rd.rd.rd.rd.rd.rd .mini .thumb{background:rgb(238 236 230/.1);border-radius:6px}
+.rd.rd.rd.rd.rd.rd.rd.rd .restbar .tg,.rd.rd.rd.rd.rd.rd.rd.rd .restbar small{color:rgb(238 236 230/.6)}
