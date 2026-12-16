@@ -14,7 +14,7 @@
    ========================================================= */
 (function(){
 'use strict';
-var WORLD='bell',BASE='sounds/'+WORLD+'/',TAKES=4,VOL=.4;
+var WORLD='ceramic',BASE='sounds/'+WORLD+'/',TAKES=4,VOL=.4;
 var MOMENTS=['tap','toggle','send','success','error','notify'];
 var MUTE_KEY='sound:muted';
 var ctx=null,master=null,buf={},last={},loading=null;
@@ -100,6 +100,7 @@ function decorate(){
   document.querySelectorAll('.slide[data-p]').forEach(function(s){
     var p=+s.getAttribute('data-p');var l=p>=100?'ok':p>=60?'mid':'low';
     if(s.getAttribute('data-lvl')!==l)s.setAttribute('data-lvl',l);
+    if(s.style.getPropertyValue('--p')!==String(p))s.style.setProperty('--p',String(p)); /* F 版號碼布下面那條進度用 */
   });
   /* 首頁加喇叭鈕 */
   var top=document.querySelector('.top.home');
