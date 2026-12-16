@@ -284,7 +284,9 @@ html.rd.rd.rd.rd.rd.rd.rd.rd,.rd.rd.rd.rd.rd.rd.rd.rd body{background:var(--rd-b
   radial-gradient(circle at calc(100% - 16px) calc(100% - 16px),var(--rd-bg) 0 5px,rgb(0 0 0/.25) 5.5px 6.5px,transparent 7px),
   var(--bib)!important;
   box-shadow:0 1px 0 rgb(0 0 0/.08),0 18px 30px -18px rgb(0 0 0/.45)!important}
-.rd.rd.rd.rd.rd.rd.rd.rd .ring .tube,.rd.rd.rd.rd.rd.rd.rd.rd .ring .liq,.rd.rd.rd.rd.rd.rd.rd.rd .rfix{display:none!important}
+.rd.rd.rd.rd.rd.rd.rd.rd .ring .tube,.rd.rd.rd.rd.rd.rd.rd.rd .ring .liq{display:none!important}
+/* 固定的那個圓環留著（App 拿它量大小），只是看不見 */
+.rd.rd.rd.rd.rd.rd.rd.rd .rfix{visibility:hidden;background:none!important;box-shadow:none!important}
 /* 圓環版會用圓形遮罩把旁邊的部位藏起來；號碼布是長方形，改成整張滑過去 */
 .rd.rd.rd.rd.rd.rd.rd.rd .dial{margin-top:16px}
 .rd.rd.rd.rd.rd.rd.rd.rd .dial .car{-webkit-mask-image:none;mask-image:none}
