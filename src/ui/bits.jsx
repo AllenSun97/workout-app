@@ -1,0 +1,41 @@
+import { Fragment } from 'react'
+/* 共用的小元件：圖示、縮圖、肌肉圖 */
+import { MC } from '../core/data.js'
+import { BSKIP, M2S, S2M } from '../core/lib.js'
+import { artSvg, getBody } from '../core/assets.js'
+
+export const Ic = ({ n, c = 'i' }) => <svg className={c}><use href={'#i-' + n} /></svg>
+/* 給命令式的小工具（休息時間轉盤）用的字串版 */
+export const icStr = (n, c = 'i') => `<svg class="${c}"><use href="#i-${n}"/></svg>`
+
+/* 插圖是自己 art.json 裡的 SVG 字串，用 innerHTML 放進去 */
+export const Svg = ({ html, className, ...rest }) => <div className={className} {...rest} dangerouslySetInnerHTML={{ __html: html }} />
+
+export function Thumb({ e }) {
+  const a = artSvg(e.id, 1, true)
+  if (a) return <Svg className="thumb art" aria-hidden="true" html={a} />
+  return <div className="thumb"><Ic n={e.eq} /><i style={{ background: MC[e.p[0]] || '#999' }} /></div>
+}
+
+/* 身體圖：pc(區塊) 回傳 [class, 點擊用的肌群] */
+function BodyMap({ side, pc }) {
+  const BODY = getBody()
+  if (!BODY) return null
+  const f = side === 'f', d = BODY[f ? 'front' : 'back']
+  return (
+    <svg className="bm" viewBox={f ? '0 0 724 1448' : '724 0 724 1448'} aria-hidden="true">
+      <path className="ol" d={BODY.outline[f ? 0 : 1]} />
+      {d.map((q, qi) => { const [c, m] = pc(q); return q.d.map((x, xi) => <path key={qi + '-' + xi} d={x} className={c || undefined} {...(m ? { 'data-act': 'mus', 'data-m': m } : {})} />) })}
+    </svg>
+  )
+}
+export function BodySvg({ side, cls, tap }) {
+  return <BodyMap side={side} pc={(q) => { const m = S2M[side][q.s]; return [BSKIP.has(q.s) ? 'k' : (m && cls(m)) || '', tap && m ? m : null] }} />
+}
+export function ExBody({ e, side }) {
+  const sl = (ms) => new Set(ms.flatMap((m) => (M2S[m] && M2S[m][side]) || []))
+  const P = sl(e.p), Q = sl(e.s)
+  return <BodyMap side={side} pc={(q) => [BSKIP.has(q.s) ? 'k' : P.has(q.s) ? 'p' : Q.has(q.s) ? 's' : '', null]} />
+}
+/* 「 · 」分隔、每段不斷行 */
+export const Nw = ({ parts, sep = ' ·' }) => parts.map((x, i, a) => <Fragment key={i}>{i ? ' ' : ''}<em className="nw">{x}{i < a.length - 1 ? sep : ''}</em></Fragment>)
