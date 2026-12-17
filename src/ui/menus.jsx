@@ -13,6 +13,7 @@ import {
 } from '@/components/liquid-glass/glass-menu'
 import { useLayoutEffect, useRef } from 'react'
 import { S, UI } from '../core/state.js'
+import { navigate } from '../core/nav.js'
 import { byLast, exById, isoD, k2iso, tplsUsed } from '../core/lib.js'
 import { exMenuPick, lplusPick, sugAdd, wMenuPick } from '../core/actions.js'
 import { Ic } from './bits.jsx'
@@ -71,7 +72,7 @@ export function PlusMenu({ today }) {
                   <GlassMenuSeparator />
                   <GlassMenuItem
                     onSelect={() => {
-                      location.hash = 'plans'
+                      navigate('plans')
                     }}
                   >
                     看全部範本
@@ -81,7 +82,7 @@ export function PlusMenu({ today }) {
             ) : (
               <GlassMenuItem
                 onSelect={() => {
-                  location.hash = 'plans'
+                  navigate('plans')
                 }}
               >
                 <Ic n="tpl" />

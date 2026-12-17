@@ -1,4 +1,5 @@
 /* 整個 App 的外框：標題列、頁面、分頁列、迷你播放器、休息計時條、表單、對話框、提示 */
+import { navigate } from '../core/nav.js'
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { GlassToaster, GlassToast, toast as gToast } from '@/components/liquid-glass/glass-toast'
 import {
@@ -105,7 +106,7 @@ export default function App() {
       if (b.classList.contains('slide') && !onRing(b, ev)) return
       if (b.dataset.go) {
         if (b.dataset.bm) UI.bm = b.dataset.bm
-        location.hash = b.dataset.go
+        navigate(b.dataset.go)
         return
       }
       const f = A[b.dataset.act]

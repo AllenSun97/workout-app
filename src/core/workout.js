@@ -1,4 +1,5 @@
 import { esc, nextRow, planRest } from './data.js'
+import { navigate } from './nav.js'
 import { S, ST, UI, afterRender, ask, dismissToasts, openSheet, render, toast } from './state.js'
 import { BWC, bestOf, canE1, e1rm, exById, fmtKg, fmtVol, mmss, newEx, uid, vol } from './lib.js'
 import { saveActive, saveProfile, saveWorkout } from './storage.js'
@@ -47,7 +48,7 @@ export async function start(name, ex, tpl) {
       ['取消'],
     ])
     if (c === 0) {
-      location.hash = 'workout'
+      navigate('workout')
       return
     }
     if (c !== 1) return
@@ -63,7 +64,7 @@ export async function start(name, ex, tpl) {
   saveActive(true)
   ST.length = 0
   if (location.hash === '#workout') render()
-  else location.hash = 'workout'
+  else navigate('workout')
 }
 /* 打勾鈕（d3motion-pro：選取時用 pop 520／16、狀態切換要 crossfade 不要瞬間換色）：打勾後整個畫面會重畫，新的按鈕和同一列的輸入框先從舊顏色淡到新顏色（200ms，soft 曲線），再用 pop 彈簧從按下的大小（.88）彈回 1，稍微超過一點再停。減少動態時只淡入淡出 */
 /* 12/15 Allen：動畫都不明顯。打勾的圓從 .55 彈到約 1.2 再落回 1（原本從 .88 開始，只有 3% 看不出來） */
@@ -166,7 +167,7 @@ export async function finish() {
     if (c === 1) {
       S.active = null
       saveActive(true)
-      location.hash = 'train'
+      navigate('train')
     }
     return
   }
@@ -232,7 +233,7 @@ export async function finish() {
     dismissToasts()
     openSheet(() => shWorkout(w.id, true))
   }
-  location.hash = 'train'
+  navigate('train')
 }
 export function tplFromW(w) {
   const t = {

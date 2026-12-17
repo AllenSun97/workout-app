@@ -1,4 +1,5 @@
 import { S, ST, UI, afterRender, ask, openSheet, render, toast } from './state.js'
+import { navigate } from './nav.js'
 import { shLib } from '../sheets/exercise-library.jsx'
 import { keepRest, start, tplFromW } from './workout.js'
 import { exById, uid } from './lib.js'
@@ -138,7 +139,7 @@ export async function wMenuPick(c) {
   ) {
     S.active = null
     saveActive(true)
-    location.hash = 'train'
+    navigate('train')
   }
 }
 export function sugAdd(eid, tid) {
