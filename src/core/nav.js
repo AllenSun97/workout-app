@@ -88,6 +88,12 @@ export function initNav() {
       sync()
       return
     }
+    if (APP) {
+      /* 主畫面版：任何系統的上一頁／下一頁（含從右邊緣往左滑的「往前」）都不換頁；推一層新的，順便清掉前面留下的「往前」記錄 */
+      history.pushState({ d: 1 }, '', '#' + last)
+      hd = 1
+      return
+    }
     const td = e.state && typeof e.state.d === 'number' ? e.state.d : 0
     if (td < 1) {
       /* 退到擋板了（在主頁往回滑）：推回原本那頁，畫面不動 */
@@ -145,6 +151,22 @@ export function initNav() {
       { passive: true },
     )
     document.addEventListener('touchcancel', () => (t = null), { passive: true })
+    /* 右邊緣往左滑（系統的「往前」手勢）：能擋就擋 */
+    let rt = false
+    document.addEventListener(
+      'touchstart',
+      e => {
+        rt = e.touches.length === 1 && e.touches[0].clientX >= innerWidth - 24
+      },
+      { passive: true },
+    )
+    document.addEventListener(
+      'touchmove',
+      e => {
+        if (rt && e.cancelable) e.preventDefault()
+      },
+      { passive: false },
+    )
   }
   subscribe(sync)
   sync()
