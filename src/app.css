@@ -186,36 +186,21 @@ nav.tabs > div[data-glass-moving] .tabhl {
   display: none;
 }
 
-/* 範本下拉選單（GlassSelect）：套件的標籤藏起來只給讀屏 */
-.gsel > :first-child:not(button) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.gsel {
-  gap: 0 !important;
-  min-width: 0;
-}
-/* 部位頁「加入範本」：GlassSelect 原本固定 48px 高，太大；壓成 32px（12/17 Allen：select 壓小） */
-.gsel-add {
+/* 部位頁「加入範本」：小尺寸的玻璃按鈕（原本 GlassSelect 固定 48px 高、150px 寬，太大） */
+.gm.gm-add {
   width: auto !important;
-  flex: none;
-}
-.gsel-add > button {
   height: 32px !important;
-  min-height: 0 !important;
-  min-width: 124px !important; /* 展開的清單跟按鈕同寬，太窄範本名稱會被截成「背＋…」 */
+  min-width: 0 !important;
   padding: 0 12px !important;
   gap: 4px !important;
+  flex: none;
   font-size: 13px !important;
+  font-weight: 500 !important;
 }
-.gsel-add > button > canvas {
-  opacity: 0.5; /* 引擎把陰影畫在畫布裡、沒有參數可調，整張畫布淡一點，陰影就跟著淡（Allen：陰影太明顯） */
+.gm-add > canvas {
+  opacity: 0.5; /* 陰影畫在引擎的畫布裡沒有參數可調，整張淡一點（Allen：陰影太明顯） */
 }
-.gsel-add > button svg {
+.gm-add svg {
   width: 14px !important;
   height: 14px !important;
 }
