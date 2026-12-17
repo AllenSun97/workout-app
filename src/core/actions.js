@@ -269,12 +269,10 @@ export const A = {
     const t = curTpl(),
       x = t.ex[+d.i]
     if (t.sample) return
-    const n0 = x.sets.length
     if (+d.d > 0) {
       const l = x.sets[x.sets.length - 1] || { r: 10, kg: '' }
       x.sets.push({ r: l.r, kg: l.kg })
     } else if (x.sets.length > 1) x.sets.pop()
-    const n1 = x.sets.length
     saveProfile()
     render()
   },
