@@ -1,48 +1,23 @@
 /* React 版另外加的樣式 */
 
-/* 分頁列：Liquid Glass 鏡片在分頁之間滑動；停下來時，選中的分頁底下是原本那塊淡綠玻璃膠囊 */
-nav.tabs .tabhl {
-  z-index: -1;
-  border-radius: 999px;
-  pointer-events: none;
-  transition: opacity 0.2s;
-  background:
-    linear-gradient(
-      180deg,
-      light-dark(rgb(31 122 85/0.2), rgb(120 230 170/0.24)),
-      light-dark(rgb(31 122 85/0.11), rgb(120 230 170/0.11))
-    ),
-    light-dark(#fbfdfc, #2b2c2e);
-  box-shadow:
-    inset 0 0 0 1px light-dark(rgb(31 122 85/0.34), rgb(143 227 180/0.36)),
-    inset 0 1px 0 light-dark(rgb(255 255 255/0.85), rgb(255 255 255/0.18)),
-    0 5px 12px -6px light-dark(rgb(31 122 85/0.45), rgb(0 0 0/0.55));
-}
-/* 選到的分頁：綠色、字重 600、實心圖示（鏡片移動中，套件會暫時把它當成沒選到） */
-:root:root:root:root nav.tabs > div > a.on {
+/* 分頁列：Liquid Glass 鏡片在分頁之間滑動，選中的分頁只用綠字＋實心圖示，不加綠底（12/17 Allen：綠底在最後才出現，像多切換一次）。
+   按下去就馬上變成選中的樣子，鏡片移動時也保持，不會在最後再變一次 */
+:root:root:root:root nav.tabs > div > a.on,
+:root:root:root:root nav.tabs > div[data-glass-traveling] > a.on {
   color: var(--navsel);
   font-weight: 600;
 }
-:root:root:root:root nav.tabs > div > a.on .ic .f {
+:root:root:root:root nav.tabs > div > a.on .ic .f,
+:root:root:root:root nav.tabs > div[data-glass-traveling] > a.on .ic .f {
   display: block;
   opacity: 1;
   transform: none;
   filter: none;
 }
-:root:root:root:root nav.tabs > div > a.on .ic .o {
+:root:root:root:root nav.tabs > div > a.on .ic .o,
+:root:root:root:root nav.tabs > div[data-glass-traveling] > a.on .ic .o {
   opacity: 0;
   display: none;
-}
-:root:root:root:root nav.tabs > div[data-glass-traveling] > a.on {
-  color: var(--navn);
-  font-weight: 400;
-}
-:root:root:root:root nav.tabs > div[data-glass-traveling] > a.on .ic .f {
-  display: none;
-}
-:root:root:root:root nav.tabs > div[data-glass-traveling] > a.on .ic .o {
-  opacity: 1;
-  display: block;
 }
 
 /* 部位頁的「訓練量／恢復」：Liquid Glass 分段控制，撐滿整排、兩格等寬，高度和字跟原本一樣 */
@@ -165,9 +140,17 @@ nav.tabs .tabhl {
   display: none;
 }
 
-/* 首頁圓環中間的玻璃圓鏡：邊緣壓在圓弧內半邊，玻璃把下面的彩色圓弧折彎、提亮 */
-.ring .rglass {
-  position: absolute !important;
-  inset: 9% !important;
-  pointer-events: none;
+/* 部位頁「加入範本」：平的膠囊，按鈕裡的玻璃錨點只負責讓選單的玻璃長出來，不畫在按鈕上 */
+.addb[data-glass-host] {
+  position: relative;
+  isolation: isolate;
+}
+.addb[data-glass-host] > canvas {
+  opacity: 0 !important;
+}
+.addb[data-glass-host][data-glass-ready] {
+  background: var(--tintbg) !important; /* 套件會把玻璃按鈕的底清掉，這裡要留著平的淡色底 */
+}
+.addb[data-glass-host][aria-expanded='true'] {
+  background: transparent !important; /* 選單打開時按鈕「變成」選單（套件的做法），不留一個空的淡色膠囊 */
 }

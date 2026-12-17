@@ -11,6 +11,8 @@ import {
   GlassMenuSubTrigger,
   GlassMenuTrigger,
 } from '@/components/liquid-glass/glass-menu'
+import { useContext } from 'react'
+import { GlassPopupAnchor, GlassPopupContext } from '@/components/liquid-glass/glass-popup'
 import { S, UI } from '../core/state.js'
 import { byLast, exById, isoD, k2iso, tplsUsed } from '../core/lib.js'
 import { exMenuPick, lplusPick, sugAdd, wMenuPick } from '../core/actions.js'
@@ -154,17 +156,27 @@ export function WMenu() {
   )
 }
 
+/* 平的「加入範本」膠囊，但裡面仍放玻璃錨點：選單的玻璃要從按鈕「長」出來，
+   少了錨點選單會整片透明、看起來像沒打開（12/17 Allen 回報）。按鈕自己的玻璃用 CSS 藏起來，保持平的樣子 */
+function AddbTrigger() {
+  const popup = useContext(GlassPopupContext)
+  return (
+    <GlassMenuTrigger asChild>
+      <button type="button" className="addb" data-glass-host="">
+        {popup ? <GlassPopupAnchor popup={popup} /> : null}
+        <span>加入範本</span>
+      </button>
+    </GlassMenuTrigger>
+  )
+}
+
 /* 部位頁建議動作的「加入範本」 */
 export function SugAddMenu({ e }) {
   const ts = S.profile.tpls.filter(t => !t.sample).sort(byLast)
   return (
     <GlassMenu>
       {/* 平的淡色膠囊（跟原本一樣），不用玻璃按鈕：卡片裡一排凸起的玻璃膠囊太搶眼 */}
-      <GlassMenuTrigger asChild>
-        <button type="button" className="addb">
-          加入範本
-        </button>
-      </GlassMenuTrigger>
+      <AddbTrigger />
       <GlassMenuContent align="end">
         <Title>把「{e.n}」加入…</Title>
         {ts.map(t => (

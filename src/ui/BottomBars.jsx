@@ -118,13 +118,6 @@ export function Tabs({ r }) {
             aria-current={k === cur ? 'page' : undefined}
             className={k === cur ? 'on' : undefined}
           >
-            {k === cur ? (
-              <span
-                aria-hidden="true"
-                data-glass-highlight=""
-                className="tabhl absolute inset-0 [[data-glass-traveling]_&]:opacity-0"
-              />
-            ) : null}
             <span className="ic" aria-hidden="true">
               <IcIn n={n + '-o'} c="i o" />
               <IcIn n={n + '-f'} c="i f" />
