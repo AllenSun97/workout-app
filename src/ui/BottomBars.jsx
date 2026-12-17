@@ -4,7 +4,7 @@ import { GlassLens } from '@/components/liquid-glass/glass-lens'
 import { S, route } from '../core/state.js'
 import { curEx } from '../core/analysis.js'
 import { RM, bestSet, exById, fmtSet, lastOf, mmss } from '../core/lib.js'
-import { Ic, Thumb } from './bits.jsx'
+import { Ic, IcIn, Thumb } from './bits.jsx'
 import { useNow } from './hooks.js'
 import { Odo } from './motion/odo.jsx'
 const TABS = [
@@ -99,9 +99,14 @@ export function RestBar({ r, enter }) {
 /* ---------- 分頁列：Liquid Glass 鏡片在分頁之間滑動 ---------- */
 export function Tabs({ r }) {
   const cur = r === 'workout' ? null : r
+  /* 鏡片自己的 WebGL 畫布不要被別的玻璃拍進去：別的玻璃讀它時要等顯示卡畫完，換頁會卡一下 */
+  const host = useRef(null)
+  useLayoutEffect(() => {
+    host.current?.querySelector(':scope > canvas')?.setAttribute('data-glass-skip', '')
+  })
   return (
     <nav className="tabs" aria-label="主選單">
-      <div role="tablist" data-glass-host="" className="relative isolate">
+      <div ref={host} role="tablist" data-glass-host="" className="relative isolate">
         <GlassLens value={cur} />
         {TABS.map(([k, n, t]) => (
           <a
@@ -117,12 +122,12 @@ export function Tabs({ r }) {
               <span
                 aria-hidden="true"
                 data-glass-highlight=""
-                className="tabhl absolute inset-0 [[data-glass-moving]_&]:opacity-0"
+                className="tabhl absolute inset-0 [[data-glass-traveling]_&]:opacity-0"
               />
             ) : null}
             <span className="ic" aria-hidden="true">
-              <Ic n={n + '-o'} c="i o" />
-              <Ic n={n + '-f'} c="i f" />
+              <IcIn n={n + '-o'} c="i o" />
+              <IcIn n={n + '-f'} c="i f" />
             </span>
             {t}
           </a>

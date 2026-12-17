@@ -31,6 +31,7 @@ nav.tabs .tabhl {
 }
 :root:root:root:root nav.tabs > div > a.on .ic .o {
   opacity: 0;
+  display: none;
 }
 :root:root:root:root nav.tabs > div[data-glass-traveling] > a.on {
   color: var(--navn);
@@ -41,6 +42,7 @@ nav.tabs .tabhl {
 }
 :root:root:root:root nav.tabs > div[data-glass-traveling] > a.on .ic .o {
   opacity: 1;
+  display: block;
 }
 
 /* 部位頁的「訓練量／恢復」：Liquid Glass 分段控制，撐滿整排、兩格等寬，高度和字跟原本一樣 */
@@ -142,4 +144,30 @@ nav.tabs .tabhl {
 .gm:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent) !important;
   outline-offset: 2px !important;
+}
+
+/* ＋選單「從範本開始」：範本清單最多露 4 項半，其他在清單裡往下滑 */
+.tplsc {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(4.5 * var(--tplrow, 40px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 6px;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+}
+.tplsc > * {
+  flex-shrink: 0;
+}
+.tplsc::-webkit-scrollbar {
+  display: none;
+}
+
+/* 首頁圓環中間的玻璃圓鏡：邊緣壓在圓弧內半邊，玻璃把下面的彩色圓弧折彎、提亮 */
+.ring .rglass {
+  position: absolute !important;
+  inset: 9% !important;
+  pointer-events: none;
 }

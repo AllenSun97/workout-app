@@ -59,11 +59,14 @@ export function PlusMenu({ today }) {
                   從範本開始
                 </GlassMenuSubTrigger>
                 <GlassMenuSubContent>
-                  {tp.map(t => (
-                    <GlassMenuItem key={t.id} onSelect={() => lplusPick(t.id)}>
-                      {t.name}
-                    </GlassMenuItem>
-                  ))}
+                  {/* 範本多的時候只露 4 項半，其他往下滑（露半項讓人知道還有） */}
+                  <div className="tplsc">
+                    {tp.map(t => (
+                      <GlassMenuItem key={t.id} onSelect={() => lplusPick(t.id)}>
+                        {t.name}
+                      </GlassMenuItem>
+                    ))}
+                  </div>
                   <GlassMenuSeparator />
                   <GlassMenuItem
                     onSelect={() => {
@@ -156,8 +159,11 @@ export function SugAddMenu({ e }) {
   const ts = S.profile.tpls.filter(t => !t.sample).sort(byLast)
   return (
     <GlassMenu>
-      <GlassMenuTrigger className="addb gma h-9! min-h-9! px-3.5! text-sm! bg-(--tintbg)! text-(--blue)! border-0!">
-        加入範本
+      {/* 平的淡色膠囊（跟原本一樣），不用玻璃按鈕：卡片裡一排凸起的玻璃膠囊太搶眼 */}
+      <GlassMenuTrigger asChild>
+        <button type="button" className="addb">
+          加入範本
+        </button>
       </GlassMenuTrigger>
       <GlassMenuContent align="end">
         <Title>把「{e.n}」加入…</Title>

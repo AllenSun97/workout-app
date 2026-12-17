@@ -5,6 +5,7 @@ import { M, MK } from '../core/data.js'
 import { ARC, ARCR, HL, RG, TW, deficits, recovery, streak, weekStart } from '../core/analysis.js'
 import { WD, byLast, dk, exById, fmtD, fmtVol, nSets, vol } from '../core/lib.js'
 import { Ic, Thumb } from '../ui/bits.jsx'
+import { GlassCard } from '@/components/liquid-glass'
 import { PlusMenu } from '../ui/menus.jsx'
 
 export function tMus(t) {
@@ -44,6 +45,9 @@ const Fade = ({ id, g, mid = 1 }) => (
 )
 const gAttr = h => Object.fromEntries([...h.g.matchAll(/(\w+)="([^"]+)"/g)].map(m => [m[1], m[2]]))
 
+/* 圓環中間玻璃圓鏡的光學：折射減弱、只彎邊緣，圓弧穿過玻璃還看得清楚 */
+const RING_GLASS = { bendDepth: 0.25, refraction: 0.5 }
+
 /* 固定在畫面上的那個圓環：滑動部位時只換顏色和長度，有過渡動畫 */
 function RingSvgs({ k, p }) {
   const [c0, c1] = RG(p),
@@ -62,17 +66,19 @@ function RingSvgs({ k, p }) {
           <Fade id={'hg-' + k} g={gAttr(h1)} />
           <Fade id={'hi-' + k} g={gAttr(h2)} />
         </defs>
-        <path className="t-body" d={ARC} pathLength="100" style={{ strokeWidth: TW + 'px' }} />
+        <path className="t-body" d={ARC} pathLength="100" fill="none" stroke="rgb(20 40 30/0.07)" strokeWidth={TW} strokeLinecap="round" style={{ strokeWidth: TW + 'px' }} />
         <path
           className="t-rim"
           d={ARC}
+          fill="none"
           style={{ strokeWidth: TW + 2 + 'px' }}
           mask={`url(#tm-${k})`}
         />
-        <path className="t-hi" d={h1.d} style={{ stroke: `url(#hg-${k})` }} />
-        <path className="t-hi2" d={h2.d} style={{ stroke: `url(#hi-${k})` }} />
+        <path className="t-hi" d={h1.d} fill="none" strokeWidth="1.5" style={{ stroke: `url(#hg-${k})` }} />
+        <path className="t-hi2" d={h2.d} fill="none" strokeWidth="1.2" style={{ stroke: `url(#hi-${k})` }} />
       </svg>
-      <svg className="liq" viewBox="0 0 200 200" aria-hidden="true">
+      {/* color 不會畫出來（線條都用漸層）；跟著百分比變，玻璃才會重拍這個圓弧 */}
+      <svg className="liq" viewBox="0 0 200 200" aria-hidden="true" style={{ color: `rgb(${Math.round(p * 2) % 256} 0 0)` }}>
         <defs>
           <linearGradient id={'rg-' + k} x1="0" y1="1" x2="1" y2="0">
             <stop offset="0" stopColor={c0} />
@@ -83,18 +89,23 @@ function RingSvgs({ k, p }) {
         <path
           className="l-fill"
           d={ARC}
+          fill="none"
+          strokeWidth="21"
+          strokeLinecap="round"
           pathLength="100"
           style={{ stroke: `url(#rg-${k})`, strokeDasharray: `${Math.max(p, 0.001)} 200` }}
         />
         <path
           className="l-body"
           d={ARCR(86.5)}
+          fill="none"
           pathLength="100"
           style={{ strokeDasharray: `${Math.max(p - 1.5, 0)} 200`, strokeDashoffset: -0.8 }}
         />
         <path
           className="l-spec"
           d={h3.d}
+          fill="none"
           pathLength="100"
           style={{ stroke: `url(#lg-${k})`, strokeDasharray: `${v} 200` }}
         />
@@ -111,19 +122,30 @@ function Dial({ list }) {
     const c = car.current
     if (!c) return
     const on = () => {
+      if (!c.clientWidth) return /* 分頁藏起來時寬度是 0，除下去會得到 NaN */
       const i = Math.round(c.scrollLeft / c.clientWidth)
       setCi(v => (v === i ? v : i))
     }
     c.addEventListener('scroll', on, { passive: true })
     return () => c.removeEventListener('scroll', on)
   }, [])
-  const i = Math.min(ci, list.length - 1),
+  const i = Math.min(Math.max(0, ci || 0), list.length - 1),
     cur = list[i],
     [c0, c1] = RG(cur.pct)
   const nt = first.current
   useEffect(() => {
     first.current = false
   }, [])
+  /* 換部位時圓弧會變：叫玻璃重拍，動畫（0.7 秒）結束再拍一次 */
+  const glass = useRef(null)
+  useEffect(() => {
+    const g = glass.current
+    if (!g) return
+    const poke = () => g.dispatchEvent(new Event('glass-measure'))
+    poke()
+    const t = setTimeout(poke, 800)
+    return () => clearTimeout(t)
+  }, [cur.k, cur.pct])
   return (
     <div className="dial">
       <div
@@ -132,8 +154,10 @@ function Dial({ list }) {
         style={{ '--rc0': c0, '--rc1': c1 }}
       >
         <RingSvgs k="fx" p={cur.pct} />
+        {/* 圓環中間一片透明的 Liquid Glass 圓鏡：邊緣壓在圓弧內側，把彩色的圓弧折彎（套件沒有環狀的玻璃） */}
+        <GlassCard ref={glass} className="rglass rounded-full" blur={0} tint={0.12} optics={RING_GLASS} />
       </div>
-      <div className="car" id="car" ref={car}>
+      <div className="car" id="car" ref={car} data-glass-skip="">
         {list.map(o => (
           <div className="slide" data-go="recovery" data-bm="rec" data-p={o.pct} key={o.k}>
             <div className="ring gh" style={{ '--gl': RG(o.pct)[0] }}>

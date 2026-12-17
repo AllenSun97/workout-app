@@ -9,6 +9,21 @@ export const Ic = ({ n, c = 'i' }) => (
     <use href={'#i-' + n} />
   </svg>
 )
+/* 把圖示畫成內嵌 SVG（不用 <use>）：分頁列的 Liquid Glass 鏡片會拍下 SVG 再畫進玻璃裡，
+   <use> 指到的圖示在拍下的圖裡是空的，鏡片經過時圖示就不見了 */
+const symCache = {}
+const sym = n => {
+  if (!(n in symCache)) {
+    const s = typeof document !== 'undefined' && document.getElementById('i-' + n)
+    symCache[n] = s ? { vb: s.getAttribute('viewBox'), html: s.innerHTML } : null
+  }
+  return symCache[n]
+}
+export const IcIn = ({ n, c = 'i' }) => {
+  const s = sym(n)
+  if (!s) return <Ic n={n} c={c} />
+  return <svg className={c} aria-hidden="true" viewBox={s.vb} dangerouslySetInnerHTML={{ __html: s.html }} />
+}
 /* 給命令式的小工具（休息時間轉盤）用的字串版 */
 export const icStr = (n, c = 'i') =>
   `<svg class="${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`
