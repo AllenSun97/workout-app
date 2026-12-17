@@ -46,7 +46,7 @@ export const MC = {
   add: '#2fb36b',
   calves: '#2fb36b',
 }
-export const EQ = { db: '啞鈴', bb: '槓鈴', cable: '纜繩', mach: '機械', bw: '徒手', kb: '壺鈴' }
+export const EQ = { db: '啞鈴', bb: '槓鈴', cable: '纜繩', mach: '機械', bw: '徒手', kb: '壺鈴', band: '彈力帶' }
 /* 運動資料庫的部位分組：依主要肌群篩選 */
 export const PART = {
   chest: ['胸', ['chest']],
@@ -373,6 +373,19 @@ export const LIB = [
   ['sidebend', '啞鈴側彎', 'Dumbbell Side Bend', 'db', 'abs', '', 'a'],
   ['burpee', '波比跳', 'Burpee', 'bw', 'quads chest', 'glutes fdelt triceps abs', 'c'],
   ['ropes', '戰繩', 'Battle Ropes', 'bw', 'fdelt', 'abs forearm', 'cs'],
+  ['decline-chest-press', '下斜胸推', 'Decline Chest Press', 'mach', 'chest', 'triceps fdelt', 'c'],
+  ['decline-dumbbell-fly', '下斜啞鈴飛鳥', 'Decline Dumbbell Fly', 'db', 'chest', '', 'i'],
+  ['banded-crossover', '彈力帶夾胸', 'Banded Crossover', 'band', 'chest', 'fdelt', 'i'],
+  ['weighted-dip', '負重撐體', 'Weighted Dip', 'bw', 'chest triceps', 'fdelt', 'C'],
+  ['assisted-chin-up', '輔助反手引體向上', 'Assisted Chin-up', 'mach', 'lats', 'biceps traps', 'i'],
+  ['incline-dumbbell-shoulder-press', '上斜啞鈴肩推', 'Incline Dumbbell Shoulder Press', 'db', 'fdelt', 'triceps chest sdelt', 'c'],
+  ['reverse-fly', '啞鈴反向飛鳥', 'Reverse Fly', 'db', 'rdelt', 'traps', 'i'],
+  ['dumbbell-rear-delt-row', '啞鈴後束划船', 'Dumbbell Rear Delt Row', 'db', 'rdelt traps', 'lats biceps', 'c'],
+  ['preacher-curl', 'EZ 槓牧師椅彎舉', 'EZ-Bar Preacher Curl', 'bb', 'biceps', 'forearm', 'i'],
+  ['smith-machine-deadlift', '史密斯硬舉', 'Smith Machine Deadlift', 'mach', 'glutes hams', 'lowback quads', 'C'],
+  ['smith-machine-romanian-deadlift', '史密斯羅馬尼亞硬舉', 'Smith Machine Romanian Deadlift', 'mach', 'hams glutes', 'lowback', 'c'],
+  ['smith-machine-bulgarian-split-squat', '史密斯保加利亞分腿蹲', 'Smith Machine Bulgarian Split Squat', 'mach', 'quads glutes', 'add hams', 'c'],
+  ['smith-machine-split-squat', '史密斯分腿蹲', 'Smith Machine Split Squat', 'mach', 'quads glutes', 'add hams', 'c'],
 ].map(([id, n, en, eq, p, s, k]) => ({
   id,
   n,

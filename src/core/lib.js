@@ -39,6 +39,7 @@ export const BWC = {
   hpullup: 0.95,
   negpull: 0.95,
   dip: 0.9,
+  'weighted-dip': 0.9,
   pushup: 0.65,
   widepush: 0.65,
   diamond: 0.65,
