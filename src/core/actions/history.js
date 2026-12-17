@@ -1,16 +1,5 @@
 /* 按鈕動作：紀錄：看詳細、刪除、補登和編輯過去的訓練 */
-import {
-  S,
-  ST,
-  UI,
-  afterRender,
-  ask,
-  openSheet,
-  render,
-  renderSheet,
-  replaceSheet,
-  toast,
-} from '../state.js'
+import { S, ST, UI, ask, openSheet, render, renderSheet, replaceSheet, toast } from '../state.js'
 import { shTpl } from '../../sheets/template.jsx'
 import { shWorkout } from '../../sheets/workout-detail.jsx'
 import { tplFromW } from '../workout.js'
@@ -18,6 +7,8 @@ import { RM, exById, moOf } from '../lib.js'
 import { DEL, put, saveProfile } from '../storage.js'
 import { pEdit, pNew, pSave, pSets, pStart, redoPR } from '../past.js'
 import { openLib } from '../actions.js'
+import { flush } from '../../ui/motion/springs.js'
+import { accord, busySr, grow, lastSr, rowIn, rowOut } from '../../ui/motion/rows.js'
 
 export const historyActions = {
   wdetail: d => openSheet(() => shWorkout(d.id)),
@@ -41,55 +32,81 @@ export const historyActions = {
       P.an = t.name
       P.nk = (P.nk || 0) + 1
     }
-    P.ex = t.ex.map(x => ({
-      id: x.id,
-      block: x.block || '',
-      rr: x.rr,
-      sets: pSets(x.id, isNaN(st) ? Date.now() : st, x.sets),
-    }))
-    renderSheet()
+    grow('#sheets .scrim:not(.shg) .pexs', 0, () => {
+      P.ex = t.ex.map(x => ({
+        id: x.id,
+        block: x.block || '',
+        rr: x.rr,
+        sets: pSets(x.id, isNaN(st) ? Date.now() : st, x.sets),
+      }))
+      renderSheet()
+    })
   },
   pexdel: d => {
     const P = UI.P,
-      [x] = P.ex.splice(+d.i, 1)
-    renderSheet()
-    if (x) toast('已移除 ' + exById(x.id).n)
+      y = P.ex[+d.i]
+    rowOut(document.querySelector(`#sheets section.ex[data-dl="past"][data-di="${d.i}"]`), () => {
+      const k = P.ex.indexOf(y)
+      if (k < 0) return
+      const [x] = P.ex.splice(k, 1)
+      renderSheet()
+      if (x) toast('已移除 ' + exById(x.id).n)
+    })
   },
   ptog: d => {
     const x = UI.P.ex[+d.e]
-    x.open = !x.open
-    renderSheet()
+    accord('past', d.e, () => {
+      x.open = !x.open
+      renderSheet()
+    })
   },
   paddset: d => {
     const x = UI.P.ex[+d.e],
       l = x.sets[x.sets.length - 1] || { r: '', kg: '' }
     x.sets.push({ r: l.r, kg: l.kg })
-    renderSheet()
+    flush(renderSheet)
+    rowIn(lastSr('past', d.e))
   },
   pdelset: d => {
     const x = UI.P.ex[+d.e]
     if (x.sets.length > 1) {
+      const el = lastSr('past', d.e)
       x.sets.pop()
-      renderSheet()
+      rowOut(el, () => {
+        if (el) el._done = 1
+        if (!busySr()) renderSheet()
+      })
     }
   },
   paddex: () => openLib('past'),
   day: d => {
-    UI.day = d.k || null
-    const m1 = d.k ? moOf(d.k) : -1
-    afterRender(() => {
-      const p = d.k && document.querySelector(`#main .dayp[data-m="${m1}"]`)
-      if (!p) return
-      const r = p.getBoundingClientRect(),
-        want =
-          r.top +
-          p.scrollHeight +
-          (document.body.classList.contains('hasmini') ? 250 : 170) -
-          innerHeight
-      const mo = document.querySelector(`#main .mo[data-mo="${m1}"]`),
-        mt = mo ? mo.getBoundingClientRect().top - 64 : r.top - 110
-      if (want > 0) scrollBy({ top: Math.min(want, mt), behavior: RM() ? 'auto' : 'smooth' })
-    })
+    /* 舊的那天收起、新的那天展開（同一個月就只換內容），再把它捲進畫面 */
+    const o = document.querySelector('#main .dayp:not(:empty)'),
+      m0 = o ? +o.dataset.m : -1,
+      m1 = d.k ? moOf(d.k) : -1,
+      set = () => {
+        UI.day = d.k || null
+        render()
+      }
+    const g = m => f => () => grow(`#main .dayp[data-m="${m}"]`, 0, f)
+    let f = set
+    if (m1 >= 0 && m1 !== m0) f = g(m1)(f)
+    if (m0 >= 0) f = g(m0)(f)
+    const oh = o && m0 > m1 ? o.offsetHeight : 0
+    flush(f)
+    const p = d.k && document.querySelector(`#main .dayp[data-m="${m1}"]`)
+    if (!p) return
+    /* 收起的那天在上面時，動畫中它還佔著高度，要先扣掉 */
+    const r = p.getBoundingClientRect(),
+      top = r.top - oh,
+      want =
+        top +
+        p.scrollHeight +
+        (document.body.classList.contains('hasmini') ? 250 : 170) -
+        innerHeight
+    const mo = document.querySelector(`#main .mo[data-mo="${m1}"]`),
+      mt = mo ? mo.getBoundingClientRect().top - oh - 64 : top - 110
+    if (want > 0) scrollBy({ top: Math.min(want, mt), behavior: RM() ? 'auto' : 'smooth' })
   },
   w2t: d => {
     const w = S.workouts.find(w => w.id === d.id)

@@ -14,6 +14,7 @@ import { historyActions } from './actions/history.js'
 import { libraryActions } from './actions/library.js'
 import { settingsActions } from './actions/settings.js'
 import { coachActions } from './actions/coach.js'
+import { accordMany, flipSwap, rowOut } from '../ui/motion/rows.js'
 /* 按鈕動作：畫面上的 data-act 對應到這裡的函式（依功能分在 actions/ 資料夾）。
    下面是好幾個動作共用的小工具，以及選單挑完後要做的事。 */
 export const A = {
@@ -75,17 +76,21 @@ export async function exMenuPick(i, c) {
     saveActive(true)
     render()
   }
-  if (c === 'up' && i > 0) {
-    keepRest(a, () => {
-      ;[a.ex[i - 1], a.ex[i]] = [a.ex[i], a.ex[i - 1]]
+  if (c === 'up' && i > 0)
+    flipSwap('act', i, i - 1, () => {
+      keepRest(a, () => {
+        ;[a.ex[i - 1], a.ex[i]] = [a.ex[i], a.ex[i - 1]]
+      })
+      sv()
     })
-    sv()
-  } else if (c === 'down' && i < a.ex.length - 1) {
-    keepRest(a, () => {
-      ;[a.ex[i + 1], a.ex[i]] = [a.ex[i], a.ex[i + 1]]
+  else if (c === 'down' && i < a.ex.length - 1)
+    flipSwap('act', i, i + 1, () => {
+      keepRest(a, () => {
+        ;[a.ex[i + 1], a.ex[i]] = [a.ex[i], a.ex[i + 1]]
+      })
+      sv()
     })
-    sv()
-  } else if (c === 'swap') openLib('swap', i)
+  else if (c === 'swap') openLib('swap', i)
   else if (c === 'del') {
     const y = a.ex[i]
     if (
@@ -94,11 +99,13 @@ export async function exMenuPick(i, c) {
         0
     )
       return
-    keepRest(a, () => {
-      const k = a.ex.indexOf(y)
-      if (k >= 0) a.ex.splice(k, 1)
+    rowOut(document.querySelector(`section.ex[data-dl="act"][data-di="${i}"]`), () => {
+      keepRest(a, () => {
+        const k = a.ex.indexOf(y)
+        if (k >= 0) a.ex.splice(k, 1)
+      })
+      sv()
     })
-    sv()
   }
 }
 export async function wMenuPick(c) {
@@ -115,9 +122,15 @@ export async function wMenuPick(c) {
     })
     toast('已存成範本')
   } else if (c === 'open') {
-    a.ex.forEach(x => (x.open = true))
-    saveActive()
-    render()
+    accordMany(
+      'act',
+      a.ex.map((x, k) => (x.open ? -1 : k)).filter(k => k >= 0),
+      () => {
+        a.ex.forEach(x => (x.open = true))
+        saveActive()
+        render()
+      },
+    )
   } else if (
     c === 'quit' &&
     (await ask('放棄這次訓練？', '已記錄的組都不會儲存。', [['放棄', 'danger'], ['繼續訓練']])) ===

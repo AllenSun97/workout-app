@@ -79,3 +79,13 @@ nav.tabs .tabhl {
   width: 20px !important;
   height: 20px !important;
 }
+/* 新紀錄獎盃噴出的小點（原本的 .toast .bst，換成 Liquid Glass 提示後放在提示本身上） */
+[data-glass-toast] > .bst {
+  position: absolute !important;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  pointer-events: none;
+}

@@ -14,7 +14,7 @@ import {
   subscribe,
 } from '../core/state.js'
 import { A, onRing } from '../core/actions.js'
-import { Ic } from './bits.jsx'
+import { ToastIcon } from './ToastIcon.jsx'
 import { DG, initDrag } from './drag.js'
 import { wheelPick } from './wheel.js'
 import { unlockAudio, watchRest } from './rest-alarm.js'
@@ -22,6 +22,8 @@ import { fitRing, homeScroll, navOn } from './page-layout.js'
 import { Mini, RestBar, Tabs } from './BottomBars.jsx'
 import { Sheets } from './Sheets.jsx'
 import { Ask } from './AskDialog.jsx'
+import { pageIn, pageOut } from './motion/page.js'
+import { watchDetails } from './motion/rows.js'
 import Train, { TrainBtns } from '../views/Train.jsx'
 import Log, { LogBtns } from '../views/Log.jsx'
 import Plans, { PlansBtns } from '../views/Plans.jsx'
@@ -67,6 +69,7 @@ export default function App() {
     window.scrollTo(0, r in scr.current ? scr.current[r] : homeScroll(r))
     prev.current = r
     navOn()
+    pageIn(r)
     requestAnimationFrame(fitRing)
   }, [r])
 
@@ -77,6 +80,7 @@ export default function App() {
     }
     host.dismissToasts = () => gToast.dismiss?.()
     host.wheelPick = wheelPick
+    host.beforeRender = () => pageOut(route())
     const L = []
     const on = (tg, t, f, o) => {
       tg.addEventListener(t, f, o)
@@ -171,12 +175,14 @@ export default function App() {
       { passive: false },
     )
     document.fonts && document.fonts.ready.then(fitRing)
+    const undetails = watchDetails()
     const undrag = initDrag()
     const unwatch = watchRest()
     return () => {
       L.forEach(([tg, t, f, o]) => tg.removeEventListener(t, f, o))
       undrag()
       unwatch()
+      undetails()
     }
   }, [])
 
@@ -194,7 +200,9 @@ export default function App() {
       <main className="app" id="main">
         <View key={r} />
       </main>
-      <div id="restbox">{rest ? <RestBar r={rest} /> : null}</div>
+      <div id="restbox">
+        {rest ? <RestBar r={rest} enter={prev.current === 'workout'} /> : null}
+      </div>
       <Tabs r={r} />
       <div id="minibox">{S.active && r !== 'workout' ? <Mini /> : null}</div>
       <Sheets />
@@ -208,7 +216,7 @@ export default function App() {
         labels={{ less: '收起', clear: '清除' }}
         aria-label="提示"
       >
-        {t => <GlassToast icon={t.data && t.data.icon ? <Ic n={t.data.icon} /> : null} />}
+        {t => <GlassToast icon={t.data && t.data.icon ? <ToastIcon n={t.data.icon} /> : null} />}
       </GlassToaster>
     </>
   )

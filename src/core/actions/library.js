@@ -1,5 +1,8 @@
 /* 按鈕動作：運動資料庫和動作說明：篩選、挑選、自訂動作 */
 import { S, UI, afterRender, closeSheet, openSheet, render, renderSheet, toast } from '../state.js'
+import { FMS, SPR, flush } from '../../ui/motion/springs.js'
+import { accordMany, rowIn } from '../../ui/motion/rows.js'
+import { drawCk } from '../../ui/motion/check.js'
 import { $, RM, exById, lastOf, newEx, uid } from '../lib.js'
 import { saveActive, saveProfile } from '../storage.js'
 import { pSets, pStart } from '../past.js'
@@ -40,7 +43,19 @@ export const libraryActions = {
       const k = L.sel.indexOf(d.id)
       k < 0 ? L.sel.push(d.id) : L.sel.splice(k, 1)
     }
-    renderSheet()
+    flush(renderSheet)
+    /* skill「Checkbox List」＋ pop：圓圈用 pop 彈簧彈出，勾勾一筆畫出來 */
+    const r = document.querySelector(
+      `#sheets .scrim:not(.shg) .pk[data-id="${CSS.escape(d.id)}"][aria-pressed="true"] .rad`,
+    )
+    if (r && r.firstElementChild && !RM()) {
+      const P = SPR(520, 16, 0.4, 1)
+      r.firstElementChild.animate(
+        P.map((v, i) => ({ scale: v.toFixed(3), opacity: Math.min(1, i / 4) })),
+        { duration: FMS(P), easing: 'linear' },
+      )
+      drawCk(r.firstElementChild, 280)
+    }
   },
   libnew: () => {
     Object.assign(UI.L, {
@@ -136,16 +151,23 @@ export const libraryActions = {
       const x = a.ex[L.target]
       a.ex[L.target] = newEx(L.sel[0], x.block, null, null, true)
     } else {
-      a.ex.forEach(x => (x.open = false))
-      const b = a.ex.length ? a.ex[a.ex.length - 1].block : '',
+      /* 原本展開的卡片收起來，新動作從 0 長出來並捲到畫面中間 */
+      const op = a.ex.map((x, k) => (x.open ? k : -1)).filter(k => k >= 0),
         k0 = a.ex.length
-      L.sel.forEach((id, k) => a.ex.push(newEx(id, b, null, null, k === 0)))
-      saveActive(true)
       closeSheet()
-      afterRender(() => {
-        const n = document.querySelectorAll('section.ex[data-dl="act"]')[k0]
-        n && n.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' })
+      accordMany('act', op, () => {
+        a.ex.forEach(x => (x.open = false))
+        const b = a.ex.length ? a.ex[a.ex.length - 1].block : ''
+        L.sel.forEach((id, k) => a.ex.push(newEx(id, b, null, null, k === 0)))
+        saveActive(true)
+        render()
       })
+      setTimeout(() => {
+        const n = document.querySelectorAll('section.ex[data-dl="act"]')[k0]
+        if (!n) return
+        rowIn(n, 420)
+        n.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' })
+      }, 60)
       return
     }
     saveActive(true)

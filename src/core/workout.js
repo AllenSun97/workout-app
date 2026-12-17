@@ -2,6 +2,9 @@ import { esc, nextRow, planRest } from './data.js'
 import { S, ST, UI, afterRender, ask, dismissToasts, openSheet, render, toast } from './state.js'
 import { BWC, bestOf, canE1, e1rm, exById, fmtKg, fmtVol, mmss, newEx, uid, vol } from './lib.js'
 import { saveActive, saveProfile, saveWorkout } from './storage.js'
+import { flush } from '../ui/motion/springs.js'
+import { accordMany } from '../ui/motion/rows.js'
+import { ckFx, ckWas } from '../ui/motion/check.js'
 import { shWorkout } from '../sheets/workout-detail.jsx'
 /* 進行中的訓練：開始、打勾、完成 */
 export function keepRest(a, fn) {
@@ -71,6 +74,8 @@ export function check(i, j) {
   if (Date.now() - (UI.ckT || 0) < 350 && UI.ckK === i + '-' + j) return
   UI.ckT = Date.now()
   UI.ckK = i + '-' + j
+  /* 打勾前記下按鈕和輸入框的顏色，畫完後從舊顏色過渡（ckFx） */
+  const was = ckWas(i, j)
   if (s.done) {
     if (a.rest && a.rest.at === s.at) {
       const p = a.rest.prev
@@ -80,7 +85,8 @@ export function check(i, j) {
     s.at = 0
     s.rest = null
     saveActive()
-    render()
+    flush(render)
+    ckFx(i, j, was)
     return
   }
   if (s.r === '' && s.pr !== '') s.r = String(s.pr)
@@ -132,16 +138,21 @@ export function check(i, j) {
       }
     }
   }
+  /* 這個動作做完了：收起來，展開下一個還沒做完的 */
   if (x.sets.every(z => z.done)) {
-    const n = a.ex.findIndex((y, k) => k > i && y.sets.some(z => !z.done))
-    x.open = false
-    if (n >= 0) a.ex[n].open = true
-    saveActive(true)
-    render()
+    const n = a.ex.findIndex((y, k) => k > i && y.sets.some(z => !z.done)),
+      ids = [...(x.open ? [i] : []), ...(n >= 0 && !a.ex[n].open ? [n] : [])]
+    accordMany('act', ids, () => {
+      x.open = false
+      if (n >= 0) a.ex[n].open = true
+      saveActive(true)
+      render()
+    })
     return
   }
   saveActive(true)
-  render()
+  flush(render)
+  ckFx(i, j, was)
 }
 export async function finish() {
   const a = S.active

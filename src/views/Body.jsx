@@ -20,6 +20,7 @@ import {
 import { fmtKg } from '../core/lib.js'
 import { BodySvg, Thumb } from '../ui/bits.jsx'
 import { SugAddMenu } from '../ui/menus.jsx'
+import { bodySwitch } from '../ui/motion/rows.js'
 
 export function SugRow({ e }) {
   return (
@@ -76,8 +77,11 @@ export default function Body() {
           options={SEG}
           value={mode}
           onValueChange={x => {
-            UI.bm = x
-            render()
+            if ((UI.bm || 'vol') === x) return
+            bodySwitch(() => {
+              UI.bm = x
+              render()
+            })
           }}
           aria-label="顯示方式"
           size="lg"

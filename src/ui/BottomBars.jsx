@@ -1,11 +1,12 @@
 /* 畫面底部固定的三樣：迷你播放器、休息計時條、分頁列 */
-import { useLayoutEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 import { GlassLens } from '@/components/liquid-glass/glass-lens'
-import { S } from '../core/state.js'
+import { S, route } from '../core/state.js'
 import { curEx } from '../core/analysis.js'
-import { bestSet, exById, fmtSet, lastOf, mmss } from '../core/lib.js'
+import { RM, bestSet, exById, fmtSet, lastOf, mmss } from '../core/lib.js'
 import { Ic, Thumb } from './bits.jsx'
 import { useNow } from './hooks.js'
+import { Odo } from './motion/odo.jsx'
 const TABS = [
   ['train', 'db', '訓練'],
   ['log', 'cal', '紀錄'],
@@ -39,13 +40,30 @@ export function Mini() {
       </div>
       <span className="cw">
         <small>{r ? '休息' : '已進行'}</small>
-        <span className={'c ' + (r && el > r.target ? 'over' : '')}>{mmss(el)}</span>
+        <Odo className={'c ' + (r && el > r.target ? 'over' : '')} v={mmss(el)} dir={1} />
       </span>
     </button>
   )
 }
 /* ---------- 休息計時條（進度條交給瀏覽器跑，不靠每秒重畫） ---------- */
-export function RestBar({ r }) {
+/* 進出場：一直待在訓練頁時，休息開始從下面彈上來（rin），結束時留一個殘影往下收（out）；換頁時直接出現或消失，跟原本 App 一樣 */
+const restIn = enter => el => {
+  if (el && enter && !RM()) {
+    el.classList.add('rin')
+    el.addEventListener('animationend', () => el.classList.remove('rin'), { once: true })
+  }
+  return () => {
+    if (!el || RM() || route() !== 'workout' || !el.parentNode) return
+    const g = el.cloneNode(true),
+      box = el.parentNode
+    g.classList.remove('rin')
+    g.classList.add('out')
+    g.inert = true
+    box.appendChild(g)
+    setTimeout(() => g.remove(), 230)
+  }
+}
+export function RestBar({ r, enter }) {
   const now = useNow(),
     el = (now - r.at) / 1000,
     over = el > r.target,
@@ -66,9 +84,9 @@ export function RestBar({ r }) {
       })
   }, [r, r.at, r.target])
   return (
-    <div className="restbar" role="timer">
+    <div className="restbar" role="timer" ref={useCallback(restIn(enter), [])}>
       <div className="r1">
-        <b className={over ? 'over' : undefined}>{mmss(el)}</b>
+        <Odo as="b" className={over ? 'over' : undefined} v={mmss(el)} dir={1} />
         <span className="tg tt">/ {mmss(r.target)}</span>
       </div>
       <div className="pb">

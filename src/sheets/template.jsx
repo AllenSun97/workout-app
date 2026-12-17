@@ -1,4 +1,5 @@
 /* 範本：看內容、改組數和次數、另存成我的範本 */
+import { Odo } from '../ui/motion/odo.jsx'
 import { S, render } from '../core/state.js'
 import { M, PROG } from '../core/data.js'
 import { exById, rrFor, unit } from '../core/lib.js'
@@ -106,7 +107,7 @@ export function shTpl(id) {
                         −
                       </button>
                       <span>
-                        <i className="odo">{x.sets.length}</i> 組
+                        <Odo as="i" className="odo" v={x.sets.length} /> 組
                       </span>
                       <button data-act="tset" data-i={i} data-d="1" aria-label="多一組">
                         ＋

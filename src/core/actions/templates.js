@@ -1,4 +1,7 @@
 /* 按鈕動作：範本：開啟、新增、改組數次數、開始、另存 */
+import { FMS, RM, flush } from '../../ui/motion/springs.js'
+import { NUDGE } from '../../ui/motion/odo.jsx'
+import { rowOut } from '../../ui/motion/rows.js'
 import { S, ST, ask, openSheet, render, toast } from '../state.js'
 import { shTpl } from '../../sheets/template.jsx'
 import { start } from '../workout.js'
@@ -20,19 +23,32 @@ export const templatesActions = {
     const t = curTpl(),
       x = t.ex[+d.i]
     if (t.sample) return
+    const n0 = x.sets.length
     if (+d.d > 0) {
       const l = x.sets[x.sets.length - 1] || { r: 10, kg: '' }
       x.sets.push({ r: l.r, kg: l.kg })
     } else if (x.sets.length > 1) x.sets.pop()
+    const n1 = x.sets.length
     saveProfile()
-    render()
+    flush(render)
+    /* skill「Number Stepper」：組數用滾輪數字換（Odo），整組 −／＋ 往同方向輕推一下 */
+    const st = document.querySelector(`.trow[data-dl="tpl"][data-di="${+d.i}"] .step`)
+    if (n1 !== n0 && st && !RM() && st.animate) {
+      const k = NUDGE(n1 > n0 ? 1 : -1)
+      st.animate(k, { duration: FMS(k), easing: 'linear' })
+    }
   },
   tdel: d => {
     const t = curTpl()
     if (t.sample) return
-    t.ex.splice(+d.i, 1)
-    saveProfile()
-    render()
+    const y = t.ex[+d.i]
+    rowOut(document.querySelector(`.trow[data-dl="tpl"][data-di="${d.i}"]`), () => {
+      const k = t.ex.indexOf(y)
+      if (k < 0) return
+      t.ex.splice(k, 1)
+      saveProfile()
+      render()
+    })
   },
   trr: d => {
     const t = curTpl()

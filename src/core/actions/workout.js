@@ -5,14 +5,18 @@ import { fmtD, reTarget } from '../lib.js'
 import { saveActive } from '../storage.js'
 import { planRest } from '../data.js'
 import { openLib } from '../actions.js'
+import { flush } from '../../ui/motion/springs.js'
+import { accord, busySr, lastSr, rowIn, rowOut } from '../../ui/motion/rows.js'
 
 export const workoutActions = {
   blank: () => start('自由訓練 ' + fmtD(Date.now()), [], null),
   toggle: d => {
     const x = S.active.ex[+d.e]
-    x.open = !x.open
-    saveActive()
-    render()
+    accord('act', d.e, () => {
+      x.open = !x.open
+      saveActive()
+      render()
+    })
   },
   check: d => check(+d.e, +d.s),
   addset: d => {
@@ -28,14 +32,19 @@ export const workoutActions = {
       )
     }
     saveActive()
-    render()
+    flush(render)
+    rowIn(lastSr('act', d.e))
   },
   delset: d => {
     const x = S.active.ex[+d.e]
     if (x.sets.length > 1) {
+      const el = lastSr('act', d.e)
       x.sets.pop()
       saveActive()
-      render()
+      rowOut(el, () => {
+        if (el) el._done = 1
+        if (!busySr()) render()
+      })
     }
   },
   restcell: async d => {

@@ -20,6 +20,8 @@ export const subscribe = fn => {
 }
 export const getVersion = () => version
 export function render() {
+  /* 要換頁的話，先讓過場拍下舊頁（App 掛上後才有） */
+  host.beforeRender && host.beforeRender()
   version++
   subs.forEach(fn => fn())
 }
@@ -71,6 +73,7 @@ export const host = {
   dismissToasts: () => {},
   ask: async () => -1,
   wheelPick: async () => null,
+  beforeRender: null,
 }
 export const toast = (t, ms, icon) => host.toast(t, ms, icon)
 export const dismissToasts = () => host.dismissToasts()

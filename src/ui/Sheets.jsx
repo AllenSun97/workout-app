@@ -115,7 +115,10 @@ export function Sheets() {
     document.body.style.overflow = n ? 'hidden' : ''
     const b = shb.current
     if (n !== n0 && b) b.scrollTop = n < n0 ? scr.current[n - 1] || 0 : 0
-    if (n !== n0 || rep) sheetMotion(n, n0, k, k0, rep)
+    /* 開著表單時換頁：表單已經跟著舊頁的快照一起走了（換頁過場），這裡不再往下收 */
+    const skip = UI.shSkip
+    UI.shSkip = false
+    if ((n !== n0 || rep) && !skip) sheetMotion(n, n0, k, k0, rep)
     else gone = null
   })
   if (!top) return <div id="sheets" />

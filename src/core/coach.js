@@ -1,6 +1,7 @@
 import { S, UI, render, route, toast } from './state.js'
+import { flipY } from '../ui/motion/rows.js'
 import { DAY, VK, VOL, VST, balance, enough, recovery, vstat, wIn, weekVol } from './analysis.js'
-import { byLast, canE1, e1rm, exById, fmtD, fmtKg, unit } from './lib.js'
+import { RM, byLast, canE1, e1rm, exById, fmtD, fmtKg, unit } from './lib.js'
 import { LIB, M, MK } from './data.js'
 /* 教練問答（只在 Claude 裡打開時能用） */
 export const CHK = 'fitlog.chat'
@@ -139,7 +140,24 @@ export async function coachAsk(q) {
   CHAT.push(a)
   UI.busy = true
   UI.cq = ''
-  render()
+  /* 問題和「思考中」泡泡淡入往上浮，下面的建議問題和輸入框滑到新位置 */
+  const row = !!document.querySelector('#main .qs.qr')
+  flipY(CQ, render)
+  if (!RM()) {
+    document.querySelectorAll('#main .msg').forEach((m, k, l) => {
+      if (k >= l.length - 2)
+        m.animate(
+          [
+            { opacity: 0, translate: '0 8px' },
+            { opacity: 1, translate: '0 0' },
+          ],
+          { duration: 240, delay: (k - l.length + 2) * 70, easing: 'ease-out', fill: 'backwards' },
+        )
+    })
+    const qs = document.querySelector('#main .qs')
+    if (qs && !row)
+      qs.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' })
+  }
   scrollChat()
   const prior = CHAT.slice(0, -2),
     hist = []
@@ -160,8 +178,15 @@ export async function coachAsk(q) {
     const res = await SAMPLE(hist, {
       cache: false,
       onText: ({ text }) => {
-        a.t = text
-        render()
+        if (a.t === text) return
+        flipY(
+          CQ,
+          () => {
+            a.t = text
+            render()
+          },
+          200,
+        )
       },
     })
     a.t = (res && res.text) || a.t || '（沒有回答）'
@@ -178,9 +203,10 @@ export async function coachAsk(q) {
   }
   UI.busy = false
   saveChat()
-  render()
+  flipY(CQ, render)
   scrollChat()
 }
+const CQ = ['#main .qs', '#main .comp', '#main .sync']
 export function scrollChat() {
   requestAnimationFrame(() => {
     if (route() !== 'coach') return

@@ -18,6 +18,7 @@ import { restFix } from '../core/workout.js'
 import { Ic, Thumb } from '../ui/bits.jsx'
 import { ExMenu, WMenu } from '../ui/menus.jsx'
 import { oid, useNow } from '../ui/hooks.js'
+import { Odo } from '../ui/motion/odo.jsx'
 
 /* 休息格：做完的組＝實際休息，未做的組＝預計休息；都可以點來改 */
 function RestCell({ a, x, s, i, j }) {
@@ -71,7 +72,7 @@ function LiveRest({ r, i, j }) {
 }
 export function Clock({ a }) {
   const now = useNow()
-  return <div className="clock">{mmss((now - a.start) / 1000)}</div>
+  return <Odo as="div" className="clock" v={mmss((now - a.start) / 1000)} dir={1} />
 }
 
 function setVal(s, f, v) {
