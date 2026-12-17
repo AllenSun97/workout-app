@@ -12,13 +12,7 @@ import { openLib, curTpl } from '../actions.js'
 
 export const templatesActions = {
   tpl: d => openSheet(() => shTpl(d.id)),
-  newtpl: () => {
-    const t = { id: uid('t'), name: '新範本', last: 0, ex: [] }
-    S.profile.tpls.unshift(t)
-    saveProfile()
-    render()
-    openSheet(() => shTpl(t.id))
-  },
+  newtpl: () => openLib('ntpl'),
   tset: d => {
     const t = curTpl(),
       x = t.ex[+d.i]

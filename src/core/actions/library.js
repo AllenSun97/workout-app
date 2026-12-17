@@ -8,6 +8,7 @@ import { saveActive, saveProfile } from '../storage.js'
 import { pSets, pStart } from '../past.js'
 import { PART } from '../data.js'
 import { shEx, shMus, shSrc } from '../../sheets/info.jsx'
+import { shTpl } from '../../sheets/template.jsx'
 import { doseR } from '../analysis.js'
 import { shTop } from '../actions.js'
 
@@ -114,27 +115,39 @@ export const libraryActions = {
         })
       return
     }
-    if (L.mode === 'tpl') {
+    if (L.mode === 'tpl' || L.mode === 'ntpl') {
+      const mk = (id, b) => {
+        const p = lastOf(id),
+          e = exById(id),
+          rr = doseR(e),
+          r = e.u === 's' ? rr[0] : rr[1]
+        return {
+          id,
+          block: b,
+          sets: p
+            ? p.sets.map(s => ({ r: s.r, kg: s.kg }))
+            : [
+                { r, kg: '' },
+                { r, kg: '' },
+                { r, kg: '' },
+              ],
+        }
+      }
+      if (L.mode === 'ntpl') {
+        /* 範本頁右上角＋：選完動作按「儲存」才建立範本，之後可以在範本頁改名字 */
+        const t = { id: uid('t'), name: '新範本', last: 0, ex: L.sel.map(id => mk(id, '')) }
+        S.profile.tpls.unshift(t)
+        saveProfile()
+        closeSheet()
+        render()
+        openSheet(() => shTpl(t.id))
+        toast('已儲存範本，可以改名字')
+        return
+      }
       const t = S.profile.tpls.find(t => t.id === L.target)
       if (t && !t.sample) {
         const b = t.ex.length ? t.ex[t.ex.length - 1].block : ''
-        L.sel.forEach(id => {
-          const p = lastOf(id),
-            e = exById(id),
-            rr = doseR(e),
-            r = e.u === 's' ? rr[0] : rr[1]
-          t.ex.push({
-            id,
-            block: b,
-            sets: p
-              ? p.sets.map(s => ({ r: s.r, kg: s.kg }))
-              : [
-                  { r, kg: '' },
-                  { r, kg: '' },
-                  { r, kg: '' },
-                ],
-          })
-        })
+        L.sel.forEach(id => t.ex.push(mk(id, b)))
         t.sample = false
         saveProfile()
       }

@@ -216,7 +216,11 @@ export function shLib() {
         data-act="ladd"
         disabled={!L.sel.length}
       >
-        {L.mode === 'swap' ? '換成這個動作' : `加入運動項目（${L.sel.length}）`}
+        {L.mode === 'swap'
+          ? '換成這個動作'
+          : L.mode === 'ntpl'
+            ? `儲存範本（${L.sel.length}）`
+            : `加入運動項目（${L.sel.length}）`}
       </button>
     ),
   }
