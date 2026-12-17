@@ -186,26 +186,20 @@ nav.tabs > div[data-glass-moving] .tabhl {
   display: none;
 }
 
-/* 範本下拉選單（GlassSelect）：套件的標籤藏起來只給讀屏；寬度跟著位置走（部位頁剛好包住字） */
-.gsel > :first-child:not(button) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.gsel {
-  gap: 0 !important;
-  min-width: 0;
-}
-.gsel-add {
+/* 部位頁「加入範本」：小尺寸的玻璃按鈕（原本 GlassSelect 固定 48px 高、150px 寬，太大） */
+.gm.gm-add {
   width: auto !important;
+  height: 32px !important;
+  min-width: 0 !important;
+  padding: 0 12px !important;
+  gap: 4px !important;
   flex: none;
+  font-size: 13px !important;
+  font-weight: 500 !important;
 }
-.gsel-add > button {
-  min-width: 128px;
-  gap: 8px;
+.gm-add svg {
+  width: 14px !important;
+  height: 14px !important;
 }
 /* 選單裡的範本名稱太長時截斷，不撐破玻璃 */
 .selopt {
