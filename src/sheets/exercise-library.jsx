@@ -126,7 +126,9 @@ export function shLib() {
           <Ic n="search" />
           <input
             id="lq"
-            placeholder="搜尋動作、肌群或器材（中英文都可以）"
+            placeholder="搜尋動作、肌群或器材（中英文都可以）…"
+            aria-label="搜尋動作"
+            enterKeyHint="search"
             defaultValue={L.q}
             autoComplete="off"
             onChange={lq}

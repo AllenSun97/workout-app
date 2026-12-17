@@ -89,3 +89,12 @@ nav.tabs .tabhl {
   border-radius: 50%;
   pointer-events: none;
 }
+
+/* 審查網頁：搜尋框和教練輸入框把輸入框的外框拿掉了，改成外層的膠囊在聚焦時亮一圈，跟其他輸入框一樣 */
+@layer app {
+  .srch:focus-within,
+  .comp:focus-within {
+    outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent);
+    outline-offset: 2px;
+  }
+}

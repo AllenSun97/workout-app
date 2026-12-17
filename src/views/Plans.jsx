@@ -60,7 +60,9 @@ export default function Plans() {
         <Ic n="search" />
         <input
           id="tq"
-          placeholder="搜尋範本或動作"
+          placeholder="搜尋範本或動作…"
+          aria-label="搜尋範本或動作"
+          enterKeyHint="search"
           value={UI.tq || ''}
           autoComplete="off"
           onChange={e => {

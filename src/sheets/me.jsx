@@ -223,7 +223,7 @@ function BkSec() {
         ) : null}
         <details className="bkd">
           <summary>{on ? 'Apps Script 程式碼（重新設定時用）' : '看程式碼'}</summary>
-          <textarea readOnly rows="8" value={bkCode()} />
+          <textarea readOnly rows="8" value={bkCode()} aria-label="Apps Script 程式碼" />
           {on ? (
             <button className="lnk" data-act="bkcode">
               複製程式碼

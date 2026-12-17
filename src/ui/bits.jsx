@@ -5,12 +5,13 @@ import { BSKIP, M2S, S2M } from '../core/lib.js'
 import { artSvg, getBody } from '../core/assets.js'
 
 export const Ic = ({ n, c = 'i' }) => (
-  <svg className={c}>
+  <svg className={c} aria-hidden="true">
     <use href={'#i-' + n} />
   </svg>
 )
 /* 給命令式的小工具（休息時間轉盤）用的字串版 */
-export const icStr = (n, c = 'i') => `<svg class="${c}"><use href="#i-${n}"/></svg>`
+export const icStr = (n, c = 'i') =>
+  `<svg class="${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`
 
 /* 插圖是自己 art.json 裡的 SVG 字串，用 innerHTML 放進去 */
 export const Svg = ({ html, className, ...rest }) => (
