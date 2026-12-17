@@ -24,14 +24,14 @@ export function Ask() {
   }, [ctl])
   return (
     <GlassDialog alert controller={ctl}>
-      <GlassDialogContent>
+      <GlassDialogContent tint={0.88} className="ask">
         <GlassDialogTitle>{q ? q.title : ''}</GlassDialogTitle>
         {q && q.text ? (
           <GlassDialogDescription>
             <span dangerouslySetInnerHTML={{ __html: q.text }} />
           </GlassDialogDescription>
         ) : null}
-        <GlassDialogFooter>
+        <GlassDialogFooter stack>
           {q
             ? q.btns
                 .map((b, i) => [b, i])
@@ -41,7 +41,7 @@ export function Ask() {
                     key={i}
                     value={String(i)}
                     variant={b[1] === 'danger' ? 'destructive' : 'quiet'}
-                    className={b[1] === 'dark' ? 'dark' : ''}
+                    className={b[1] === 'dark' ? 'dark' : b[1] === 'danger' ? 'warn' : ''}
                   >
                     {b[0]}
                   </GlassDialogClose>

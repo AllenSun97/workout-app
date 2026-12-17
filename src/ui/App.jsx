@@ -210,6 +210,8 @@ export default function App() {
       <Ask />
       <GlassToaster
         gather={false}
+        tint={0.9}
+        className="w-[min(17rem,calc(100vw-2rem))]!"
         side="top"
         align="center"
         offset={64}

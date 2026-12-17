@@ -122,3 +122,24 @@ nav.tabs .tabhl {
     font-weight: 400 !important;
   }
 }
+
+/* 驗收後修正：確認對話框照原本的排法（置中、按鈕上下疊、主要動作在上），玻璃調不透一點，下面的字才不會透上來 */
+.ask {
+  text-align: center;
+}
+.ask .warn {
+  background: light-dark(rgb(255 59 48/0.12), rgb(255 69 58/0.2)) !important;
+}
+/* 提示：跟原本一樣是置中的小膠囊，不放角落的 ×（會自己消失） */
+[data-glass-toast] > button[aria-label='Close'] {
+  display: none !important;
+}
+[data-glass-toast] > div {
+  justify-content: center;
+  text-align: center;
+}
+/* 玻璃選單按鈕用鍵盤選到時，跟其他按鈕一樣亮一圈 */
+.gm:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent) !important;
+  outline-offset: 2px !important;
+}
