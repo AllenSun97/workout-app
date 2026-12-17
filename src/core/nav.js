@@ -5,7 +5,11 @@
    - 開面板：疊一層，往回滑就是關掉最上面的面板，回到它所在的主頁
    - 用程式關面板時，把多的記錄退掉，往回滑才不會多出一次沒反應的滑動
    面板的開關散在很多地方直接改 ST，所以每次畫面更新後比對「該有的深度」和「歷史記錄的深度」，不一樣就補齊或退掉 */
-import { ROUTES, ST, render, subscribe } from './state.js'
+import { ROUTES, ST, closeSheet, render, subscribe } from './state.js'
+
+/* 加到主畫面（沒有瀏覽器分頁）：內容頁不放進歷史記錄，邊緣右滑改由自己處理。
+   原因：系統的返回手勢會先播一次自己的滑出動畫（帶陰影），App 再播一次，就會閃一下陰影 */
+const APP = !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)
 
 const cur = () => {
   const h = location.hash.slice(1) || 'train'
@@ -32,7 +36,7 @@ function quiet(n, then) {
 function sync() {
   if (wait) return
   last = cur()
-  const w = rd() + ST.length
+  const w = rd() + (APP ? 0 : ST.length)
   if (w > hd) {
     for (; hd < w; hd++) history.pushState({ d: hd + 1 }, '')
   } else if (w < hd) {
@@ -68,8 +72,7 @@ export function initNav() {
     /* 最底下墊一層「擋板」：各主頁往回滑到這裡會被推回來，等於主頁不能往回滑 */
     const r = cur()
     /* 加到主畫面的版本沒有瀏覽器分頁，歷史記錄只有一層：主頁完全沒有可退的，邊緣滑動不會啟動（連晃都不會） */
-    const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches
-    if (app) history.replaceState({ d: 1 }, '', '#' + r)
+    if (APP) history.replaceState({ d: 1 }, '', '#' + r)
     else {
       history.replaceState({ d: 0 }, '', '#' + r)
       history.pushState({ d: 1 }, '', '#' + r)
@@ -107,6 +110,42 @@ export function initNav() {
     ev.preventDefault()
     navigate(r)
   })
+  if (APP) {
+    let t = null
+    document.addEventListener(
+      'touchstart',
+      e => {
+        const c = e.touches[0]
+        t = ST.length && e.touches.length === 1 && c.clientX <= 24 ? { x: c.clientX, y: c.clientY, go: false } : null
+      },
+      { passive: true },
+    )
+    document.addEventListener(
+      'touchmove',
+      e => {
+        if (!t) return
+        const c = e.touches[0],
+          dx = c.clientX - t.x,
+          dy = c.clientY - t.y
+        if (!t.go && dx > 10 && dx > Math.abs(dy) * 1.5) t.go = true
+        if (t.go && e.cancelable) e.preventDefault()
+      },
+      { passive: false },
+    )
+    document.addEventListener(
+      'touchend',
+      e => {
+        if (!t) return
+        const c = e.changedTouches[0],
+          dx = c.clientX - t.x,
+          ok = t.go && dx > 60
+        t = null
+        if (ok && ST.length) closeSheet()
+      },
+      { passive: true },
+    )
+    document.addEventListener('touchcancel', () => (t = null), { passive: true })
+  }
   subscribe(sync)
   sync()
 }
