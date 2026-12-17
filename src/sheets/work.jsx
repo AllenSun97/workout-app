@@ -21,7 +21,7 @@ import {
 import { saveProfile } from '../core/storage.js'
 import { pPrev, pStart, pSum } from '../core/past.js'
 import { shTop } from '../core/actions.js'
-import { Ic, Nw, Thumb } from '../ui/bits.jsx'
+import { Ic, Thumb } from '../ui/bits.jsx'
 import { oid } from '../ui/hooks.js'
 
 const later = (k, ms, fn) => {
