@@ -84,3 +84,16 @@ export const Nw = ({ parts, sep = ' ·' }) =>
       </em>
     </Fragment>
   ))
+
+/* 動作縮圖按鈕：點了看動作說明 */
+export const ExInfo = ({ e, id, style }) => (
+  <button
+    className="tb"
+    style={style}
+    data-act="exinfo"
+    data-id={id}
+    aria-label={`${e.n} 動作說明`}
+  >
+    <Thumb e={e} />
+  </button>
+)

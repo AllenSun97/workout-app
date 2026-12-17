@@ -116,13 +116,11 @@ export function coachData() {
       b => `${b.n}：${b.v}（${b.s === 'ok' ? 'OK' : '需要調整'}）`,
     ),
     e1rm_trend_90_days: e1,
-    templates: tp
-      .slice(0, 8)
-      .map(t => ({
-        name: t.name,
-        last_used: t.last ? fmtD(t.last) : '沒用過',
-        exercises: t.ex.map(x => `${exById(x.id).n} ${x.sets.length}組×${x.sets[0]?.r || ''}`),
-      })),
+    templates: tp.slice(0, 8).map(t => ({
+      name: t.name,
+      last_used: t.last ? fmtD(t.last) : '沒用過',
+      exercises: t.ex.map(x => `${exById(x.id).n} ${x.sets.length}組×${x.sets[0]?.r || ''}`),
+    })),
     active_workout: S.active
       ? { name: S.active.name, exercises: S.active.ex.map(x => exById(x.id).n) }
       : null,

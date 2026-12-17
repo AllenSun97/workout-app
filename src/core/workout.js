@@ -2,7 +2,7 @@ import { esc, nextRow, planRest } from './data.js'
 import { S, ST, UI, afterRender, ask, dismissToasts, openSheet, render, toast } from './state.js'
 import { BWC, bestOf, canE1, e1rm, exById, fmtKg, fmtVol, mmss, newEx, uid, vol } from './lib.js'
 import { saveActive, saveProfile, saveWorkout } from './storage.js'
-import { shWorkout } from '../sheets/work.jsx'
+import { shWorkout } from '../sheets/workout-detail.jsx'
 /* 進行中的訓練：開始、打勾、完成 */
 export function keepRest(a, fn) {
   const r = a && a.rest,

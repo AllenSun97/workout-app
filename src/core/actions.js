@@ -12,7 +12,9 @@ import {
   toast,
   wheelPick,
 } from './state.js'
-import { shLib, shTpl, shWorkout } from '../sheets/work.jsx'
+import { shLib } from '../sheets/exercise-library.jsx'
+import { shTpl } from '../sheets/template.jsx'
+import { shWorkout } from '../sheets/workout-detail.jsx'
 import { check, finish, keepRest, start, tplFromW } from './workout.js'
 import {
   $,

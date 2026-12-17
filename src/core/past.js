@@ -1,6 +1,7 @@
 import { S, UI, openSheet, replaceSheet, toast } from './state.js'
 import { canE1, dk, e1rm, exById, fmtD, fmtKg, hm, isoD, k2iso, lastOf, uid } from './lib.js'
-import { shPast, shWorkout } from '../sheets/work.jsx'
+import { shPast } from '../sheets/past-workout.jsx'
+import { shWorkout } from '../sheets/workout-detail.jsx'
 import { saveProfile, saveWorkout } from './storage.js'
 /* 補登與編輯過去的紀錄 */
 export function pStart(P) {
