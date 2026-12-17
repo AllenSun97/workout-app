@@ -1,5 +1,5 @@
 /* 畫面底部固定的三樣：迷你播放器、休息計時條、分頁列 */
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { GlassLens } from '@/components/liquid-glass/glass-lens'
 import { S, route } from '../core/state.js'
 import { curEx } from '../core/analysis.js'
@@ -97,8 +97,21 @@ export function RestBar({ r, enter }) {
 }
 
 /* ---------- 分頁列：Liquid Glass 鏡片在分頁之間滑動 ---------- */
+/* 選中分頁的底色（要和 app.css 的 --tabrest 同一個色），跟著系統的深淺色換 */
+function useTabRest() {
+  const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
+  useEffect(() => {
+    const m = matchMedia('(prefers-color-scheme: dark)')
+    const f = () => setDark(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  return dark ? '#39413d' : '#e4e7ea'
+}
+
 export function Tabs({ r }) {
   const cur = r === 'workout' ? null : r
+  const hole = useTabRest()
   /* 鏡片自己的 WebGL 畫布不要被別的玻璃拍進去：別的玻璃讀它時要等顯示卡畫完，換頁會卡一下 */
   const host = useRef(null)
   useLayoutEffect(() => {
@@ -122,7 +135,7 @@ export function Tabs({ r }) {
             {k === cur ? <span aria-hidden="true" data-glass-highlight="" className="tabhl absolute inset-0" /> : null}
             <span className="ic" aria-hidden="true">
               <IcIn n={n + '-o'} c="i o" />
-              <IcIn n={n + '-f'} c="i f" />
+              <IcIn n={n + '-f'} c="i f" hole={hole} />
             </span>
             {t}
           </a>

@@ -19,10 +19,13 @@ const sym = n => {
   }
   return symCache[n]
 }
-export const IcIn = ({ n, c = 'i' }) => {
+/* hole：實心圖示鏤空處的顏色。鏡片是把圖示拍成獨立圖片，讀不到 CSS 變數，會退回預設的白色，
+   所以分頁列把顏色直接寫進去，鏡片裡和停下來時的鏤空才是同一個色 */
+export const IcIn = ({ n, c = 'i', hole }) => {
   const s = sym(n)
   if (!s) return <Ic n={n} c={c} />
-  return <svg className={c} aria-hidden="true" viewBox={s.vb} dangerouslySetInnerHTML={{ __html: s.html }} />
+  const html = hole ? s.html.replace('var(--hole,#fff)', `var(--hole,${hole})`) : s.html
+  return <svg className={c} aria-hidden="true" viewBox={s.vb} dangerouslySetInnerHTML={{ __html: html }} />
 }
 /* 給命令式的小工具（休息時間轉盤）用的字串版 */
 export const icStr = (n, c = 'i') =>

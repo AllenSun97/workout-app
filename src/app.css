@@ -31,11 +31,21 @@ nav.tabs {
    鏡片收掉換成真正的字時整條跳 1px。把邊框拿掉、內距補 1px，版面不變，兩邊就對齊了。 */
 :root:root:root:root nav.tabs > div {
   border-width: 0;
-  padding: 7px;
+  padding: 7px 6px;
 }
 /* 分頁連結本身也有 1px 透明邊框，會讓靜止的底色比鏡片小一圈 */
 :root:root:root:root nav.tabs > div > a {
   border-width: 0;
+}
+/* 圖示的框會落在半個像素上（y=.5）：一旦被獨立成圖層，瀏覽器會把它整個吸到整數像素，
+   就和鏡片（照小數位置畫）差了約 1px，鏡片收掉時圖示會跳；不要獨立成圖層，兩邊才畫在同一個位置 */
+:root:root:root:root nav.tabs .ic {
+  will-change: auto;
+  top: 0.5px;
+}
+:root:root:root:root nav.tabs .ic svg {
+  width: 26px;
+  height: 26px;
 }
 nav.tabs .tabhl {
   z-index: -1;
