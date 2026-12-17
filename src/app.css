@@ -70,6 +70,10 @@ nav.tabs > div[data-glass-moving] .tabhl {
 .segw {
   margin-top: 6px;
 }
+/* 晚上的原本切換鈕包在 .segw 裡，上邊距已由 .segw 給，不要再加一次 */
+.segw > .seg {
+  margin-top: 0;
+}
 .segw [data-slot='segmented-control'] {
   display: flex !important;
   width: 100% !important;

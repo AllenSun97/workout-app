@@ -1,6 +1,6 @@
 /* 卡片和列表的動效：展開／收合、一列出現／消失、換位置（從原本 App 搬過來，時間和曲線不變）
    原本 App 是改完資料就把整頁重寫；React 版在這裡用 flush() 讓畫面立刻更新，才量得到新高度 */
-import { IOS, RM, SOFT, XF, flush } from './springs.js'
+import { FMS, IOS, RM, SOFT, XF, flush } from './springs.js'
 
 const ex = (key, i) => `section.ex[data-dl="${key}"][data-di="${i}"]`
 /* 還有一列正在收起來（收完才重畫，不然動畫會被切掉） */
@@ -251,9 +251,11 @@ export function watchDetails() {
 }
 
 /* 部位頁換顯示方式：舊的人體圖疊在上面淡出（看起來是肌肉換色，不會整片變暗），卡片高度順順地變，
-   下面的區塊輕輕淡入。分段按鈕本身的滑塊交給 Liquid Glass 的 GlassTabs */
+   下面的區塊輕輕淡入。白天分段按鈕的滑塊交給 Liquid Glass 的 GlassTabs；晚上是原本的白色塊，用 segSlide 滑過去 */
 export function bodySwitch(fn) {
   const mn = document.querySelector('#main'),
+    o = mn && mn.querySelector('.segw .seg>button.on'),
+    r0 = o && o.getBoundingClientRect(),
     seg = mn && mn.querySelector('.segw'),
     ob = mn && mn.querySelector('.segw+.card .bodies'),
     obr = ob && ob.getBoundingClientRect(),
@@ -284,7 +286,89 @@ export function bodySwitch(fn) {
     fa.finished.then(rm, rm)
   }
   if (!seg || RM()) return
+  if (r0) segSlide(o, r0)
   for (let e = seg.nextElementSibling; e; e = e.nextElementSibling)
     if (!e.matches('.card') || e !== seg.nextElementSibling)
       e.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' })
+}
+
+/* 原本 App 的「分段按鈕：底色滑過去」（晚上的部位切換鈕用，數值不變）：
+   白色塊從舊的那格滑到新的那格，前緣先到、後緣慢半拍，滑過去時會拉長；字色在 30% 後才換 */
+const LEAD = [640, 38],
+  TRAIL = [150, 16]
+function edges(d0, d1, right) {
+  const kl = right ? TRAIL : LEAD,
+    kr = right ? LEAD : TRAIL
+  let L = d0,
+    R = d1,
+    vl = 0,
+    vr = 0
+  const f = [[L, R]]
+  for (let n = 0; n < 300; n++) {
+    for (let t = 0; t < 2; t++) {
+      vl += (-kl[0] * L - kl[1] * vl) / 120
+      L += vl / 120
+      vr += (-kr[0] * R - kr[1] * vr) / 120
+      R += vr / 120
+    }
+    f.push([L, R])
+    if (n > 6 && Math.abs(vl) + Math.abs(vr) < 0.02 && Math.abs(L) + Math.abs(R) < 0.05) break
+  }
+  f[f.length - 1] = [0, 0]
+  return f
+}
+function segSlide(o, r0) {
+  const s = document.querySelector('#main .segw .seg'),
+    n = s && s.querySelector(':scope>button.on')
+  if (!n) return
+  const r1 = n.getBoundingClientRect(),
+    sr = s.getBoundingClientRect()
+  if (Math.abs(r1.left - r0.left) < 1) return
+  const g = document.createElement('button')
+  g.className = 'on segg'
+  g.tabIndex = -1
+  g.setAttribute('aria-hidden', 'true')
+  Object.assign(g.style, {
+    left: r1.left - sr.left - s.clientLeft + 'px',
+    top: r1.top - sr.top - s.clientTop + 'px',
+    width: r1.width + 'px',
+    height: r1.height + 'px',
+  })
+  s.prepend(g)
+  n.classList.add('segmv')
+  const old = o.isConnected ? o : [...s.children].find(b => b !== n && b !== g),
+    on = getComputedStyle(n).color,
+    off = getComputedStyle(old).color
+  if (on !== off) {
+    n.animate([{ color: off }, { color: off, offset: 0.3 }, { color: on }], {
+      duration: 380,
+      easing: XF,
+    })
+    ;[...s.querySelectorAll(':scope>button:not(.on):not(.segg)')].forEach(b => {
+      if (Math.abs(b.getBoundingClientRect().left - r0.left) < 2)
+        b.animate([{ color: on }, { color: on, offset: 0.3 }, { color: off }], {
+          duration: 380,
+          easing: XF,
+        })
+    })
+  }
+  /* 位置和寬度都用同一種（translateX＋scaleX），碰到底槽內緣就停住，不會衝出去 */
+  const cs = getComputedStyle(s),
+    lo = sr.left + s.clientLeft + (parseFloat(cs.paddingLeft) || 0) - r1.left,
+    hi = sr.left + s.clientLeft + s.clientWidth - (parseFloat(cs.paddingRight) || 0) - r1.right,
+    E = edges(r0.left - r1.left, r0.right - r1.right, r1.left > r0.left).map(([L, R]) => [
+      Math.max(L, Math.min(0, lo)),
+      Math.min(R, Math.max(0, hi)),
+    ]),
+    a = g.animate(
+      E.map(([L, R]) => ({
+        transform: `translateX(${L.toFixed(1)}px) scaleX(${((r1.width + R - L) / r1.width).toFixed(4)})`,
+      })),
+      { duration: FMS(E), easing: 'linear' },
+    ),
+    f = () => {
+      g.remove()
+      n.classList.remove('segmv')
+    }
+  a.finished.then(f, f)
 }

@@ -95,19 +95,21 @@ export default function Body() {
       </div>
       {dark ? (
         /* 晚上用回舊版的切換鈕（白膠囊配黑字），不用 Liquid Glass */
-        <div className="seg" role="tablist" aria-label="顯示方式">
-          {SEG.map(o => (
-            <button
-              key={o.value}
-              type="button"
-              role="tab"
-              aria-selected={mode === o.value}
-              className={mode === o.value ? 'on' : ''}
-              onClick={() => pick(o.value)}
-            >
-              {o.label}
-            </button>
-          ))}
+        <div className="segw">
+          <div className="seg" role="tablist" aria-label="顯示方式">
+            {SEG.map(o => (
+              <button
+                key={o.value}
+                type="button"
+                role="tab"
+                aria-selected={mode === o.value}
+                className={mode === o.value ? 'on' : ''}
+                onClick={() => pick(o.value)}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
         </div>
       ) : (
         <div className="segw">
