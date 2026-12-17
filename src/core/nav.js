@@ -1,8 +1,9 @@
-/* 返回手勢／返回鍵：用瀏覽器的歷史記錄讓「往回滑」符合直覺（12/17 Allen：從部位往右滑會跳到教練）。
-   歷史記錄只記「深度」：最底下是「訓練」首頁，其他分頁疊一層，面板（詳情、選單頁）每開一層再疊一層。
-   - 分頁之間互換：不新增記錄（換掉最上面那層），所以往回滑不會在分頁之間亂跳，而是回到「訓練」首頁
-   - 開面板：疊一層，往回滑就是關掉最上面的面板
-   - 關面板／回首頁用程式做時，把多的記錄退掉，往回滑才不會多出一次沒反應的滑動
+/* 返回手勢／返回鍵（12/17 Allen：各主頁禁止往回滑，只有內容頁（面板）往回滑才回到主頁）。
+   歷史記錄：最底下一層是「擋板」（d=0），主頁在 d=1，每開一層面板再疊一層。
+   - 主頁（訓練、紀錄、部位、教練、恢復、訓練中）往回滑：退到擋板，馬上被推回來，畫面不動
+   - 分頁互換：換掉 d=1 那層，不新增記錄
+   - 開面板：疊一層，往回滑就是關掉最上面的面板，回到它所在的主頁
+   - 用程式關面板時，把多的記錄退掉，往回滑才不會多出一次沒反應的滑動
    面板的開關散在很多地方直接改 ST，所以每次畫面更新後比對「該有的深度」和「歷史記錄的深度」，不一樣就補齊或退掉 */
 import { ROUTES, ST, render, subscribe } from './state.js'
 
@@ -10,7 +11,8 @@ const cur = () => {
   const h = location.hash.slice(1) || 'train'
   return ROUTES.includes(h) ? h : 'train'
 }
-const rd = () => (cur() !== 'train' ? 1 : 0)
+const rd = () => 1
+let last = 'train'
 let hd = 0
 let wait = null
 
@@ -29,6 +31,7 @@ function quiet(n, then) {
 }
 function sync() {
   if (wait) return
+  last = cur()
   const w = rd() + ST.length
   if (w > hd) {
     for (; hd < w; hd++) history.pushState({ d: hd + 1 }, '')
@@ -42,35 +45,17 @@ const fire = () => window.dispatchEvent(new HashChangeEvent('hashchange'))
 
 export function navigate(r) {
   if (!ROUTES.includes(r)) r = 'train'
-  const from = cur()
-  if (from === r) return
-  const a = from !== 'train' ? 1 : 0
-  const b = r !== 'train' ? 1 : 0
+  if (cur() === r) return
   ST.length = 0
   const apply = () => {
-    if (a === 0 && b === 1) {
-      history.pushState({ d: 1 }, '', '#' + r)
-      hd = 1
-    } else if (a === 1 && b === 1) {
-      history.replaceState({ d: 1 }, '', '#' + r)
-      hd = 1
-    }
+    history.replaceState({ d: 1 }, '', '#' + r)
+    hd = 1
+    last = r
     fire()
   }
-  if (a === 1 && b === 0) {
-    const n = hd
-    hd = 0
-    if (n > 0) quiet(n)
-    else {
-      history.replaceState({ d: 0 }, '', '#train')
-      fire()
-    }
-    return
-  }
-  const keep = a // 目前分頁自己佔的那一層
-  if (hd > keep) {
-    const n = hd - keep
-    hd = keep
+  if (hd > 1) {
+    const n = hd - 1
+    hd = 1
     quiet(n, apply)
     return
   }
@@ -80,14 +65,13 @@ export function navigate(r) {
 export function initNav() {
   const d = history.state && typeof history.state.d === 'number' ? history.state.d : null
   if (d === null) {
+    /* 最底下墊一層「擋板」：各主頁往回滑到這裡會被推回來，等於主頁不能往回滑 */
     const r = cur()
-    history.replaceState({ d: 0 }, '', '#train')
-    hd = 0
-    if (r !== 'train') {
-      history.pushState({ d: 1 }, '', '#' + r)
-      hd = 1
-    }
+    history.replaceState({ d: 0 }, '', '#' + r)
+    history.pushState({ d: 1 }, '', '#' + r)
+    hd = 1
   } else hd = d
+  last = cur()
   window.addEventListener('popstate', e => {
     if (wait) {
       const f = wait
@@ -97,6 +81,12 @@ export function initNav() {
       return
     }
     const td = e.state && typeof e.state.d === 'number' ? e.state.d : 0
+    if (td < 1) {
+      /* 退到擋板了（在主頁往回滑）：推回原本那頁，畫面不動 */
+      history.pushState({ d: 1 }, '', '#' + last)
+      hd = 1
+      return
+    }
     hd = td
     const allowed = Math.max(0, td - rd())
     while (ST.length > allowed) ST.pop()
