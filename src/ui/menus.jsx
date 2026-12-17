@@ -11,6 +11,7 @@ import {
   GlassMenuSubTrigger,
   GlassMenuTrigger,
 } from '@/components/liquid-glass/glass-menu'
+import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { useLayoutEffect, useRef } from 'react'
 import { S, UI } from '../core/state.js'
 import { byLast, exById, isoD, k2iso, tplsUsed } from '../core/lib.js'
@@ -173,33 +174,28 @@ export function WMenu() {
   )
 }
 
-/* 部位頁建議動作的「加入範本」：小尺寸的玻璃選單按鈕（12/17 Allen：原本的下拉選單按鈕太大）。
-   GlassSelect 固定 48px 高、不能改尺寸，所以改用 GlassMenu，按鈕尺寸寫在 app.css 的 .gm-add */
+/* 範本下拉選單：用 Liquid Glass 的 GlassSelect（12/17 Allen：「加入範本 跟 從範本開始 用liquid glass的select好了」）。
+   選完就做事、不留選取值，所以按鈕上永遠是「加入範本／從範本開始」。看得到的標籤藏起來（.gsel），留給讀屏 */
 const Opt = ({ children }) => <span className="selopt">{children}</span>
+
+/* 部位頁建議動作的「加入範本」 */
 export function SugAddMenu({ e }) {
   const ts = S.profile.tpls.filter(t => !t.sample).sort(byLast)
+  const options = [
+    ...ts.map(t => ({ value: t.id, label: <Opt>{t.name}</Opt> })),
+    { value: '__new', label: <Opt>＋ 新範本</Opt> },
+  ]
   return (
-    <GlassMenu>
-      <GlassMenuTrigger aria-label={`把「${e.n}」加入範本`} className="gm gm-add">
-        加入範本
-        <Ic n="down" />
-      </GlassMenuTrigger>
-      <GlassMenuContent align="end">
-        <Title>加入範本</Title>
-        <div className="tplsc">
-          {ts.map(t => (
-            <GlassMenuItem key={t.id} onSelect={() => sugAdd(e.id, t.id)}>
-              <Opt>{t.name}</Opt>
-            </GlassMenuItem>
-          ))}
-        </div>
-        {ts.length ? <GlassMenuSeparator /> : null}
-        <GlassMenuItem onSelect={() => sugAdd(e.id, null)}>
-          <Ic n="plus" />
-          新範本
-        </GlassMenuItem>
-      </GlassMenuContent>
-    </GlassMenu>
+    <GlassSelect
+      className="gsel gsel-add"
+      label={`把「${e.n}」加入範本`}
+      placeholder="加入範本"
+      options={options}
+      value={null}
+      onValueChange={v => {
+        if (v) sugAdd(e.id, v === '__new' ? null : v)
+      }}
+    />
   )
 }
 
