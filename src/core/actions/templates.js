@@ -2,7 +2,7 @@
 import { FMS, RM, flush } from '../../ui/motion/springs.js'
 import { NUDGE } from '../../ui/motion/odo.jsx'
 import { rowOut } from '../../ui/motion/rows.js'
-import { S, ST, ask, openSheet, render, toast } from '../state.js'
+import { S, ST, UI, ask, openSheet, render, subscribe, toast } from '../state.js'
 import { shTpl } from '../../sheets/template.jsx'
 import { start } from '../workout.js'
 import { exById, mkSets, nextRR, rrFor, uid } from '../lib.js'
@@ -12,7 +12,21 @@ import { openLib, curTpl } from '../actions.js'
 
 export const templatesActions = {
   tpl: d => openSheet(() => shTpl(d.id)),
-  newtpl: () => openLib('ntpl'),
+  /* 右上角＋：先開一份空白草稿，選完動作按「儲存範本」才真的存起來；沒存就關掉就沒有 */
+  newtpl: () => {
+    const id = uid('t')
+    UI.draft = { id, name: '新範本', last: 0, ex: [] }
+    openSheet(() => shTpl(id))
+  },
+  tsave: () => {
+    const t = UI.draft
+    if (!t || !t.ex.length) return
+    UI.draft = null
+    S.profile.tpls.unshift(t)
+    saveProfile()
+    render()
+    toast('已儲存範本')
+  },
   tset: d => {
     const t = curTpl(),
       x = t.ex[+d.i]
@@ -115,3 +129,9 @@ export const templatesActions = {
     toast('已刪除範本')
   },
 }
+
+/* 草稿的範本頁被關掉（沒按儲存）就丟掉 */
+subscribe(() => {
+  const d = UI.draft
+  if (d && !ST.some(f => f().cur === d.id)) UI.draft = null
+})

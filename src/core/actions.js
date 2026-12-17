@@ -1,4 +1,4 @@
-import { S, ST, UI, afterRender, ask, openSheet, render, toast } from './state.js'
+import { S, ST, UI, afterRender, ask, findTpl, openSheet, render, toast } from './state.js'
 import { navigate } from './nav.js'
 import { shLib } from '../sheets/exercise-library.jsx'
 import { keepRest, start, tplFromW } from './workout.js'
@@ -37,7 +37,7 @@ export function curTpl() {
   for (let k = ST.length - 1; k >= 0; k--) {
     const r = ST[k]()
     if (r.cur) {
-      t = S.profile.tpls.find(x => x.id === r.cur)
+      t = findTpl(r.cur)
       break
     }
   }

@@ -59,6 +59,9 @@ export function closeSheet() {
   render()
 }
 
+/* 範本：新增中的草稿（UI.draft）還沒儲存，不在 S.profile.tpls 裡；找範本都走這裡 */
+export const findTpl = id =>
+  (UI.draft && UI.draft.id === id && UI.draft) || S.profile.tpls.find(t => t.id === id)
 export const ROUTES = ['train', 'log', 'plans', 'recovery', 'coach', 'workout']
 export function route() {
   let r = location.hash.slice(1) || 'train'

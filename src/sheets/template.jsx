@@ -1,6 +1,6 @@
 /* 範本：看內容、改組數和次數、另存成我的範本 */
 import { Odo } from '../ui/motion/odo.jsx'
-import { S, render } from '../core/state.js'
+import { S, UI, findTpl, render } from '../core/state.js'
 import { M, PROG } from '../core/data.js'
 import { exById, rrFor, unit } from '../core/lib.js'
 import { saveProfile } from '../core/storage.js'
@@ -13,7 +13,7 @@ const later = (k, ms, fn) => {
 }
 const NW = { whiteSpace: 'nowrap' }
 export function shTpl(id) {
-  const t = S.profile.tpls.find(t => t.id === id)
+  const t = findTpl(id)
   if (!t) return { title: '範本', page: true, body: <div className="empty">找不到這個範本。</div> }
   if (t.sample) {
     const pr = PROG[t.prog]
@@ -142,22 +142,30 @@ export function shTpl(id) {
         </button>
       </>
     ),
-    foot: (
-      <>
+    foot:
+      UI.draft && UI.draft.id === t.id ? (
         <button
           className="big dark"
           style={{ width: '100%' }}
-          data-act="tstart"
+          data-act="tsave"
           disabled={!t.ex.length}
         >
-          開始訓練
+          儲存範本
         </button>
-        <button className="big danger" style={{ width: '100%', marginTop: 6 }} data-act="tremove">
-          刪除範本
-        </button>
-      </>
-    ),
+      ) : (
+        <>
+          <button
+            className="big dark"
+            style={{ width: '100%' }}
+            data-act="tstart"
+            disabled={!t.ex.length}
+          >
+            開始訓練
+          </button>
+          <button className="big danger" style={{ width: '100%', marginTop: 6 }} data-act="tremove">
+            刪除範本
+          </button>
+        </>
+      ),
   }
 }
-
-/* 運動資料庫：搜尋、部位、器材，可多選 */
