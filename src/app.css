@@ -131,11 +131,12 @@ nav.tabs > div[data-glass-moving] .tabhl {
       0 5px 10px -5px light-dark(rgb(20 40 30/0.3), rgb(0 0 0/0.6));
   }
   @media (prefers-color-scheme: dark) {
+    /* 鏡片拿這塊的「背景色」當顏色（漸層不算），所以用單一顏色；不然滑動時鏡片會是黑的、停下才變白 */
     #main .segg .seghl {
-      background: linear-gradient(180deg, #fbfbfb, #e8e8e9);
+      background: #f1f1f2;
       box-shadow: 0 4px 10px -5px rgb(0 0 0/0.7);
     }
-    #main .segg:not([data-glass-traveling]) > button:has(> [data-glass-highlight]) {
+    #main .segg > button:has(> [data-glass-highlight]) {
       color: #0e0e0f !important;
     }
   }
