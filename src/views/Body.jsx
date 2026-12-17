@@ -86,6 +86,7 @@ export default function Body() {
           aria-label="顯示方式"
           size="lg"
           className="segg w-full"
+          highlightClassName="seghl"
         />
       </div>
       <div className="card">
