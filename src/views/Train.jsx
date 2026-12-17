@@ -5,7 +5,7 @@ import { M, MK } from '../core/data.js'
 import { ARC, ARCR, HL, RG, TW, deficits, recovery, streak, weekStart } from '../core/analysis.js'
 import { WD, byLast, dk, exById, fmtD, fmtVol, nSets, vol } from '../core/lib.js'
 import { Ic, Thumb } from '../ui/bits.jsx'
-import { PlusMenu } from '../ui/menus.jsx'
+import { PlusMenu, TplStartSelect } from '../ui/menus.jsx'
 
 export function tMus(t) {
   const c = {}
@@ -244,9 +244,7 @@ export default function Train() {
         <button className="big dark" data-act="blank">
           空白訓練
         </button>
-        <button className="big accb" data-go="plans">
-          從範本開始
-        </button>
+        <TplStartSelect />
       </div>
       {df.length ? (
         <button className="card nudge" data-go="recovery" data-bm="vol">

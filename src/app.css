@@ -20,6 +20,15 @@
   display: none;
 }
 
+/* 鏡片的「落點」：圓角給鏡片形狀，底色是中性的分頁列底色（鏡片就是透明玻璃，不帶綠）。停著時看不到 */
+nav.tabs .tabhl {
+  z-index: -1;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  background: light-dark(#fbfdfc, #2b2c2e);
+}
+
 /* 部位頁的「訓練量／恢復」：Liquid Glass 分段控制，撐滿整排、兩格等寬，高度和字跟原本一樣 */
 .segw {
   margin-top: 6px;
@@ -140,17 +149,34 @@
   display: none;
 }
 
-/* 部位頁「加入範本」：平的膠囊，按鈕裡的玻璃錨點只負責讓選單的玻璃長出來，不畫在按鈕上 */
-.addb[data-glass-host] {
-  position: relative;
-  isolation: isolate;
+/* 範本下拉選單（GlassSelect）：套件的標籤藏起來只給讀屏；寬度跟著位置走（首頁撐滿半排，部位頁剛好包住字） */
+.gsel > :first-child:not(button) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.addb[data-glass-host] > canvas {
-  opacity: 0 !important;
+.gsel {
+  gap: 0 !important;
+  min-width: 0;
 }
-.addb[data-glass-host][data-glass-ready] {
-  background: var(--tintbg) !important; /* 套件會把玻璃按鈕的底清掉，這裡要留著平的淡色底 */
+.gsel-start {
+  width: 100% !important;
 }
-.addb[data-glass-host][aria-expanded='true'] {
-  background: transparent !important; /* 選單打開時按鈕「變成」選單（套件的做法），不留一個空的淡色膠囊 */
+.gsel-add {
+  width: auto !important;
+  flex: none;
+}
+.gsel-add > button {
+  min-width: 128px;
+  gap: 8px;
+}
+/* 選單裡的範本名稱太長時截斷，不撐破玻璃 */
+.selopt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

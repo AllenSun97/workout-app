@@ -11,8 +11,8 @@ import {
   GlassMenuSubTrigger,
   GlassMenuTrigger,
 } from '@/components/liquid-glass/glass-menu'
-import { useContext } from 'react'
-import { GlassPopupAnchor, GlassPopupContext } from '@/components/liquid-glass/glass-popup'
+import { GlassSelect } from '@/components/liquid-glass/glass-select'
+import { useLayoutEffect, useRef } from 'react'
 import { S, UI } from '../core/state.js'
 import { byLast, exById, isoD, k2iso, tplsUsed } from '../core/lib.js'
 import { exMenuPick, lplusPick, sugAdd, wMenuPick } from '../core/actions.js'
@@ -96,6 +96,24 @@ export function PlusMenu({ today }) {
   )
 }
 
+/* 範本頁右上角＋：跟訓練、紀錄頁的＋同一個玻璃圓鈕（12/17 Allen），但不開選單，按下去直接進新增範本。
+   選單鎖在關著（open={false}），按鈕上的 data-act 照原本的方式開新範本 */
+export function NewTplBtn() {
+  /* 它不會開選單，讀屏不要報成「選單按鈕」 */
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    ref.current?.removeAttribute('aria-haspopup')
+    ref.current?.removeAttribute('aria-expanded')
+  })
+  return (
+    <GlassMenu open={false}>
+      <GlassMenuTrigger ref={ref} aria-label="新增範本" className="gm" data-act="newtpl">
+        <Ic n="plus" />
+      </GlassMenuTrigger>
+    </GlassMenu>
+  )
+}
+
 /* 訓練中每個動作右邊的「⋯」 */
 export function ExMenu({ i }) {
   const a = S.active,
@@ -156,41 +174,50 @@ export function WMenu() {
   )
 }
 
-/* 平的「加入範本」膠囊，但裡面仍放玻璃錨點：選單的玻璃要從按鈕「長」出來，
-   少了錨點選單會整片透明、看起來像沒打開（12/17 Allen 回報）。按鈕自己的玻璃用 CSS 藏起來，保持平的樣子 */
-function AddbTrigger() {
-  const popup = useContext(GlassPopupContext)
-  return (
-    <GlassMenuTrigger asChild>
-      <button type="button" className="addb" data-glass-host="">
-        {popup ? <GlassPopupAnchor popup={popup} /> : null}
-        <span>加入範本</span>
-      </button>
-    </GlassMenuTrigger>
-  )
-}
+/* 範本下拉選單：用 Liquid Glass 的 GlassSelect（12/17 Allen：「加入範本 跟 從範本開始 用liquid glass的select好了」）。
+   選完就做事、不留選取值，所以按鈕上永遠是「加入範本／從範本開始」。看得到的標籤藏起來（.gsel），留給讀屏 */
+const Opt = ({ children }) => <span className="selopt">{children}</span>
 
 /* 部位頁建議動作的「加入範本」 */
 export function SugAddMenu({ e }) {
   const ts = S.profile.tpls.filter(t => !t.sample).sort(byLast)
+  const options = [
+    ...ts.map(t => ({ value: t.id, label: <Opt>{t.name}</Opt> })),
+    { value: '__new', label: <Opt>＋ 新範本</Opt> },
+  ]
   return (
-    <GlassMenu>
-      {/* 平的淡色膠囊（跟原本一樣），不用玻璃按鈕：卡片裡一排凸起的玻璃膠囊太搶眼 */}
-      <AddbTrigger />
-      <GlassMenuContent align="end">
-        <Title>把「{e.n}」加入…</Title>
-        {ts.map(t => (
-          <GlassMenuItem key={t.id} onSelect={() => sugAdd(e.id, t.id)}>
-            <Ic n="tpl" />
-            {t.name}
-          </GlassMenuItem>
-        ))}
-        {ts.length ? <GlassMenuSeparator /> : null}
-        <GlassMenuItem onSelect={() => sugAdd(e.id, null)}>
-          <Ic n="plus" />
-          新範本
-        </GlassMenuItem>
-      </GlassMenuContent>
-    </GlassMenu>
+    <GlassSelect
+      className="gsel gsel-add"
+      label={`把「${e.n}」加入範本`}
+      placeholder="加入範本"
+      options={options}
+      value={null}
+      onValueChange={v => {
+        if (v) sugAdd(e.id, v === '__new' ? null : v)
+      }}
+    />
+  )
+}
+
+/* 首頁的「從範本開始」：直接選範本開始訓練；最後一項到範本頁看全部 */
+export function TplStartSelect() {
+  const tp = tplsUsed()
+  const options = [
+    ...tp.map(t => ({ value: t.id, label: <Opt>{t.name}</Opt> })),
+    { value: '__all', label: <Opt>看全部範本</Opt> },
+  ]
+  return (
+    <GlassSelect
+      className="gsel gsel-start"
+      label="從範本開始訓練"
+      placeholder="從範本開始"
+      options={options}
+      value={null}
+      onValueChange={v => {
+        if (!v) return
+        /* 等選單的玻璃收回去再換頁，不然選單還在收的時候整頁就被換掉 */
+        setTimeout(() => (v === '__all' ? (location.hash = 'plans') : lplusPick(v)), 220)
+      }}
+    />
   )
 }

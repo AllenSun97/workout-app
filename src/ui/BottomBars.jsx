@@ -118,6 +118,8 @@ export function Tabs({ r }) {
             aria-current={k === cur ? 'page' : undefined}
             className={k === cur ? 'on' : undefined}
           >
+            {/* 玻璃鏡片靠這塊找到選中的分頁、拿它的顏色當鏡片的顏色；它本身不畫出來，所以停下來不會有綠底 */}
+            {k === cur ? <span aria-hidden="true" data-glass-highlight="" className="tabhl absolute inset-0" /> : null}
             <span className="ic" aria-hidden="true">
               <IcIn n={n + '-o'} c="i o" />
               <IcIn n={n + '-f'} c="i f" />

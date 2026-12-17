@@ -4,12 +4,9 @@ import { S, UI, render } from '../core/state.js'
 import { PROG } from '../core/data.js'
 import { ago, exById, nSets } from '../core/lib.js'
 import { Ic, Nw, Thumb } from '../ui/bits.jsx'
+import { NewTplBtn } from '../ui/menus.jsx'
 
-export const PlansBtns = () => (
-  <button className="ib" data-act="newtpl" aria-label="新增範本">
-    <Ic n="plus" />
-  </button>
-)
+export const PlansBtns = () => <NewTplBtn />
 
 const NW = { whiteSpace: 'nowrap' }
 function TRow({ t }) {
