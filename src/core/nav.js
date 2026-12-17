@@ -67,8 +67,13 @@ export function initNav() {
   if (d === null) {
     /* 最底下墊一層「擋板」：各主頁往回滑到這裡會被推回來，等於主頁不能往回滑 */
     const r = cur()
-    history.replaceState({ d: 0 }, '', '#' + r)
-    history.pushState({ d: 1 }, '', '#' + r)
+    /* 加到主畫面的版本沒有瀏覽器分頁，歷史記錄只有一層：主頁完全沒有可退的，邊緣滑動不會啟動（連晃都不會） */
+    const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches
+    if (app) history.replaceState({ d: 1 }, '', '#' + r)
+    else {
+      history.replaceState({ d: 0 }, '', '#' + r)
+      history.pushState({ d: 1 }, '', '#' + r)
+    }
     hd = 1
   } else hd = d
   last = cur()
