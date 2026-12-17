@@ -136,7 +136,7 @@ nav.tabs > div[data-glass-moving] .tabhl {
       background: #f1f1f2;
       box-shadow: 0 4px 10px -5px rgb(0 0 0/0.7);
     }
-    #main .segg > button:has(> [data-glass-highlight]) {
+    #main .segg:not([data-glass-moving]) > button:has(> [data-glass-highlight]) {
       color: #0e0e0f !important;
     }
   }
