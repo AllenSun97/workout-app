@@ -27,6 +27,16 @@
 nav.tabs {
   --tabrest: light-dark(#e4e7ea, #39413d);
 }
+/* 分頁列外框有 1px 透明邊框：鏡片的畫布是相對「內框」定位、位置卻是用「外框」算的，所以鏡片整個多偏 (1,1)，
+   鏡片收掉換成真正的字時整條跳 1px。把邊框拿掉、內距補 1px，版面不變，兩邊就對齊了。 */
+:root:root:root:root nav.tabs > div {
+  border-width: 0;
+  padding: 7px;
+}
+/* 分頁連結本身也有 1px 透明邊框，會讓靜止的底色比鏡片小一圈 */
+:root:root:root:root nav.tabs > div > a {
+  border-width: 0;
+}
 nav.tabs .tabhl {
   z-index: -1;
   border-radius: 999px;
