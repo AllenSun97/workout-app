@@ -20,13 +20,26 @@
   display: none;
 }
 
-/* 鏡片的「落點」：圓角給鏡片形狀，底色是中性的分頁列底色（鏡片就是透明玻璃，不帶綠）。停著時看不到 */
+/* 選中的分頁靜止時的底色（12/17 Allen：白天灰色、晚上你決定）。
+   套件的規則：鏡片的顏色就是這塊 highlight 的背景色，鏡片停下來時「交給」同一塊顏色，所以兩邊用同一個變數才接得上；
+   鏡片移動時（data-glass-moving）它隱藏，鏡片自己的光散完才交還，所以這裡不能再加淡入淡出，
+   不然鏡片收掉之後這塊底色才慢慢浮出來，會像多切換了一次顏色而卡一下。 */
+nav.tabs {
+  --tabrest: light-dark(#e4e7ea, #39413d);
+}
 nav.tabs .tabhl {
   z-index: -1;
   border-radius: 999px;
   pointer-events: none;
+  background: var(--tabrest);
+  transition: none;
+}
+nav.tabs > div[data-glass-moving] .tabhl {
   opacity: 0;
-  background: light-dark(#fbfdfc, #2b2c2e);
+}
+/* 實心圖示的鏤空處要填成底色，不然白底會透出來 */
+:root:root:root:root nav.tabs > div > a.on {
+  --hole: var(--tabrest);
 }
 
 /* 部位頁的「訓練量／恢復」：Liquid Glass 分段控制，撐滿整排、兩格等寬，高度和字跟原本一樣 */
@@ -149,7 +162,7 @@ nav.tabs .tabhl {
   display: none;
 }
 
-/* 範本下拉選單（GlassSelect）：套件的標籤藏起來只給讀屏；寬度跟著位置走（首頁撐滿半排，部位頁剛好包住字） */
+/* 範本下拉選單（GlassSelect）：套件的標籤藏起來只給讀屏；寬度跟著位置走（部位頁剛好包住字） */
 .gsel > :first-child:not(button) {
   position: absolute;
   width: 1px;
@@ -161,9 +174,6 @@ nav.tabs .tabhl {
 .gsel {
   gap: 0 !important;
   min-width: 0;
-}
-.gsel-start {
-  width: 100% !important;
 }
 .gsel-add {
   width: auto !important;

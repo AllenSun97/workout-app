@@ -198,26 +198,3 @@ export function SugAddMenu({ e }) {
     />
   )
 }
-
-/* 首頁的「從範本開始」：直接選範本開始訓練；最後一項到範本頁看全部 */
-export function TplStartSelect() {
-  const tp = tplsUsed()
-  const options = [
-    ...tp.map(t => ({ value: t.id, label: <Opt>{t.name}</Opt> })),
-    { value: '__all', label: <Opt>看全部範本</Opt> },
-  ]
-  return (
-    <GlassSelect
-      className="gsel gsel-start"
-      label="從範本開始訓練"
-      placeholder="從範本開始"
-      options={options}
-      value={null}
-      onValueChange={v => {
-        if (!v) return
-        /* 等選單的玻璃收回去再換頁，不然選單還在收的時候整頁就被換掉 */
-        setTimeout(() => (v === '__all' ? (location.hash = 'plans') : lplusPick(v)), 220)
-      }}
-    />
-  )
-}
