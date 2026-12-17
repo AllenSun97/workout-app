@@ -5,6 +5,7 @@ import { fmtD, reTarget } from '../lib.js'
 import { saveActive } from '../storage.js'
 import { planRest } from '../data.js'
 import { openLib } from '../actions.js'
+import { navigate } from '../nav.js'
 import { flush } from '../../ui/motion/springs.js'
 import { accord, busySr, lastSr, rowIn, rowOut } from '../../ui/motion/rows.js'
 
@@ -74,8 +75,8 @@ export const workoutActions = {
   },
   addex: () => openLib('w'),
   wdown: () => {
-    if (UI.wfrom && UI.wfrom !== 'workout' && history.length > 1) history.back()
-    else location.replace('#train')
+    /* 回到進來之前的那一頁（訓練、紀錄、範本…），沒有就回訓練首頁；走 navigate 才不會被返回手勢的記錄機制擋住 */
+    navigate(UI.wfrom && UI.wfrom !== 'workout' ? UI.wfrom : 'train')
   },
   finish,
   again: d => {
