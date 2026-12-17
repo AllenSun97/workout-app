@@ -212,6 +212,9 @@ nav.tabs > div[data-glass-moving] .tabhl {
   gap: 4px !important;
   font-size: 13px !important;
 }
+.gsel-add > button > canvas {
+  opacity: 0.5; /* 引擎把陰影畫在畫布裡、沒有參數可調，整張畫布淡一點，陰影就跟著淡（Allen：陰影太明顯） */
+}
 .gsel-add > button svg {
   width: 14px !important;
   height: 14px !important;
@@ -222,4 +225,9 @@ nav.tabs > div[data-glass-moving] .tabhl {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 部位頁建議動作的動作名稱：縮小，「槓鈴羅馬尼亞硬舉」八個字能在同一行完整顯示 */
+.sug .t b {
+  font-size: 15px;
 }
