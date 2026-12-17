@@ -1,59 +1,491 @@
 import { exById, musc } from './lib.js'
 /* 靜態資料：肌群、器材、動作庫、範例範本 */
-export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const M={chest:'胸',lats:'背闊肌',traps:'斜方肌',lowback:'下背',fdelt:'肩膀前束',sdelt:'肩膀中束',rdelt:'肩膀後束',biceps:'二頭肌',triceps:'三頭肌',forearm:'前臂',abs:'核心',quads:'股四頭肌',hams:'腿後肌',glutes:'臀肌',abd:'外展肌',add:'內收肌',calves:'小腿',hipflex:'髖屈肌'};
-export const MK=Object.keys(M);
-export const MC={chest:'#e3906f',fdelt:'#e3906f',sdelt:'#e3906f',triceps:'#e3906f',rdelt:'#7aa2cf',lats:'#7aa2cf',traps:'#7aa2cf',lowback:'#7aa2cf',biceps:'#7aa2cf',forearm:'#7aa2cf',abs:'#a597d6',hipflex:'#a597d6',quads:'#6fb98d',hams:'#6fb98d',glutes:'#6fb98d',abd:'#2fb36b',add:'#2fb36b',calves:'#2fb36b'};
-export const EQ={db:'啞鈴',bb:'槓鈴',cable:'纜繩',mach:'機械',bw:'徒手',kb:'壺鈴'};
+export const esc = v =>
+  String(v ?? '').replace(
+    /[&<>"']/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  )
+export const M = {
+  chest: '胸',
+  lats: '背闊肌',
+  traps: '斜方肌',
+  lowback: '下背',
+  fdelt: '肩膀前束',
+  sdelt: '肩膀中束',
+  rdelt: '肩膀後束',
+  biceps: '二頭肌',
+  triceps: '三頭肌',
+  forearm: '前臂',
+  abs: '核心',
+  quads: '股四頭肌',
+  hams: '腿後肌',
+  glutes: '臀肌',
+  abd: '外展肌',
+  add: '內收肌',
+  calves: '小腿',
+  hipflex: '髖屈肌',
+}
+export const MK = Object.keys(M)
+export const MC = {
+  chest: '#e3906f',
+  fdelt: '#e3906f',
+  sdelt: '#e3906f',
+  triceps: '#e3906f',
+  rdelt: '#7aa2cf',
+  lats: '#7aa2cf',
+  traps: '#7aa2cf',
+  lowback: '#7aa2cf',
+  biceps: '#7aa2cf',
+  forearm: '#7aa2cf',
+  abs: '#a597d6',
+  hipflex: '#a597d6',
+  quads: '#6fb98d',
+  hams: '#6fb98d',
+  glutes: '#6fb98d',
+  abd: '#2fb36b',
+  add: '#2fb36b',
+  calves: '#2fb36b',
+}
+export const EQ = { db: '啞鈴', bb: '槓鈴', cable: '纜繩', mach: '機械', bw: '徒手', kb: '壺鈴' }
 /* 運動資料庫的部位分組：依主要肌群篩選 */
-export const PART={chest:['胸',['chest']],back:['背',['lats','traps','lowback']],sh:['肩',['fdelt','sdelt','rdelt']],arm:['手臂',['biceps','triceps','forearm']],glute:['臀',['glutes','abd']],leg:['腿',['quads','hams','add','calves']],core:['核心',['abs','hipflex']]};
+export const PART = {
+  chest: ['胸', ['chest']],
+  back: ['背', ['lats', 'traps', 'lowback']],
+  sh: ['肩', ['fdelt', 'sdelt', 'rdelt']],
+  arm: ['手臂', ['biceps', 'triceps', 'forearm']],
+  glute: ['臀', ['glutes', 'abd']],
+  leg: ['腿', ['quads', 'hams', 'add', 'calves']],
+  core: ['核心', ['abs', 'hipflex']],
+}
 /* 搜尋用的別名（常見簡稱、口語說法） */
-export const ALIAS={bench:'推胸',dbbench:'推胸',mchest:'推胸',smbench:'推胸',rdl:'rdl',dbrdl:'rdl',slrdl:'rdl',ohp:'ohp',seatrow:'划船',pushdown:'下壓',ropepd:'下壓',plank:'平板支撐',splank:'平板支撐',legpress:'腳推',hack:'深蹲',dip:'撐體',burpee:'波比',ropes:'battle rope'};
+export const ALIAS = {
+  bench: '推胸',
+  dbbench: '推胸',
+  mchest: '推胸',
+  smbench: '推胸',
+  rdl: 'rdl',
+  dbrdl: 'rdl',
+  slrdl: 'rdl',
+  ohp: 'ohp',
+  seatrow: '划船',
+  pushdown: '下壓',
+  ropepd: '下壓',
+  plank: '平板支撐',
+  splank: '平板支撐',
+  legpress: '腳推',
+  hack: '深蹲',
+  dip: '撐體',
+  burpee: '波比',
+  ropes: 'battle rope',
+}
 /* 名稱裡的字眼對應口語說法，例如「蹲舉」也能用「深蹲」找到 */
-export const SYN=[['蹲舉','深蹲'],['肩推','推舉 肩上推'],['弓步','弓箭步'],['滑輪下拉','背肌下拉 拉背'],['引體向上','拉單槓'],['臀推','hip thrust']];
-export const srchN=t=>String(t||'').toLowerCase().replace(/[\s\-_.'’·、，,（）()]/g,'');
-export const srchT=e=>srchN([e.n,e.en,musc(e),EQ[e.eq],...e.p.flatMap(m=>Object.values(PART).filter(v=>v[1].includes(m)).map(v=>v[0])),ALIAS[e.id],...SYN.filter(x=>e.n.includes(x[0])).map(x=>x[1])].join(' '));
+export const SYN = [
+  ['蹲舉', '深蹲'],
+  ['肩推', '推舉 肩上推'],
+  ['弓步', '弓箭步'],
+  ['滑輪下拉', '背肌下拉 拉背'],
+  ['引體向上', '拉單槓'],
+  ['臀推', 'hip thrust'],
+]
+export const srchN = t =>
+  String(t || '')
+    .toLowerCase()
+    .replace(/[\s\-_.'’·、，,（）()]/g, '')
+export const srchT = e =>
+  srchN(
+    [
+      e.n,
+      e.en,
+      musc(e),
+      EQ[e.eq],
+      ...e.p.flatMap(m =>
+        Object.values(PART)
+          .filter(v => v[1].includes(m))
+          .map(v => v[0]),
+      ),
+      ALIAS[e.id],
+      ...SYN.filter(x => e.n.includes(x[0])).map(x => x[1]),
+    ].join(' '),
+  )
 /* [id, 中文名, English, 器材, 主要肌群, 輔助肌群, 類型 C=大型複合 c=複合 i=孤立 a=核心 s=以秒計] */
-export const LIB=[
-['bench','槓鈴臥推','Barbell Bench Press','bb','chest','triceps fdelt','C'],['incbench','上斜槓鈴臥推','Incline Barbell Bench Press','bb','chest fdelt','triceps','C'],['dbbench','啞鈴臥推','Dumbbell Bench Press','db','chest','triceps fdelt','c'],['incdb','上斜啞鈴臥推','Incline Dumbbell Press','db','chest fdelt','triceps','c'],['dbfly','啞鈴飛鳥','Dumbbell Fly','db','chest','','i'],['cross','纜繩夾胸','Cable Crossover','cable','chest','fdelt','i'],['mchest','機械胸推','Machine Chest Press','mach','chest','triceps fdelt','c'],['pecdeck','蝴蝶機夾胸','Pec Deck','mach','chest','','i'],['pushup','伏地挺身','Push-Up','bw','chest','triceps fdelt abs','c'],['dip','雙槓撐體','Dip','bw','chest triceps','fdelt','c'],
-['pullup','引體向上','Pull-Up','bw','lats','biceps forearm','C'],['chinup','反手引體向上','Chin-Up','bw','lats biceps','forearm','C'],['hpullup','對握引體向上','Hammer-Grip Pull-Up','bw','lats','biceps forearm','C'],['apull','輔助引體向上','Assisted Pull-Up','mach','lats','biceps','c'],['latwide','寬握滑輪下拉','Lat Pulldown (Wide Grip)','cable','lats','biceps','c'],['latnarrow','窄握 V 把下拉','Lat Pulldown (V-Grip)','cable','lats','biceps','c'],['latsingle','單臂滑輪下拉','Single-Arm Lat Pulldown','cable','lats','biceps','c'],['straightpd','直臂下壓','Straight-Arm Pulldown','cable','lats','','i'],['seatrow','坐姿划船','Seated Cable Row','cable','lats traps','biceps rdelt','c'],['singlerow','單臂纜繩划船','Single-Arm Cable Row','cable','lats','biceps traps rdelt','c'],['dbrow','單臂啞鈴划船','One-Arm Dumbbell Row','db','lats','biceps traps rdelt','c'],['csrow','胸靠啞鈴划船','Chest-Supported Dumbbell Row','db','lats traps','biceps rdelt','c'],['bbrow','槓鈴划船','Barbell Bent-Over Row','bb','lats traps','biceps rdelt lowback','C'],['revrow','反握槓鈴划船','Reverse-Grip Barbell Row','bb','lats','biceps traps rdelt','C'],['landrow','地雷管划船','Landmine Row','bb','lats traps','biceps rdelt','c'],['tbar','T 槓划船','T-Bar Row','bb','lats traps','biceps rdelt','C'],['highrow','機械高位划船','Machine High Row','mach','lats traps','biceps rdelt','c'],['mrow','機械划船','Machine Row','mach','lats traps','biceps rdelt forearm','c'],['invrow','反式划船','Inverted Row','bw','lats traps','biceps rdelt','c'],['renegade','叛逆者划船','Dumbbell Renegade Row','db','lats','abs triceps','c'],['pullover','啞鈴仰臥拉舉','Dumbbell Pullover','db','chest lats','triceps','i'],
-['deadlift','傳統硬舉','Barbell Deadlift','bb','glutes hams lowback','traps quads forearm','C'],['trapdl','六角槓硬舉','Trap Bar Deadlift','bb','quads glutes','hams lowback traps','C'],['backext','背部伸展','Back Extension','bw','lowback','glutes hams','i'],['bbshrug','槓鈴聳肩','Barbell Shrug','bb','traps','forearm','i'],['dbshrug','啞鈴聳肩','Dumbbell Shrug','db','traps','forearm','i'],['facepull','繩索面拉','Face Pull','cable','rdelt traps','','i'],
-['ohp','站姿槓鈴肩推','Barbell Overhead Press','bb','fdelt','sdelt triceps traps','C'],['dbsp','坐姿啞鈴肩推','Seated Dumbbell Shoulder Press','db','fdelt','sdelt triceps','c'],['arnold','阿諾肩推','Arnold Press','db','fdelt','sdelt triceps','c'],['msp','機械肩推','Machine Shoulder Press','mach','fdelt','sdelt triceps','c'],['lmpress','地雷管推舉','Landmine Press','bb','fdelt chest','triceps','c'],['lat','啞鈴側平舉','Dumbbell Lateral Raise','db','sdelt','','i'],['clat','纜繩側平舉','Cable Lateral Raise','cable','sdelt','','i'],['mlat','機械側平舉','Machine Lateral Raise','mach','sdelt','','i'],['front','啞鈴前平舉','Dumbbell Front Raise','db','fdelt','','i'],['revfly','反向蝴蝶機','Reverse Pec Deck','mach','rdelt','traps','i'],['rdraise','俯身反向飛鳥','Bent-Over Reverse Fly','db','rdelt','traps','i'],['crfly','纜繩反向飛鳥','Cable Rear Delt Fly','cable','rdelt','traps','i'],
-['altcurl','啞鈴交替彎舉','Dumbbell Alternating Curl','db','biceps','forearm','i'],['bbcurl','槓鈴彎舉','Barbell Curl','bb','biceps','forearm','i'],['ezcurl','曲槓彎舉','EZ-Bar Curl','bb','biceps','forearm','i'],['hammer','錘式彎舉','Hammer Curl','db','biceps forearm','','i'],['inccurl','上斜啞鈴彎舉','Incline Dumbbell Curl','db','biceps','','i'],['ccurl','纜繩彎舉','Cable Curl','cable','biceps','forearm','i'],['preacher','機械牧師椅彎舉','Machine Preacher Curl','mach','biceps','','i'],['conc','集中彎舉','Concentration Curl','db','biceps','','i'],['revcurl','反握彎舉','Reverse Barbell Curl','bb','forearm','biceps','i'],
-['pushdown','纜繩三頭下壓','Cable Triceps Pushdown','cable','triceps','','i'],['ropepd','繩索三頭下壓','Rope Pushdown','cable','triceps','','i'],['cohext','纜繩過頭三頭伸展','Cable Overhead Triceps Extension','cable','triceps','','i'],['ohext','啞鈴過頭三頭伸展','Overhead Dumbbell Triceps Extension','db','triceps','','i'],['skull','仰臥三頭伸展','Skull Crusher','bb','triceps','','i'],['cgbench','窄握臥推','Close-Grip Bench Press','bb','triceps','chest fdelt','C'],['benchdip','板凳撐體','Bench Dip','bw','triceps','chest fdelt','i'],
-['wrist','啞鈴腕彎舉','Dumbbell Wrist Curl','db','forearm','','i'],['farmer','農夫走路','Farmer\'s Walk','db','forearm traps','abs','cs'],
-['squat','槓鈴背蹲舉','Barbell Back Squat','bb','quads glutes','add lowback','C'],['fsquat','槓鈴前蹲舉','Barbell Front Squat','bb','quads','glutes add abs','C'],['smsquat','史密斯深蹲','Smith Machine Squat','mach','quads glutes','add','C'],['goblet','高腳杯深蹲','Goblet Squat','kb','quads glutes','add','c'],['legpress','腿推機','Leg Press','mach','quads glutes','add','C'],['hack','哈克深蹲','Hack Squat','mach','quads','glutes add','C'],['bss','保加利亞分腿蹲','Bulgarian Split Squat','db','quads glutes','add','c'],['lunge','啞鈴行走弓步','Dumbbell Walking Lunge','db','quads glutes','add','c'],['revlunge','後跨弓步','Dumbbell Reverse Lunge','db','glutes quads','add','c'],['stepup','啞鈴登階','Dumbbell Step-Up','db','quads glutes','add','c'],['legext','腿伸展機','Leg Extension','mach','quads','','i'],
-['rdl','槓鈴羅馬尼亞硬舉','Barbell Romanian Deadlift','bb','hams glutes','lowback','C'],['dbrdl','啞鈴羅馬尼亞硬舉','Dumbbell Romanian Deadlift','db','hams glutes','lowback','c'],['slrdl','單腿羅馬尼亞硬舉','Single-Leg Romanian Deadlift','db','hams glutes','abd','c'],['gm','早安式','Good Morning','bb','hams lowback','glutes','C'],['lcurl','站姿腿彎舉','Standing Leg Curl','mach','hams','','i'],['scurl','坐姿腿彎舉','Seated Leg Curl','mach','hams','','i'],['nordic','北歐腿彎舉','Nordic Hamstring Curl','bw','hams','','i'],['thrust','槓鈴臀推','Barbell Hip Thrust','bb','glutes','hams','C'],['bridge','臀橋','Glute Bridge','bw','glutes','hams','i'],['kickback','纜繩後踢','Cable Glute Kickback','cable','glutes','hams','i'],['abdm','髖外展機','Hip Abduction Machine','mach','abd','glutes','i'],['addm','髖內收機','Hip Adduction Machine','mach','add','','i'],['calf','站姿提踵','Standing Calf Raise','mach','calves','','i'],['scalf','坐姿提踵','Seated Calf Raise','mach','calves','','i'],['swing','壺鈴擺盪','Kettlebell Swing','kb','glutes hams','lowback','c'],
-['crunch','捲腹','Crunch','bw','abs','','a'],['ccrunch','纜繩捲腹','Cable Crunch','cable','abs','','a'],['hlr','懸吊抬腿','Hanging Leg Raise','bw','abs hipflex','forearm','a'],['llr','仰臥抬腿','Lying Leg Raise','bw','hipflex','abs','a'],['plank','棒式','Plank','bw','abs','','as'],['splank','側棒式','Side Plank','bw','abs','abd','as'],['pallof','帕洛夫抗旋推','Pallof Press','cable','abs','','a'],['deadbug','死蟲式','Dead Bug','bw','abs','hipflex','a'],['twist','俄羅斯轉體','Russian Twist','bw','abs','','a'],['wheel','健腹輪','Ab Wheel Rollout','bw','abs','lats','a'],['climber','登山者','Mountain Climber','bw','hipflex','abs','a'],
-/* 2026-12-13 加入的常用動作（插圖同樣來自 Open Exercise Art） */
-['declbench','下斜槓鈴臥推','Decline Barbell Bench Press','bb','chest','triceps fdelt','C'],['decdb','下斜啞鈴臥推','Decline Dumbbell Press','db','chest','triceps fdelt','c'],['incfly','上斜啞鈴飛鳥','Incline Dumbbell Fly','db','chest','fdelt','i'],['inccross','上斜纜繩飛鳥','Incline Cable Fly','cable','chest','fdelt','i'],['smbench','史密斯臥推','Smith Machine Bench Press','mach','chest','triceps fdelt','C'],['smincbench','史密斯上斜臥推','Smith Machine Incline Press','mach','chest fdelt','triceps','C'],['incpush','上斜伏地挺身','Incline Push-Up','bw','chest','triceps fdelt','c'],['decpush','下斜伏地挺身','Decline Push-Up','bw','chest fdelt','triceps abs','c'],['kneepush','跪姿伏地挺身','Knee Push-Up','bw','chest','triceps fdelt','c'],['widepush','寬距伏地挺身','Wide Push-Up','bw','chest','fdelt triceps','c'],['adip','輔助雙槓撐體','Assisted Dip','mach','chest triceps','fdelt','c'],
-['dbbrow','雙手啞鈴俯身划船','Dumbbell Bent-Over Row','db','lats traps','biceps rdelt lowback','c'],['smrow','史密斯划船','Smith Machine Row','mach','lats traps','biceps rdelt lowback','c'],['negpull','離心引體向上','Negative Pull-Up','bw','lats','biceps forearm','c'],['hang','懸吊','Dead Hang','bw','forearm','lats','is'],['rackpull','架上拉','Rack Pull','bb','lowback glutes traps','hams forearm lats','C'],['superman','超人式','Superman','bw','lowback','glutes','i'],
-['smohp','史密斯肩推','Smith Machine Shoulder Press','mach','fdelt','sdelt triceps','c'],['seatohp','坐姿槓鈴肩推','Seated Barbell Shoulder Press','bb','fdelt','sdelt triceps','C'],['pushpress','借力推','Push Press','bb','fdelt','sdelt triceps quads glutes','C'],['stdbsp','站姿啞鈴肩推','Standing Dumbbell Shoulder Press','db','fdelt','sdelt triceps abs','c'],['uprow','槓鈴直立划船','Barbell Upright Row','bb','sdelt traps','fdelt biceps','c'],['dbuprow','啞鈴直立划船','Dumbbell Upright Row','db','sdelt traps','fdelt biceps','c'],['cfront','纜繩前平舉','Cable Front Raise','cable','fdelt','','i'],['extrot','啞鈴肩外旋','Dumbbell External Rotation','db','rdelt','','i'],['pikepush','屈體伏地挺身','Pike Push-Up','bw','fdelt','triceps sdelt','c'],
-['diamond','鑽石伏地挺身','Diamond Push-Up','bw','triceps chest','fdelt','c'],['dbcurl','啞鈴彎舉','Dumbbell Biceps Curl','db','biceps','forearm','i'],['bbpreacher','槓鈴牧師椅彎舉','Barbell Preacher Curl','bb','biceps','','i'],['dbpreacher','單臂啞鈴牧師椅彎舉','One-Arm Dumbbell Preacher Curl','db','biceps','','i'],['spider','蜘蛛彎舉','Spider Curl','bb','biceps','','i'],['zottman','佐特曼彎舉','Zottman Curl','db','biceps forearm','','i'],['ropehammer','繩索錘式彎舉','Rope Hammer Curl','cable','biceps forearm','','i'],['tkick','啞鈴三頭後踢','Dumbbell Triceps Kickback','db','triceps','','i'],['vbarpd','V 把三頭下壓','V-Bar Pushdown','cable','triceps','','i'],['revpd','反握三頭下壓','Reverse-Grip Pushdown','cable','triceps','','i'],['dbskull','啞鈴仰臥三頭伸展','Dumbbell Skull Crusher','db','triceps','','i'],['mtri','機械三頭伸展','Machine Triceps Extension','mach','triceps','','i'],['revwrist','反握腕彎舉','Reverse Wrist Curl','db','forearm','','i'],
-['sumo','相撲硬舉','Sumo Deadlift','bb','glutes quads add','hams lowback traps forearm','C'],['dbdl','啞鈴硬舉','Dumbbell Deadlift','db','glutes hams lowback','quads traps forearm','c'],['pullthru','纜繩後拉','Cable Pull-Through','cable','glutes hams','lowback','c'],['dbsquat','啞鈴深蹲','Dumbbell Squat','db','quads glutes','add','c'],['bwsquat','徒手深蹲','Bodyweight Squat','bw','quads glutes','add','c'],['jumpsq','跳躍深蹲','Jump Squat','bw','quads glutes','calves','c'],['sumosq','啞鈴相撲深蹲','Dumbbell Sumo Squat','db','quads glutes add','','c'],['beltsq','腰帶深蹲','Belt Squat','mach','quads glutes','add','C'],['split','原地分腿蹲','Split Squat','db','quads glutes','add','c'],['bblunge','槓鈴弓步','Barbell Lunge','bb','quads glutes','add','c'],['latlunge','側弓步','Lateral Lunge','bw','quads glutes add','','c'],['curtsy','交叉後弓步','Curtsy Lunge','bw','glutes quads','abd add','c'],['sissy','西西深蹲','Sissy Squat','bw','quads','','i'],['wallsit','靠牆深蹲','Wall Sit','bw','quads','glutes','is'],['lyingcurl','俯臥腿彎舉','Lying Leg Curl','mach','hams','calves','i'],['smthrust','史密斯臀推','Smith Machine Hip Thrust','mach','glutes','hams','C'],['bbbridge','槓鈴臀橋','Barbell Glute Bridge','bb','glutes','hams','c'],['slbridge','單腿臀橋','Single-Leg Glute Bridge','bw','glutes','hams','i'],['mkick','機械臀部後踢','Machine Glute Kickback','mach','glutes','hams','i'],['donkey','驢踢','Donkey Kick','bw','glutes','hams','i'],['hydrant','消防栓式','Fire Hydrant','bw','abd glutes','','i'],['clam','蚌殼式','Clamshell','bw','abd','glutes','i'],['cabd','纜繩髖外展','Cable Hip Abduction','cable','abd','glutes','i'],['cadd','纜繩髖內收','Cable Hip Adduction','cable','add','','i'],['lpcalf','腿推機提踵','Leg Press Calf Raise','mach','calves','','i'],
-['bicycle','腳踏車捲腹','Bicycle Crunch','bw','abs','hipflex','a'],['revcrunch','反向捲腹','Reverse Crunch','bw','abs','hipflex','a'],['hkr','懸吊屈膝抬腿','Hanging Knee Raise','bw','abs hipflex','forearm','a'],['cckr','羅馬椅抬膝','Captain\'s Chair Knee Raise','bw','abs hipflex','','a'],['t2b','懸吊舉腿觸槓','Toes-to-Bar','bw','abs hipflex','lats forearm','a'],['situp','下斜仰臥起坐','Decline Sit-Up','bw','abs hipflex','','a'],['vup','V 字起身','V-Up','bw','abs hipflex','','a'],['hollow','空心支撐','Hollow Hold','bw','abs','hipflex','as'],['flutter','交替踢腿','Flutter Kick','bw','hipflex abs','','a'],['birddog','鳥狗式','Bird Dog','bw','abs lowback','glutes','a'],['woodchop','纜繩伐木','Cable Woodchop','cable','abs','','a'],['sidebend','啞鈴側彎','Dumbbell Side Bend','db','abs','','a'],['burpee','波比跳','Burpee','bw','quads chest','glutes fdelt triceps abs','c'],['ropes','戰繩','Battle Ropes','bw','fdelt','abs forearm','cs']
-].map(([id,n,en,eq,p,s,k])=>({id,n,en,eq,p:p.split(' '),s:s?s.split(' '):[],k:k[0],u:k.includes('s')?'s':''}));
+export const LIB = [
+  ['bench', '槓鈴臥推', 'Barbell Bench Press', 'bb', 'chest', 'triceps fdelt', 'C'],
+  ['incbench', '上斜槓鈴臥推', 'Incline Barbell Bench Press', 'bb', 'chest fdelt', 'triceps', 'C'],
+  ['dbbench', '啞鈴臥推', 'Dumbbell Bench Press', 'db', 'chest', 'triceps fdelt', 'c'],
+  ['incdb', '上斜啞鈴臥推', 'Incline Dumbbell Press', 'db', 'chest fdelt', 'triceps', 'c'],
+  ['dbfly', '啞鈴飛鳥', 'Dumbbell Fly', 'db', 'chest', '', 'i'],
+  ['cross', '纜繩夾胸', 'Cable Crossover', 'cable', 'chest', 'fdelt', 'i'],
+  ['mchest', '機械胸推', 'Machine Chest Press', 'mach', 'chest', 'triceps fdelt', 'c'],
+  ['pecdeck', '蝴蝶機夾胸', 'Pec Deck', 'mach', 'chest', '', 'i'],
+  ['pushup', '伏地挺身', 'Push-Up', 'bw', 'chest', 'triceps fdelt abs', 'c'],
+  ['dip', '雙槓撐體', 'Dip', 'bw', 'chest triceps', 'fdelt', 'c'],
+  ['pullup', '引體向上', 'Pull-Up', 'bw', 'lats', 'biceps forearm', 'C'],
+  ['chinup', '反手引體向上', 'Chin-Up', 'bw', 'lats biceps', 'forearm', 'C'],
+  ['hpullup', '對握引體向上', 'Hammer-Grip Pull-Up', 'bw', 'lats', 'biceps forearm', 'C'],
+  ['apull', '輔助引體向上', 'Assisted Pull-Up', 'mach', 'lats', 'biceps', 'c'],
+  ['latwide', '寬握滑輪下拉', 'Lat Pulldown (Wide Grip)', 'cable', 'lats', 'biceps', 'c'],
+  ['latnarrow', '窄握 V 把下拉', 'Lat Pulldown (V-Grip)', 'cable', 'lats', 'biceps', 'c'],
+  ['latsingle', '單臂滑輪下拉', 'Single-Arm Lat Pulldown', 'cable', 'lats', 'biceps', 'c'],
+  ['straightpd', '直臂下壓', 'Straight-Arm Pulldown', 'cable', 'lats', '', 'i'],
+  ['seatrow', '坐姿划船', 'Seated Cable Row', 'cable', 'lats traps', 'biceps rdelt', 'c'],
+  ['singlerow', '單臂纜繩划船', 'Single-Arm Cable Row', 'cable', 'lats', 'biceps traps rdelt', 'c'],
+  ['dbrow', '單臂啞鈴划船', 'One-Arm Dumbbell Row', 'db', 'lats', 'biceps traps rdelt', 'c'],
+  [
+    'csrow',
+    '胸靠啞鈴划船',
+    'Chest-Supported Dumbbell Row',
+    'db',
+    'lats traps',
+    'biceps rdelt',
+    'c',
+  ],
+  ['bbrow', '槓鈴划船', 'Barbell Bent-Over Row', 'bb', 'lats traps', 'biceps rdelt lowback', 'C'],
+  ['revrow', '反握槓鈴划船', 'Reverse-Grip Barbell Row', 'bb', 'lats', 'biceps traps rdelt', 'C'],
+  ['landrow', '地雷管划船', 'Landmine Row', 'bb', 'lats traps', 'biceps rdelt', 'c'],
+  ['tbar', 'T 槓划船', 'T-Bar Row', 'bb', 'lats traps', 'biceps rdelt', 'C'],
+  ['highrow', '機械高位划船', 'Machine High Row', 'mach', 'lats traps', 'biceps rdelt', 'c'],
+  ['mrow', '機械划船', 'Machine Row', 'mach', 'lats traps', 'biceps rdelt forearm', 'c'],
+  ['invrow', '反式划船', 'Inverted Row', 'bw', 'lats traps', 'biceps rdelt', 'c'],
+  ['renegade', '叛逆者划船', 'Dumbbell Renegade Row', 'db', 'lats', 'abs triceps', 'c'],
+  ['pullover', '啞鈴仰臥拉舉', 'Dumbbell Pullover', 'db', 'chest lats', 'triceps', 'i'],
+  [
+    'deadlift',
+    '傳統硬舉',
+    'Barbell Deadlift',
+    'bb',
+    'glutes hams lowback',
+    'traps quads forearm',
+    'C',
+  ],
+  ['trapdl', '六角槓硬舉', 'Trap Bar Deadlift', 'bb', 'quads glutes', 'hams lowback traps', 'C'],
+  ['backext', '背部伸展', 'Back Extension', 'bw', 'lowback', 'glutes hams', 'i'],
+  ['bbshrug', '槓鈴聳肩', 'Barbell Shrug', 'bb', 'traps', 'forearm', 'i'],
+  ['dbshrug', '啞鈴聳肩', 'Dumbbell Shrug', 'db', 'traps', 'forearm', 'i'],
+  ['facepull', '繩索面拉', 'Face Pull', 'cable', 'rdelt traps', '', 'i'],
+  ['ohp', '站姿槓鈴肩推', 'Barbell Overhead Press', 'bb', 'fdelt', 'sdelt triceps traps', 'C'],
+  ['dbsp', '坐姿啞鈴肩推', 'Seated Dumbbell Shoulder Press', 'db', 'fdelt', 'sdelt triceps', 'c'],
+  ['arnold', '阿諾肩推', 'Arnold Press', 'db', 'fdelt', 'sdelt triceps', 'c'],
+  ['msp', '機械肩推', 'Machine Shoulder Press', 'mach', 'fdelt', 'sdelt triceps', 'c'],
+  ['lmpress', '地雷管推舉', 'Landmine Press', 'bb', 'fdelt chest', 'triceps', 'c'],
+  ['lat', '啞鈴側平舉', 'Dumbbell Lateral Raise', 'db', 'sdelt', '', 'i'],
+  ['clat', '纜繩側平舉', 'Cable Lateral Raise', 'cable', 'sdelt', '', 'i'],
+  ['mlat', '機械側平舉', 'Machine Lateral Raise', 'mach', 'sdelt', '', 'i'],
+  ['front', '啞鈴前平舉', 'Dumbbell Front Raise', 'db', 'fdelt', '', 'i'],
+  ['revfly', '反向蝴蝶機', 'Reverse Pec Deck', 'mach', 'rdelt', 'traps', 'i'],
+  ['rdraise', '俯身反向飛鳥', 'Bent-Over Reverse Fly', 'db', 'rdelt', 'traps', 'i'],
+  ['crfly', '纜繩反向飛鳥', 'Cable Rear Delt Fly', 'cable', 'rdelt', 'traps', 'i'],
+  ['altcurl', '啞鈴交替彎舉', 'Dumbbell Alternating Curl', 'db', 'biceps', 'forearm', 'i'],
+  ['bbcurl', '槓鈴彎舉', 'Barbell Curl', 'bb', 'biceps', 'forearm', 'i'],
+  ['ezcurl', '曲槓彎舉', 'EZ-Bar Curl', 'bb', 'biceps', 'forearm', 'i'],
+  ['hammer', '錘式彎舉', 'Hammer Curl', 'db', 'biceps forearm', '', 'i'],
+  ['inccurl', '上斜啞鈴彎舉', 'Incline Dumbbell Curl', 'db', 'biceps', '', 'i'],
+  ['ccurl', '纜繩彎舉', 'Cable Curl', 'cable', 'biceps', 'forearm', 'i'],
+  ['preacher', '機械牧師椅彎舉', 'Machine Preacher Curl', 'mach', 'biceps', '', 'i'],
+  ['conc', '集中彎舉', 'Concentration Curl', 'db', 'biceps', '', 'i'],
+  ['revcurl', '反握彎舉', 'Reverse Barbell Curl', 'bb', 'forearm', 'biceps', 'i'],
+  ['pushdown', '纜繩三頭下壓', 'Cable Triceps Pushdown', 'cable', 'triceps', '', 'i'],
+  ['ropepd', '繩索三頭下壓', 'Rope Pushdown', 'cable', 'triceps', '', 'i'],
+  ['cohext', '纜繩過頭三頭伸展', 'Cable Overhead Triceps Extension', 'cable', 'triceps', '', 'i'],
+  ['ohext', '啞鈴過頭三頭伸展', 'Overhead Dumbbell Triceps Extension', 'db', 'triceps', '', 'i'],
+  ['skull', '仰臥三頭伸展', 'Skull Crusher', 'bb', 'triceps', '', 'i'],
+  ['cgbench', '窄握臥推', 'Close-Grip Bench Press', 'bb', 'triceps', 'chest fdelt', 'C'],
+  ['benchdip', '板凳撐體', 'Bench Dip', 'bw', 'triceps', 'chest fdelt', 'i'],
+  ['wrist', '啞鈴腕彎舉', 'Dumbbell Wrist Curl', 'db', 'forearm', '', 'i'],
+  ['farmer', '農夫走路', "Farmer's Walk", 'db', 'forearm traps', 'abs', 'cs'],
+  ['squat', '槓鈴背蹲舉', 'Barbell Back Squat', 'bb', 'quads glutes', 'add lowback', 'C'],
+  ['fsquat', '槓鈴前蹲舉', 'Barbell Front Squat', 'bb', 'quads', 'glutes add abs', 'C'],
+  ['smsquat', '史密斯深蹲', 'Smith Machine Squat', 'mach', 'quads glutes', 'add', 'C'],
+  ['goblet', '高腳杯深蹲', 'Goblet Squat', 'kb', 'quads glutes', 'add', 'c'],
+  ['legpress', '腿推機', 'Leg Press', 'mach', 'quads glutes', 'add', 'C'],
+  ['hack', '哈克深蹲', 'Hack Squat', 'mach', 'quads', 'glutes add', 'C'],
+  ['bss', '保加利亞分腿蹲', 'Bulgarian Split Squat', 'db', 'quads glutes', 'add', 'c'],
+  ['lunge', '啞鈴行走弓步', 'Dumbbell Walking Lunge', 'db', 'quads glutes', 'add', 'c'],
+  ['revlunge', '後跨弓步', 'Dumbbell Reverse Lunge', 'db', 'glutes quads', 'add', 'c'],
+  ['stepup', '啞鈴登階', 'Dumbbell Step-Up', 'db', 'quads glutes', 'add', 'c'],
+  ['legext', '腿伸展機', 'Leg Extension', 'mach', 'quads', '', 'i'],
+  ['rdl', '槓鈴羅馬尼亞硬舉', 'Barbell Romanian Deadlift', 'bb', 'hams glutes', 'lowback', 'C'],
+  ['dbrdl', '啞鈴羅馬尼亞硬舉', 'Dumbbell Romanian Deadlift', 'db', 'hams glutes', 'lowback', 'c'],
+  ['slrdl', '單腿羅馬尼亞硬舉', 'Single-Leg Romanian Deadlift', 'db', 'hams glutes', 'abd', 'c'],
+  ['gm', '早安式', 'Good Morning', 'bb', 'hams lowback', 'glutes', 'C'],
+  ['lcurl', '站姿腿彎舉', 'Standing Leg Curl', 'mach', 'hams', '', 'i'],
+  ['scurl', '坐姿腿彎舉', 'Seated Leg Curl', 'mach', 'hams', '', 'i'],
+  ['nordic', '北歐腿彎舉', 'Nordic Hamstring Curl', 'bw', 'hams', '', 'i'],
+  ['thrust', '槓鈴臀推', 'Barbell Hip Thrust', 'bb', 'glutes', 'hams', 'C'],
+  ['bridge', '臀橋', 'Glute Bridge', 'bw', 'glutes', 'hams', 'i'],
+  ['kickback', '纜繩後踢', 'Cable Glute Kickback', 'cable', 'glutes', 'hams', 'i'],
+  ['abdm', '髖外展機', 'Hip Abduction Machine', 'mach', 'abd', 'glutes', 'i'],
+  ['addm', '髖內收機', 'Hip Adduction Machine', 'mach', 'add', '', 'i'],
+  ['calf', '站姿提踵', 'Standing Calf Raise', 'mach', 'calves', '', 'i'],
+  ['scalf', '坐姿提踵', 'Seated Calf Raise', 'mach', 'calves', '', 'i'],
+  ['swing', '壺鈴擺盪', 'Kettlebell Swing', 'kb', 'glutes hams', 'lowback', 'c'],
+  ['crunch', '捲腹', 'Crunch', 'bw', 'abs', '', 'a'],
+  ['ccrunch', '纜繩捲腹', 'Cable Crunch', 'cable', 'abs', '', 'a'],
+  ['hlr', '懸吊抬腿', 'Hanging Leg Raise', 'bw', 'abs hipflex', 'forearm', 'a'],
+  ['llr', '仰臥抬腿', 'Lying Leg Raise', 'bw', 'hipflex', 'abs', 'a'],
+  ['plank', '棒式', 'Plank', 'bw', 'abs', '', 'as'],
+  ['splank', '側棒式', 'Side Plank', 'bw', 'abs', 'abd', 'as'],
+  ['pallof', '帕洛夫抗旋推', 'Pallof Press', 'cable', 'abs', '', 'a'],
+  ['deadbug', '死蟲式', 'Dead Bug', 'bw', 'abs', 'hipflex', 'a'],
+  ['twist', '俄羅斯轉體', 'Russian Twist', 'bw', 'abs', '', 'a'],
+  ['wheel', '健腹輪', 'Ab Wheel Rollout', 'bw', 'abs', 'lats', 'a'],
+  ['climber', '登山者', 'Mountain Climber', 'bw', 'hipflex', 'abs', 'a'],
+  /* 2026-12-13 加入的常用動作（插圖同樣來自 Open Exercise Art） */
+  ['declbench', '下斜槓鈴臥推', 'Decline Barbell Bench Press', 'bb', 'chest', 'triceps fdelt', 'C'],
+  ['decdb', '下斜啞鈴臥推', 'Decline Dumbbell Press', 'db', 'chest', 'triceps fdelt', 'c'],
+  ['incfly', '上斜啞鈴飛鳥', 'Incline Dumbbell Fly', 'db', 'chest', 'fdelt', 'i'],
+  ['inccross', '上斜纜繩飛鳥', 'Incline Cable Fly', 'cable', 'chest', 'fdelt', 'i'],
+  ['smbench', '史密斯臥推', 'Smith Machine Bench Press', 'mach', 'chest', 'triceps fdelt', 'C'],
+  [
+    'smincbench',
+    '史密斯上斜臥推',
+    'Smith Machine Incline Press',
+    'mach',
+    'chest fdelt',
+    'triceps',
+    'C',
+  ],
+  ['incpush', '上斜伏地挺身', 'Incline Push-Up', 'bw', 'chest', 'triceps fdelt', 'c'],
+  ['decpush', '下斜伏地挺身', 'Decline Push-Up', 'bw', 'chest fdelt', 'triceps abs', 'c'],
+  ['kneepush', '跪姿伏地挺身', 'Knee Push-Up', 'bw', 'chest', 'triceps fdelt', 'c'],
+  ['widepush', '寬距伏地挺身', 'Wide Push-Up', 'bw', 'chest', 'fdelt triceps', 'c'],
+  ['adip', '輔助雙槓撐體', 'Assisted Dip', 'mach', 'chest triceps', 'fdelt', 'c'],
+  [
+    'dbbrow',
+    '雙手啞鈴俯身划船',
+    'Dumbbell Bent-Over Row',
+    'db',
+    'lats traps',
+    'biceps rdelt lowback',
+    'c',
+  ],
+  ['smrow', '史密斯划船', 'Smith Machine Row', 'mach', 'lats traps', 'biceps rdelt lowback', 'c'],
+  ['negpull', '離心引體向上', 'Negative Pull-Up', 'bw', 'lats', 'biceps forearm', 'c'],
+  ['hang', '懸吊', 'Dead Hang', 'bw', 'forearm', 'lats', 'is'],
+  ['rackpull', '架上拉', 'Rack Pull', 'bb', 'lowback glutes traps', 'hams forearm lats', 'C'],
+  ['superman', '超人式', 'Superman', 'bw', 'lowback', 'glutes', 'i'],
+  ['smohp', '史密斯肩推', 'Smith Machine Shoulder Press', 'mach', 'fdelt', 'sdelt triceps', 'c'],
+  ['seatohp', '坐姿槓鈴肩推', 'Seated Barbell Shoulder Press', 'bb', 'fdelt', 'sdelt triceps', 'C'],
+  ['pushpress', '借力推', 'Push Press', 'bb', 'fdelt', 'sdelt triceps quads glutes', 'C'],
+  [
+    'stdbsp',
+    '站姿啞鈴肩推',
+    'Standing Dumbbell Shoulder Press',
+    'db',
+    'fdelt',
+    'sdelt triceps abs',
+    'c',
+  ],
+  ['uprow', '槓鈴直立划船', 'Barbell Upright Row', 'bb', 'sdelt traps', 'fdelt biceps', 'c'],
+  ['dbuprow', '啞鈴直立划船', 'Dumbbell Upright Row', 'db', 'sdelt traps', 'fdelt biceps', 'c'],
+  ['cfront', '纜繩前平舉', 'Cable Front Raise', 'cable', 'fdelt', '', 'i'],
+  ['extrot', '啞鈴肩外旋', 'Dumbbell External Rotation', 'db', 'rdelt', '', 'i'],
+  ['pikepush', '屈體伏地挺身', 'Pike Push-Up', 'bw', 'fdelt', 'triceps sdelt', 'c'],
+  ['diamond', '鑽石伏地挺身', 'Diamond Push-Up', 'bw', 'triceps chest', 'fdelt', 'c'],
+  ['dbcurl', '啞鈴彎舉', 'Dumbbell Biceps Curl', 'db', 'biceps', 'forearm', 'i'],
+  ['bbpreacher', '槓鈴牧師椅彎舉', 'Barbell Preacher Curl', 'bb', 'biceps', '', 'i'],
+  ['dbpreacher', '單臂啞鈴牧師椅彎舉', 'One-Arm Dumbbell Preacher Curl', 'db', 'biceps', '', 'i'],
+  ['spider', '蜘蛛彎舉', 'Spider Curl', 'bb', 'biceps', '', 'i'],
+  ['zottman', '佐特曼彎舉', 'Zottman Curl', 'db', 'biceps forearm', '', 'i'],
+  ['ropehammer', '繩索錘式彎舉', 'Rope Hammer Curl', 'cable', 'biceps forearm', '', 'i'],
+  ['tkick', '啞鈴三頭後踢', 'Dumbbell Triceps Kickback', 'db', 'triceps', '', 'i'],
+  ['vbarpd', 'V 把三頭下壓', 'V-Bar Pushdown', 'cable', 'triceps', '', 'i'],
+  ['revpd', '反握三頭下壓', 'Reverse-Grip Pushdown', 'cable', 'triceps', '', 'i'],
+  ['dbskull', '啞鈴仰臥三頭伸展', 'Dumbbell Skull Crusher', 'db', 'triceps', '', 'i'],
+  ['mtri', '機械三頭伸展', 'Machine Triceps Extension', 'mach', 'triceps', '', 'i'],
+  ['revwrist', '反握腕彎舉', 'Reverse Wrist Curl', 'db', 'forearm', '', 'i'],
+  [
+    'sumo',
+    '相撲硬舉',
+    'Sumo Deadlift',
+    'bb',
+    'glutes quads add',
+    'hams lowback traps forearm',
+    'C',
+  ],
+  [
+    'dbdl',
+    '啞鈴硬舉',
+    'Dumbbell Deadlift',
+    'db',
+    'glutes hams lowback',
+    'quads traps forearm',
+    'c',
+  ],
+  ['pullthru', '纜繩後拉', 'Cable Pull-Through', 'cable', 'glutes hams', 'lowback', 'c'],
+  ['dbsquat', '啞鈴深蹲', 'Dumbbell Squat', 'db', 'quads glutes', 'add', 'c'],
+  ['bwsquat', '徒手深蹲', 'Bodyweight Squat', 'bw', 'quads glutes', 'add', 'c'],
+  ['jumpsq', '跳躍深蹲', 'Jump Squat', 'bw', 'quads glutes', 'calves', 'c'],
+  ['sumosq', '啞鈴相撲深蹲', 'Dumbbell Sumo Squat', 'db', 'quads glutes add', '', 'c'],
+  ['beltsq', '腰帶深蹲', 'Belt Squat', 'mach', 'quads glutes', 'add', 'C'],
+  ['split', '原地分腿蹲', 'Split Squat', 'db', 'quads glutes', 'add', 'c'],
+  ['bblunge', '槓鈴弓步', 'Barbell Lunge', 'bb', 'quads glutes', 'add', 'c'],
+  ['latlunge', '側弓步', 'Lateral Lunge', 'bw', 'quads glutes add', '', 'c'],
+  ['curtsy', '交叉後弓步', 'Curtsy Lunge', 'bw', 'glutes quads', 'abd add', 'c'],
+  ['sissy', '西西深蹲', 'Sissy Squat', 'bw', 'quads', '', 'i'],
+  ['wallsit', '靠牆深蹲', 'Wall Sit', 'bw', 'quads', 'glutes', 'is'],
+  ['lyingcurl', '俯臥腿彎舉', 'Lying Leg Curl', 'mach', 'hams', 'calves', 'i'],
+  ['smthrust', '史密斯臀推', 'Smith Machine Hip Thrust', 'mach', 'glutes', 'hams', 'C'],
+  ['bbbridge', '槓鈴臀橋', 'Barbell Glute Bridge', 'bb', 'glutes', 'hams', 'c'],
+  ['slbridge', '單腿臀橋', 'Single-Leg Glute Bridge', 'bw', 'glutes', 'hams', 'i'],
+  ['mkick', '機械臀部後踢', 'Machine Glute Kickback', 'mach', 'glutes', 'hams', 'i'],
+  ['donkey', '驢踢', 'Donkey Kick', 'bw', 'glutes', 'hams', 'i'],
+  ['hydrant', '消防栓式', 'Fire Hydrant', 'bw', 'abd glutes', '', 'i'],
+  ['clam', '蚌殼式', 'Clamshell', 'bw', 'abd', 'glutes', 'i'],
+  ['cabd', '纜繩髖外展', 'Cable Hip Abduction', 'cable', 'abd', 'glutes', 'i'],
+  ['cadd', '纜繩髖內收', 'Cable Hip Adduction', 'cable', 'add', '', 'i'],
+  ['lpcalf', '腿推機提踵', 'Leg Press Calf Raise', 'mach', 'calves', '', 'i'],
+  ['bicycle', '腳踏車捲腹', 'Bicycle Crunch', 'bw', 'abs', 'hipflex', 'a'],
+  ['revcrunch', '反向捲腹', 'Reverse Crunch', 'bw', 'abs', 'hipflex', 'a'],
+  ['hkr', '懸吊屈膝抬腿', 'Hanging Knee Raise', 'bw', 'abs hipflex', 'forearm', 'a'],
+  ['cckr', '羅馬椅抬膝', "Captain's Chair Knee Raise", 'bw', 'abs hipflex', '', 'a'],
+  ['t2b', '懸吊舉腿觸槓', 'Toes-to-Bar', 'bw', 'abs hipflex', 'lats forearm', 'a'],
+  ['situp', '下斜仰臥起坐', 'Decline Sit-Up', 'bw', 'abs hipflex', '', 'a'],
+  ['vup', 'V 字起身', 'V-Up', 'bw', 'abs hipflex', '', 'a'],
+  ['hollow', '空心支撐', 'Hollow Hold', 'bw', 'abs', 'hipflex', 'as'],
+  ['flutter', '交替踢腿', 'Flutter Kick', 'bw', 'hipflex abs', '', 'a'],
+  ['birddog', '鳥狗式', 'Bird Dog', 'bw', 'abs lowback', 'glutes', 'a'],
+  ['woodchop', '纜繩伐木', 'Cable Woodchop', 'cable', 'abs', '', 'a'],
+  ['sidebend', '啞鈴側彎', 'Dumbbell Side Bend', 'db', 'abs', '', 'a'],
+  ['burpee', '波比跳', 'Burpee', 'bw', 'quads chest', 'glutes fdelt triceps abs', 'c'],
+  ['ropes', '戰繩', 'Battle Ropes', 'bw', 'fdelt', 'abs forearm', 'cs'],
+].map(([id, n, en, eq, p, s, k]) => ({
+  id,
+  n,
+  en,
+  eq,
+  p: p.split(' '),
+  s: s ? s.split(' ') : [],
+  k: k[0],
+  u: k.includes('s') ? 's' : '',
+}))
 /* default rest by exercise type (seconds) */
-export const restFor=e=>({C:150,c:120,i:75,a:60})[e.k]||90;
+export const restFor = e => ({ C: 150, c: 120, i: 75, a: 60 })[e.k] || 90
 /* 休息：倒數顯示在「下一組」那一列的休息格；每組可以有自己的預計休息（s.rt），沒有就用動作的預設 */
-export const planRest=(x,s)=>s&&s.rt!=null?s.rt:(x.rest||restFor(exById(x.id)));
-export function nextRow(a,i,j){const x=a.ex[i];if(x){for(let k=j+1;k<x.sets.length;k++)if(!x.sets[k].done)return [i,k];for(let k=0;k<x.sets.length;k++)if(!x.sets[k].done)return [i,k]}
- for(let k=i+1;k<a.ex.length;k++){const y=a.ex[k].sets.findIndex(z=>!z.done);if(y>=0)return [k,y]}for(let k=0;k<a.ex.length;k++){const y=a.ex[k].sets.findIndex(z=>!z.done);if(y>=0)return [k,y]}return null}
+export const planRest = (x, s) => (s && s.rt != null ? s.rt : x.rest || restFor(exById(x.id)))
+export function nextRow(a, i, j) {
+  const x = a.ex[i]
+  if (x) {
+    for (let k = j + 1; k < x.sets.length; k++) if (!x.sets[k].done) return [i, k]
+    for (let k = 0; k < x.sets.length; k++) if (!x.sets[k].done) return [i, k]
+  }
+  for (let k = i + 1; k < a.ex.length; k++) {
+    const y = a.ex[k].sets.findIndex(z => !z.done)
+    if (y >= 0) return [k, y]
+  }
+  for (let k = 0; k < a.ex.length; k++) {
+    const y = a.ex[k].sets.findIndex(z => !z.done)
+    if (y >= 0) return [k, y]
+  }
+  return null
+}
 /* older data used one 'delts' group: map it to the split heads */
-export const DELTS={delts:['fdelt','sdelt']};
-export const fixMus=a=>a.flatMap(m=>DELTS[m]||[m]).filter((m,i,x)=>M[m]&&x.indexOf(m)===i);
-export const T0=(id,name,prog,rows)=>({id,name,prog,sample:true,last:0,ex:rows.map(([e,n,r])=>({id:e,block:'',sets:Array.from({length:n},()=>({r,kg:''}))}))});
-export const PROG={split:['分部訓練','每週 4 天，每個部位一週練一次'],full:['全身訓練','每週 3 天，A、B 輪流（A B A，下週 B A B）'],ul:['上下肢','每週 4 天：上 A、下 A、休、上 B、下 B']};
-export const STARTER=[
-T0('s-sh','肩＋腹肌','split',[['ohp',4,8],['lat',4,15],['clat',3,15],['crfly',3,15],['hlr',3,12],['ccrunch',3,12]]),
-T0('s-back','背＋二頭','split',[['latwide',4,10],['bbrow',3,8],['singlerow',3,10],['straightpd',3,12],['altcurl',3,10],['hammer',3,12]]),
-T0('s-legs','臀＋腿','split',[['squat',4,8],['rdl',3,10],['legpress',3,12],['lcurl',3,12],['thrust',3,10],['calf',3,15]]),
-T0('s-push','胸＋三頭','split',[['bench',4,8],['incdb',3,10],['cross',3,12],['ropepd',3,12],['cohext',3,12]]),
-T0('s-fa','全身 A','full',[['squat',3,6],['bench',3,8],['seatrow',3,10],['rdl',3,10],['lat',3,15],['plank',3,40]]),
-T0('s-fb','全身 B','full',[['trapdl',3,6],['ohp',3,8],['latwide',3,10],['bss',3,10],['lcurl',3,12],['crfly',3,15]]),
-T0('s-ua','上肢 A','ul',[['bench',4,6],['bbrow',4,8],['dbsp',3,10],['latwide',3,10],['ropepd',3,12],['altcurl',3,12]]),
-T0('s-la','下肢 A','ul',[['squat',4,6],['rdl',3,8],['legext',3,12],['lcurl',3,12],['calf',4,12],['pallof',3,12]]),
-T0('s-ub','上肢 B','ul',[['incdb',3,10],['csrow',3,10],['pullup',3,8],['lat',4,15],['facepull',3,15],['cohext',3,12],['hammer',3,12]]),
-T0('s-lb','下肢 B','ul',[['trapdl',3,6],['bss',3,10],['thrust',3,10],['nordic',3,6],['scalf',3,15],['hlr',3,12]])];
-export const SV=3;
-export const clone=o=>JSON.parse(JSON.stringify(o)),fresh=()=>({profile:{tpls:clone(STARTER),custom:[],del:[],t:0,sv:SV},active:null,activeT:0,workouts:[]});
+export const DELTS = { delts: ['fdelt', 'sdelt'] }
+export const fixMus = a =>
+  a.flatMap(m => DELTS[m] || [m]).filter((m, i, x) => M[m] && x.indexOf(m) === i)
+export const T0 = (id, name, prog, rows) => ({
+  id,
+  name,
+  prog,
+  sample: true,
+  last: 0,
+  ex: rows.map(([e, n, r]) => ({
+    id: e,
+    block: '',
+    sets: Array.from({ length: n }, () => ({ r, kg: '' })),
+  })),
+})
+export const PROG = {
+  split: ['分部訓練', '每週 4 天，每個部位一週練一次'],
+  full: ['全身訓練', '每週 3 天，A、B 輪流（A B A，下週 B A B）'],
+  ul: ['上下肢', '每週 4 天：上 A、下 A、休、上 B、下 B'],
+}
+export const STARTER = [
+  T0('s-sh', '肩＋腹肌', 'split', [
+    ['ohp', 4, 8],
+    ['lat', 4, 15],
+    ['clat', 3, 15],
+    ['crfly', 3, 15],
+    ['hlr', 3, 12],
+    ['ccrunch', 3, 12],
+  ]),
+  T0('s-back', '背＋二頭', 'split', [
+    ['latwide', 4, 10],
+    ['bbrow', 3, 8],
+    ['singlerow', 3, 10],
+    ['straightpd', 3, 12],
+    ['altcurl', 3, 10],
+    ['hammer', 3, 12],
+  ]),
+  T0('s-legs', '臀＋腿', 'split', [
+    ['squat', 4, 8],
+    ['rdl', 3, 10],
+    ['legpress', 3, 12],
+    ['lcurl', 3, 12],
+    ['thrust', 3, 10],
+    ['calf', 3, 15],
+  ]),
+  T0('s-push', '胸＋三頭', 'split', [
+    ['bench', 4, 8],
+    ['incdb', 3, 10],
+    ['cross', 3, 12],
+    ['ropepd', 3, 12],
+    ['cohext', 3, 12],
+  ]),
+  T0('s-fa', '全身 A', 'full', [
+    ['squat', 3, 6],
+    ['bench', 3, 8],
+    ['seatrow', 3, 10],
+    ['rdl', 3, 10],
+    ['lat', 3, 15],
+    ['plank', 3, 40],
+  ]),
+  T0('s-fb', '全身 B', 'full', [
+    ['trapdl', 3, 6],
+    ['ohp', 3, 8],
+    ['latwide', 3, 10],
+    ['bss', 3, 10],
+    ['lcurl', 3, 12],
+    ['crfly', 3, 15],
+  ]),
+  T0('s-ua', '上肢 A', 'ul', [
+    ['bench', 4, 6],
+    ['bbrow', 4, 8],
+    ['dbsp', 3, 10],
+    ['latwide', 3, 10],
+    ['ropepd', 3, 12],
+    ['altcurl', 3, 12],
+  ]),
+  T0('s-la', '下肢 A', 'ul', [
+    ['squat', 4, 6],
+    ['rdl', 3, 8],
+    ['legext', 3, 12],
+    ['lcurl', 3, 12],
+    ['calf', 4, 12],
+    ['pallof', 3, 12],
+  ]),
+  T0('s-ub', '上肢 B', 'ul', [
+    ['incdb', 3, 10],
+    ['csrow', 3, 10],
+    ['pullup', 3, 8],
+    ['lat', 4, 15],
+    ['facepull', 3, 15],
+    ['cohext', 3, 12],
+    ['hammer', 3, 12],
+  ]),
+  T0('s-lb', '下肢 B', 'ul', [
+    ['trapdl', 3, 6],
+    ['bss', 3, 10],
+    ['thrust', 3, 10],
+    ['nordic', 3, 6],
+    ['scalf', 3, 15],
+    ['hlr', 3, 12],
+  ]),
+]
+export const SV = 3
+export const clone = o => JSON.parse(JSON.stringify(o)),
+  fresh = () => ({
+    profile: { tpls: clone(STARTER), custom: [], del: [], t: 0, sv: SV },
+    active: null,
+    activeT: 0,
+    workouts: [],
+  })

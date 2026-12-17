@@ -1,25 +1,81 @@
 /* React 版另外加的樣式 */
 
 /* 分頁列：Liquid Glass 鏡片在分頁之間滑動；停下來時，選中的分頁底下是原本那塊淡綠玻璃膠囊 */
-nav.tabs .tabhl{z-index:-1;border-radius:999px;pointer-events:none;transition:opacity .2s;
-  background:linear-gradient(180deg,light-dark(rgb(31 122 85/.20),rgb(120 230 170/.24)),light-dark(rgb(31 122 85/.11),rgb(120 230 170/.11))),light-dark(#fbfdfc,#2b2c2e);
-  box-shadow:inset 0 0 0 1px light-dark(rgb(31 122 85/.34),rgb(143 227 180/.36)),inset 0 1px 0 light-dark(rgb(255 255 255/.85),rgb(255 255 255/.18)),0 5px 12px -6px light-dark(rgb(31 122 85/.45),rgb(0 0 0/.55))}
+nav.tabs .tabhl {
+  z-index: -1;
+  border-radius: 999px;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  background:
+    linear-gradient(
+      180deg,
+      light-dark(rgb(31 122 85/0.2), rgb(120 230 170/0.24)),
+      light-dark(rgb(31 122 85/0.11), rgb(120 230 170/0.11))
+    ),
+    light-dark(#fbfdfc, #2b2c2e);
+  box-shadow:
+    inset 0 0 0 1px light-dark(rgb(31 122 85/0.34), rgb(143 227 180/0.36)),
+    inset 0 1px 0 light-dark(rgb(255 255 255/0.85), rgb(255 255 255/0.18)),
+    0 5px 12px -6px light-dark(rgb(31 122 85/0.45), rgb(0 0 0/0.55));
+}
 /* 選到的分頁：綠色、字重 600、實心圖示（鏡片移動中，套件會暫時把它當成沒選到） */
-:root:root:root:root nav.tabs>div>a.on{color:var(--navsel);font-weight:600}
-:root:root:root:root nav.tabs>div>a.on .ic .f{display:block;opacity:1;transform:none;filter:none}
-:root:root:root:root nav.tabs>div>a.on .ic .o{opacity:0}
-:root:root:root:root nav.tabs>div[data-glass-traveling]>a.on{color:var(--navn);font-weight:400}
-:root:root:root:root nav.tabs>div[data-glass-traveling]>a.on .ic .f{display:none}
-:root:root:root:root nav.tabs>div[data-glass-traveling]>a.on .ic .o{opacity:1}
+:root:root:root:root nav.tabs > div > a.on {
+  color: var(--navsel);
+  font-weight: 600;
+}
+:root:root:root:root nav.tabs > div > a.on .ic .f {
+  display: block;
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+:root:root:root:root nav.tabs > div > a.on .ic .o {
+  opacity: 0;
+}
+:root:root:root:root nav.tabs > div[data-glass-traveling] > a.on {
+  color: var(--navn);
+  font-weight: 400;
+}
+:root:root:root:root nav.tabs > div[data-glass-traveling] > a.on .ic .f {
+  display: none;
+}
+:root:root:root:root nav.tabs > div[data-glass-traveling] > a.on .ic .o {
+  opacity: 1;
+}
 
 /* 部位頁的「訓練量／恢復」：Liquid Glass 分段控制，撐滿整排、兩格等寬，高度和字跟原本一樣 */
-.segw{margin-top:6px}
-.segw [data-slot=segmented-control]{display:flex!important;width:100%!important}
-.segw [data-slot=segmented-control-item]{flex:1 1 0!important;min-height:44px;font-size:14px!important;font-weight:500}
+.segw {
+  margin-top: 6px;
+}
+.segw [data-slot='segmented-control'] {
+  display: flex !important;
+  width: 100% !important;
+}
+.segw [data-slot='segmented-control-item'] {
+  flex: 1 1 0 !important;
+  min-height: 44px;
+  font-size: 14px !important;
+  font-weight: 500;
+}
 
 /* 選單按鈕（Liquid Glass）跟原本的圓形按鈕一樣大。套件的尺寸在 utilities 層，
    這裡用 !important：重要宣告是越前面的層越優先，所以 app 層會贏 */
-.gm{width:44px!important;height:44px!important;min-width:0!important;padding:0!important}
-.navbar .gm,.exh .gm{width:38px!important;height:38px!important}
-.gm svg{width:22px!important;height:22px!important}
-.exh .gm svg{width:20px!important;height:20px!important}
+.gm {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+}
+.navbar .gm,
+.exh .gm {
+  width: 38px !important;
+  height: 38px !important;
+}
+.gm svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+.exh .gm svg {
+  width: 20px !important;
+  height: 20px !important;
+}

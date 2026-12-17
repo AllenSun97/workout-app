@@ -2,10 +2,10 @@
    app 不放 components：Liquid Glass 套件執行時會先宣告 components 層，放那裡會排在 legacy 前面而失效。
    不載入 Tailwind 的 preflight，原本 style.css 已有自己的基本設定，畫面才會跟舊版一樣。 */
 @layer theme, base, legacy, app, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
-@import "./legacy/style.css" layer(legacy);
-@import "tailwindcss/utilities.css" layer(utilities);
-@import "./app.css" layer(app);
+@import 'tailwindcss/theme.css' layer(theme);
+@import './legacy/style.css' layer(legacy);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import './app.css' layer(app);
 @source "./";
 /* 舊版的 .ring（圓環）跟 Tailwind 的 ring 工具類同名，別讓 Tailwind 產生它 */
 @source not inline("ring");
@@ -15,6 +15,13 @@
 @layer base {
   :where([data-slot], [data-slot] *, [popover], [popover] *, [data-glass-host]),
   :where([data-slot], [popover]) ::before,
-  :where([data-slot], [popover]) ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
-  :where([popover]) { color: inherit; }
+  :where([data-slot], [popover]) ::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  :where([popover]) {
+    color: inherit;
+  }
 }
