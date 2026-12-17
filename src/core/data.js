@@ -77,6 +77,9 @@ export const ALIAS = {
   dip: '撐體',
   burpee: '波比',
   ropes: 'battle rope',
+  revfly: 'rear delt fly machine reverse pec deck 後三角飛鳥 蝴蝶機反向',
+  crfly: 'rear delt cable fly',
+  rdraise: 'rear delt fly db',
 }
 /* 名稱裡的字眼對應口語說法，例如「蹲舉」也能用「深蹲」找到 */
 export const SYN = [
@@ -87,6 +90,27 @@ export const SYN = [
   ['引體向上', '拉單槓'],
   ['臀推', 'hip thrust'],
 ]
+/* 肌群的英文／口語說法，讓 rear delt、lats、glutes 這類搜尋也找得到 */
+export const MEN = {
+  chest: 'chest pec pecs 胸大肌',
+  lats: 'lats lat back 背 背肌',
+  traps: 'traps trap 斜方',
+  lowback: 'lower back erector 下背 豎脊肌',
+  fdelt: 'front delt anterior delt shoulder 前三角 前肩',
+  sdelt: 'side delt lateral delt medial delt shoulder 中三角 側三角 側肩',
+  rdelt: 'rear delt rear deltoid posterior delt reverse fly shoulder 後三角 後肩',
+  biceps: 'biceps bicep arm 二頭 手臂',
+  triceps: 'triceps tricep arm 三頭 手臂',
+  forearm: 'forearm grip 前臂 握力',
+  abs: 'abs core abdominals 腹肌 腹部',
+  quads: 'quads quad quadriceps leg 大腿前側 腿',
+  hams: 'hamstrings hamstring hams leg 大腿後側 腿',
+  glutes: 'glutes glute butt hip 臀大肌 屁股',
+  abd: 'abductors abductor hip 外展',
+  add: 'adductors adductor inner thigh 內收 大腿內側',
+  calves: 'calves calf 小腿',
+  hipflex: 'hip flexor hip flexors 髂腰肌',
+}
 export const srchN = t =>
   String(t || '')
     .toLowerCase()
@@ -104,6 +128,7 @@ export const srchT = e =>
           .map(v => v[0]),
       ),
       ALIAS[e.id],
+      ...e.p.map(m => MEN[m]),
       ...SYN.filter(x => e.n.includes(x[0])).map(x => x[1]),
     ].join(' '),
   )
