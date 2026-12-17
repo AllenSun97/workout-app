@@ -1,0 +1,131 @@
+/* ===== 教練 ===== */
+.lead {
+  color: var(--mute);
+  margin: 2px 4px 0;
+  font-size: 14px;
+}
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: var(--space-l);
+}
+.msg {
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: 20px;
+  white-space: pre-wrap;
+  line-height: 1.5;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.msg.u {
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+}
+.msg.a {
+  align-self: flex-start;
+  background: var(--card);
+  border-bottom-left-radius: 6px;
+}
+.msg.err {
+  color: var(--bad);
+}
+.msg.live:empty::after {
+  content: '思考中…';
+  color: var(--mute);
+}
+.qs {
+  display: grid;
+  gap: 8px;
+  margin-top: var(--space-l);
+}
+.qs button {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 14px;
+  min-height: 48px;
+}
+.qs.qr {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: var(--space-l) -16px 0;
+  padding: 0 16px;
+}
+.qs.qr::-webkit-scrollbar {
+  display: none;
+}
+.qs.qr button {
+  flex: none;
+  max-width: 250px;
+  font-size: 13px;
+  padding: 8px 13px;
+  min-height: 38px;
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qs button:disabled {
+  opacity: 0.45;
+}
+.comp {
+  position: sticky;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 86px);
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  margin-top: var(--space-m);
+  padding: 6px 6px 6px 8px;
+  border-radius: 26px;
+  z-index: 5;
+}
+.comp textarea {
+  flex: 1;
+  border: 0;
+  background: none;
+  resize: none;
+  font: inherit;
+  color: var(--ink);
+  padding: 8px 6px;
+  max-height: 120px;
+  outline: none;
+  field-sizing: content;
+  min-height: 40px;
+}
+.comp button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.comp button:disabled {
+  opacity: 0.4;
+}
+.src p {
+  margin: 0 0 var(--space-m);
+  font-size: 14px;
+}
+.src h4 {
+  margin: var(--space-xl) 0 6px;
+  font-size: 14px;
+}
+.src pre {
+  white-space: pre-wrap;
+  font-size: 11px;
+  color: var(--mute);
+  background: var(--card);
+  border-radius: 14px;
+  padding: 10px;
+  margin: 0;
+}
+@media (min-width: 700px) {
+  .app {
+    padding-top: 28px;
+  }
+}

@@ -1,0 +1,73 @@
+/* ===== 範本卡片 ===== */
+.hs {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 6px;
+  margin: 0 -16px;
+  padding-inline: 16px;
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
+}
+.hs::-webkit-scrollbar {
+  display: none;
+}
+.tc {
+  flex: 0 0 min(70%, 270px);
+  scroll-snap-align: start;
+  border-radius: 24px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  transition: transform 0.25s var(--ease);
+}
+.tc b {
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+.pill {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  background: var(--fill);
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-size: 13px;
+  font-family: var(--num);
+  font-weight: 500;
+}
+.pill.s {
+  background: var(--tintbg);
+  color: var(--blue);
+  font-family: inherit;
+  font-size: 12px;
+}
+.thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: var(--fill);
+  display: grid;
+  place-items: center;
+  flex: none;
+  position: relative;
+  color: var(--ink);
+}
+.thumb svg {
+  width: 26px;
+  height: 26px;
+}
+.thumb i {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--card);
+}

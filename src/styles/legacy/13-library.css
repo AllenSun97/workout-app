@@ -1,0 +1,108 @@
+/* ===== 動作資料庫（選動作） ===== */
+.pick {
+  padding: 0 0 0 12px;
+}
+.pick .tb {
+  position: relative;
+  flex: none;
+  padding: 8px 0;
+  border-radius: 14px;
+}
+.pick .tb .thumb {
+  width: 56px;
+  height: 56px;
+}
+.zm {
+  position: absolute;
+  right: -6px;
+  bottom: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+  box-shadow:
+    0 0 0 0.5px var(--line),
+    0 1px 3px rgb(0 0 0/0.15);
+}
+.zm svg.i {
+  width: 10px;
+  height: 10px;
+}
+.pick .pk {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px 9px 12px;
+  text-align: left;
+  min-height: 72px;
+}
+.pick + .pick::before {
+  left: 80px;
+}
+.trow .tb {
+  flex: none;
+  border-radius: 13px;
+}
+/* 進步提示、次數範圍小標籤 */
+.hint {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--mute);
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 6px 10px 6px 6px;
+  margin: 0 0 6px;
+  line-height: 1.35;
+}
+.hint.up {
+  color: var(--ok);
+  background: var(--okbg);
+}
+.rrb {
+  flex: none;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--card);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--ink);
+  font-family: var(--num);
+  white-space: nowrap;
+}
+.trow .rrb {
+  background: var(--fill);
+  margin: var(--space-xs) 0 0 6px;
+  min-height: 34px;
+}
+.prc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: var(--space-s);
+}
+.prc .t {
+  flex: 1;
+}
+.prc .t b {
+  display: block;
+  font-weight: 500;
+}
+.prc .t span {
+  font-size: 13px;
+  color: var(--mute);
+}
+.prh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--blue);
+}

@@ -1,0 +1,211 @@
+/* ===== 12/8：晚上比較沉、白天中性、白天版圓圈 ===== */
+:root {
+  --paper: light-dark(#f2f4f3, #262628);
+  --c-f1: light-dark(#fff, #1d1d1f);
+  --c-f2: light-dark(#fff, #1a1a1c);
+  --c-sheen: none;
+  --c-glint: none;
+  --c-in: inset 0 0 0 0 transparent;
+}
+@media (prefers-color-scheme: dark) {
+  :root:root {
+    --gday: 0;
+    --hio: 0.3;
+  }
+}
+body::before {
+  background:
+    radial-gradient(
+      130% 7% at 50% 100%,
+      light-dark(transparent, rgb(236 250 241/0.78)),
+      light-dark(transparent, rgb(190 232 207/0.35)) 55%,
+      transparent
+    ),
+    radial-gradient(
+      150% 14% at 50% 100%,
+      light-dark(transparent, rgb(110 180 140/0.38)),
+      transparent 80%
+    ),
+    linear-gradient(
+      180deg,
+      light-dark(var(--dbg), #050907) 0%,
+      light-dark(var(--dbg), #07100b) 55%,
+      light-dark(var(--dbg), #0b1d14) 68%,
+      light-dark(var(--dbg), #12301f) 82%,
+      light-dark(var(--dbg), #1b4a32) 93%,
+      light-dark(var(--dbg), #2f6a4c) 100%
+    );
+}
+nav.tabs::before {
+  background:
+    linear-gradient(
+      to top,
+      light-dark(transparent, rgb(232 248 238/0.7)) 0%,
+      light-dark(transparent, rgb(190 232 207/0.32)) 22%,
+      transparent 48%
+    ),
+    linear-gradient(
+      to top,
+      light-dark(var(--bg), #3f7459) 0%,
+      light-dark(var(--bg), #24543b) 40%,
+      light-dark(var(--bg), rgb(22 62 42/0.9)) 64%,
+      transparent
+    );
+}
+nav.tabs a.on,
+.dark,
+.pri {
+  background: linear-gradient(
+    180deg,
+    light-dark(var(--dA1), #f2f5f3),
+    light-dark(var(--dA2), #f2f5f3)
+  );
+  color: var(--btnink);
+}
+.card,
+.tc,
+.ex,
+.list,
+.cal,
+.plist,
+.row,
+.empty,
+.trow,
+.kpi > div {
+  background-image: linear-gradient(
+    180deg,
+    light-dark(transparent, rgb(140 200 165/0.1)),
+    light-dark(transparent, rgb(140 200 165/0.04))
+  );
+  background-color: light-dark(#fff, rgb(9 34 22/0.8));
+  box-shadow:
+    inset 0 1px 0 light-dark(transparent, rgb(255 255 255/0.06)),
+    0 1px 2px light-dark(rgb(20 40 30/0.04), transparent),
+    0 8px 24px light-dark(rgb(20 40 30/0.05), rgb(0 0 0/0.3));
+}
+.bar .tr {
+  background: light-dark(rgb(20 40 30/0.07), rgb(255 255 255/0.06));
+  box-shadow:
+    inset 0 0 0 1px light-dark(transparent, rgb(255 255 255/0.12)),
+    inset 0 1px 2px light-dark(rgb(20 40 30/0.05), rgb(0 0 0/0.3));
+}
+.bar .tr i {
+  box-shadow:
+    inset 0 1px 0 light-dark(transparent, rgb(255 255 255/0.5)),
+    0 0 8px color-mix(in srgb, var(--gl, transparent) calc(var(--gk) * 35%), transparent),
+    0 1px 2px color-mix(in srgb, var(--gl, transparent) calc(var(--gday) * 30%), transparent);
+}
+/* 白天版圓圈：實心色帶在霧面凹槽裡，不反光 */
+.ring .t-body {
+  stroke: light-dark(rgb(20 40 30/0.07), rgb(255 255 255/0.05));
+}
+.ring .t-rim {
+  stroke: light-dark(transparent, rgb(255 255 255/0.22));
+}
+.ring svg.tube {
+  filter: none;
+}
+.ring .l-fill {
+  stroke-width: calc(18px + var(--gday) * 3px);
+}
+.ring .l-body,
+.ring .l-spec {
+  opacity: calc(1 - var(--gday));
+}
+.ring svg.liq {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--gl) calc(var(--gk) * 80%), transparent))
+    drop-shadow(0 0 10px color-mix(in srgb, var(--gl) calc(var(--gk) * 65%), transparent))
+    drop-shadow(0 0 24px color-mix(in srgb, var(--gl) calc(var(--gk) * 45%), transparent))
+    drop-shadow(0 3px 8px color-mix(in srgb, var(--gl) calc(var(--gday) * 22%), transparent));
+}
+/* ===== 12/8：液態玻璃材質（純 CSS） ===== */
+.card,
+.tc,
+.ex,
+.list,
+.cal,
+.plist,
+.empty,
+.trow,
+.kpi > div,
+nav.tabs > div,
+.ib,
+.sw,
+.seg,
+.toast,
+.restbar,
+.modal,
+.accb {
+  border: 1px solid transparent;
+  background:
+    var(--g-glint) padding-box,
+    var(--g-sheen) padding-box,
+    linear-gradient(180deg, var(--g-f1), var(--g-f2)) padding-box,
+    var(--g-rim) border-box;
+  box-shadow: var(--g-in), var(--g-lift);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+}
+nav.tabs > div {
+  padding: 5px;
+  gap: 2px;
+}
+.accb {
+  color: light-dark(var(--dacc), #e8f0eb);
+}
+/* 主要按鈕保留顏色，加上玻璃邊和立體感 */
+.dark,
+.pri {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(
+        172deg,
+        light-dark(rgb(255 255 255/0.1), rgb(255 255 255/0.6)) 0%,
+        transparent 30%
+      )
+      padding-box,
+    linear-gradient(180deg, light-dark(var(--dA1), #f6f8f7), light-dark(var(--dA2), #e4ebe7))
+      padding-box,
+    linear-gradient(
+        150deg,
+        light-dark(rgb(255 255 255/0.55), #fff) 0%,
+        light-dark(rgb(255 255 255/0.08), rgb(255 255 255/0.6)) 40%,
+        light-dark(rgb(0 0 0/0.4), rgb(20 40 30/0.25)) 100%
+      )
+      border-box;
+  box-shadow:
+    inset 0 1px 0 light-dark(rgb(255 255 255/0.22), #fff),
+    0 2px 4px -1px light-dark(rgb(20 40 30/0.15), rgb(0 0 0/0.3)),
+    0 14px 24px -12px light-dark(rgb(20 40 30/0.45), rgb(0 0 0/0.6));
+}
+/* 底部面板：本體不透明，上緣有玻璃邊 */
+.sheet {
+  box-shadow:
+    inset 0 1.5px 0 light-dark(#fff, rgb(255 255 255/0.16)),
+    0 -12px 30px -6px light-dark(rgb(20 40 30/0.14), rgb(0 0 0/0.55));
+}
+/* 分頁列：選到的分頁是凸起的玻璃水滴 */
+nav.tabs a {
+  color: var(--ink);
+}
+nav.tabs a.on {
+  border: 1px solid transparent;
+}
+/* 切換列：選到的那格也是水滴 */
+.seg {
+  padding: 4px;
+}
+.seg button.on {
+  border: 1px solid transparent;
+  box-shadow:
+    inset 0 1px 0 light-dark(#fff, rgb(255 255 255/0.3)),
+    0 5px 10px -5px light-dark(rgb(20 40 30/0.3), rgb(0 0 0/0.6));
+}
+@media (prefers-color-scheme: light) {
+  :root:root .ring svg.liq linearGradient[id^='rg-'] stop:first-child {
+    stop-color: var(--gl);
+  }
+  :root:root .ring svg.liq linearGradient[id^='rg-'] stop:last-child {
+    stop-color: color-mix(in oklab, var(--gl), #fff 16%);
+  }
+}

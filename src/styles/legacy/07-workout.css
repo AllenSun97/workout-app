@@ -1,0 +1,346 @@
+/* ===== 訓練中頁面 ===== */
+.wh {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  align-items: center;
+  gap: 10px;
+  margin: calc(-12px - env(safe-area-inset-top, 0px)) -16px 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 8px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 0.5px solid var(--line);
+}
+.wh .clock {
+  flex: 1;
+  text-align: center;
+  font-family: var(--num);
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.fin {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 14px;
+  flex: none;
+  min-width: 72px;
+}
+.fin:active {
+  transform: scale(0.96);
+}
+.wname {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  text-align: center;
+  color: var(--mute);
+  padding: 6px;
+  border-radius: 10px;
+  margin-top: 4px;
+}
+.blk {
+  margin: var(--space-2xl) 6px 2px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.ex {
+  border-radius: 24px;
+  margin-top: var(--space-s);
+  overflow: hidden;
+}
+.exh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px 10px 12px;
+  width: 100%;
+  text-align: left;
+}
+.exh > button:first-child {
+  border-radius: 16px;
+}
+.exh .t {
+  flex: 1;
+}
+.exh .t b {
+  display: block;
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+.exh .t small {
+  color: var(--mute);
+  font-size: 13px;
+}
+.exh .ib {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--mute);
+}
+.dash {
+  display: flex;
+  gap: 4px;
+  margin: 7px 0 2px;
+  flex-wrap: wrap;
+}
+.dash i {
+  width: 20px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fill);
+}
+.dash i.d {
+  background: var(--ok);
+}
+.sets {
+  padding: 0 12px 14px;
+}
+.sr {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 42px;
+  gap: 6px;
+  align-items: center;
+  margin-top: 5px;
+}
+.sr.hd {
+  color: var(--mute);
+  font-size: 12px;
+  text-align: center;
+  margin-top: 0;
+}
+.sr > span,
+.sr input {
+  height: 40px;
+  border-radius: 11px;
+  border: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--num);
+  font-size: 16px;
+  font-weight: 500;
+  text-align: center;
+  background: var(--fill);
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.2s;
+}
+.sr .sn {
+  background: none;
+  color: var(--mute);
+}
+.sr.hd > span {
+  height: auto;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  background: none;
+}
+.sr.hd svg.i {
+  width: 16px;
+  height: 16px;
+}
+.sr .rs {
+  color: var(--mute);
+  font-size: 14px;
+  background: none;
+}
+.sr input {
+  display: block;
+  place-items: normal;
+  padding: 0;
+}
+.sr input::placeholder {
+  text-align: center;
+}
+.ck {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  justify-self: center;
+  background: var(--fill);
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.25s var(--ease);
+  position: relative;
+}
+.ck:active {
+  transform: scale(0.88);
+}
+.ck::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+}
+.sr.d .ck {
+  background: var(--ok);
+  color: var(--btnink);
+}
+.sr.d input {
+  background: var(--okbg);
+}
+.sf {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 8px;
+  margin-top: var(--space-m);
+}
+.sf button:last-child {
+  justify-self: end;
+}
+.sf button {
+  min-height: 38px;
+  padding: 0 13px;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 14px;
+  font-weight: 500;
+}
+.h2.ps {
+  margin: var(--space-l) 4px 4px;
+}
+.h2.ps h2 {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--mute);
+}
+.shb .chips {
+  margin: 0 -16px;
+  padding: 10px 16px 2px;
+  scroll-padding: 0 16px;
+}
+.tsh {
+  margin: 6px 4px 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+.trow .t span .tro {
+  display: inline;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 500;
+  font-family: var(--num);
+}
+body:has(#sheets .sheet) .toast {
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 150px);
+}
+.pmsg {
+  background: var(--tintbg);
+  font-size: 14px;
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin: var(--space-s) 0 0;
+}
+.pf {
+  display: grid;
+  gap: 8px;
+}
+.pf .fld input {
+  padding: 0 10px;
+}
+.sr.p {
+  grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr);
+}
+.exh .del {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+  flex: none;
+}
+.tx {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--tintbg);
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 500;
+}
+.prev {
+  font-size: 12px;
+  color: var(--mute);
+  margin-top: var(--space-s);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.prev span {
+  white-space: nowrap;
+}
+.restbar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  width: min(560px, calc(100% - 24px));
+  border-radius: 30px;
+  padding: 12px 14px 14px 20px;
+  z-index: 15;
+}
+.restbar .r1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.restbar b {
+  font-family: var(--num);
+  font-size: 29px;
+  line-height: 1;
+  color: var(--blue);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.restbar b.over {
+  color: var(--bad);
+}
+.restbar .tg {
+  flex: 1;
+  white-space: nowrap;
+  color: var(--mute);
+  font-family: var(--num);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.restbar button {
+  min-width: 44px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-weight: 500;
+  font-size: 14px;
+}
+.pb {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fill);
+  margin-top: var(--space-s);
+  overflow: hidden;
+}
+.pb i {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  border-radius: 3px;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.pb i.over {
+  background: var(--bad);
+}

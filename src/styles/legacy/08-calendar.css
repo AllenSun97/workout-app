@@ -1,0 +1,51 @@
+/* ===== 日曆 ===== */
+.mo h3 {
+  margin: var(--space-2xl) 4px var(--space-xs);
+  font-size: 20px;
+  font-weight: 700;
+}
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  border-radius: 24px;
+  padding: 12px 8px;
+}
+.cal .wd {
+  font-size: 12px;
+  color: var(--mute);
+  padding-bottom: 4px;
+}
+.cd {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--num);
+  font-size: 16px;
+  font-weight: 500;
+  max-width: 44px;
+  width: 100%;
+  margin: 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.cd svg.i {
+  width: 20px;
+  height: 20px;
+}
+.cd.today {
+  color: var(--bad);
+  font-weight: 700;
+}
+.cd.today.on {
+  color: #fff;
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px var(--bad);
+}
+.cd.sel {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px var(--blue);
+}

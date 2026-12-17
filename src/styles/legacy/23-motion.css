@@ -1,0 +1,748 @@
+/* ===== ⑤ 12/14 動效（照 d3motion-pro skill）：按下彈回用彈簧、狀態變色用 crossfade ===== */
+/* 狀態變色：休息超時變紅時是慢慢變，不是一下跳過去（skill：不要瞬間換色） */
+.restbar b,
+.mini .c {
+  transition: color 0.3s var(--xf);
+}
+.pb i {
+  transition: background-color 0.3s var(--xf);
+}
+.sr button.rs {
+  transition:
+    background 0.3s var(--xf),
+    color 0.3s var(--xf),
+    box-shadow 0.3s var(--xf);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 按下縮小、放開彈回：小按鈕、圖示鈕用 pop，卡片、列表列、縮小列用 settle */
+  .ib,
+  .big {
+    transition: transform var(--t-pop) var(--spring-pop);
+  }
+  .ck {
+    transition:
+      background 0.2s var(--xf),
+      color 0.2s var(--xf),
+      transform var(--t-pop) var(--spring-pop);
+  }
+  .chips button,
+  .seg > button,
+  .sf button,
+  .step button,
+  .rrb,
+  .restbar button,
+  .sw button,
+  .qs button,
+  .h2 button,
+  .addb,
+  .tx {
+    transition:
+      transform var(--t-pop) var(--spring-pop),
+      background-color 0.2s var(--xf),
+      color 0.2s var(--xf);
+  }
+  .sr button.rs {
+    transition:
+      transform var(--t-pop) var(--spring-pop),
+      background 0.3s var(--xf),
+      color 0.3s var(--xf),
+      box-shadow 0.3s var(--xf);
+  }
+  .tc,
+  .mini {
+    transition: transform var(--t-settle) var(--spring-settle);
+  }
+  .row {
+    transition:
+      transform var(--t-settle) var(--spring-settle),
+      background 0.15s;
+  }
+  .exh .ptg .chv {
+    transition: transform var(--t-settle) var(--spring-settle);
+  }
+  /* 出現：提示框是小位移用 fade，休息列和對話框是大區塊用 soft（skill：modals、panels 用 soft） */
+  .toast {
+    animation: tin var(--t-fade) var(--spring-fade) both;
+  }
+  .restbar.rin {
+    animation: rbIn var(--t-soft) var(--spring-soft) both;
+  }
+  .modal {
+    animation: pop var(--t-soft) var(--spring-soft);
+  }
+}
+/* skill「roll()」數字滾動：每一位一格，超出的部分裁掉；clip-path 不會改變行高和對齊 */
+.rc {
+  display: inline-block;
+  position: relative;
+  clip-path: inset(0 -0.15em);
+}
+.rc > .d {
+  display: inline-block;
+}
+.rc > .g {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.odo {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+/* skill「Like Burst」的小點 */
+.toast .bst {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+/* 12/14 Allen：分頁列按住左右滑，手指下的分頁先亮；滑動時拖不動頁面 */
+nav.tabs > div {
+  touch-action: none;
+}
+nav.tabs > div.scrub a.on:not(.hv) {
+  color: inherit;
+}
+nav.tabs > div.scrub a.hv {
+  color: light-dark(var(--dacc), #eafff2);
+}
+/* 12/14 Allen：選單按住上下滑，亮底跟著手指滑（不能捲動的選單才鎖住拖動） */
+.pop:not(.long) {
+  touch-action: none;
+}
+.pop .popi {
+  position: relative;
+}
+.pop .popi > button,
+.pop .popi > .pops {
+  position: relative;
+  z-index: 1;
+}
+.pop .poph-l {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-radius: 22px;
+  background: light-dark(rgb(20 40 30/0.07), rgb(255 255 255/0.09));
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform var(--t-settle) var(--spring-settle),
+    height var(--t-settle) var(--spring-settle),
+    opacity 0.15s var(--xf);
+}
+.pop .poph-l.danger {
+  background: light-dark(rgb(184 67 47/0.08), rgb(235 154 134/0.1));
+}
+.pop.scrub button:active,
+.pop.scrub button.danger:active {
+  background: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop .poph-l {
+    transition: opacity 0.15s;
+  }
+}
+/* 12/14 Allen：輸入框和下面的卡片左右對齊；聚焦的綠框畫在框裡面，不會比旁邊的卡片寬 */
+.fld > input,
+.fld > select {
+  margin-left: -4px;
+  width: calc(100% + 4px);
+}
+.fld > input[type='date'],
+.fld > input[type='time'] {
+  max-width: calc(100% + 4px);
+}
+.card.bk .fld > input,
+.card.bk .fld > select {
+  margin-left: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.fld > input:focus-visible,
+.fld > select:focus-visible {
+  outline-offset: -3px;
+}
+/* 12/15 Allen：動畫都不明顯。按下去縮得更深（原本 .94～.96），放開用 pop 彈簧彈回；打勾加一圈擴散的光環 */
+.ib:active,
+.big:active,
+.row:active,
+.tc:active,
+.fin:active {
+  transform: scale(0.9);
+}
+.mini:active {
+  transform: translateX(-50%) scale(0.94);
+}
+.ck:active {
+  transform: scale(0.72);
+}
+.sr button.rs:active {
+  transform: scale(0.88);
+}
+:is(
+    .chips button,
+    .seg > button,
+    .sf button,
+    .step button,
+    .rrb,
+    .restbar button,
+    .sw button,
+    .qs button,
+    .h2 button,
+    .addb,
+    .tx
+  ):active:not(:disabled) {
+  transform: scale(0.86);
+}
+.ck > .ckr {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px solid var(--ok);
+  pointer-events: none;
+}
+/* 12/15 Allen：App 內的文字不要被選取（長按會跳出 iOS 的選取框、拷貝選單）。輸入框要保留，不然打不了字 */
+html,
+body {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+img,
+svg {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+input,
+textarea,
+select,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+/* 12/15 Allen：方案 A，只加暖橘。「連續週數」的數字和「新紀錄」的標題與獎盃用暖橘，整個畫面只有這兩處，不跟綠色打架 */
+:root {
+  --warm: light-dark(#b84d0a, #ff9a5c);
+}
+html:not(#_) .kpi > div:first-child b {
+  color: var(--warm);
+}
+html:not(#_) .prh,
+html:not(#_) .prh svg {
+  color: var(--warm);
+}
+
+.bkadv > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-weight: 600;
+  min-height: 44px;
+  justify-content: center;
+}
+.bkadv > summary::-webkit-details-marker {
+  display: none;
+}
+.bkadv > summary .mute {
+  font-weight: 400;
+  font-size: 12px;
+}
+.bkadv[open] > summary {
+  margin-bottom: var(--space-xs);
+}
+
+/* 12/15 液態玻璃鏡片：同心圓角（外 22 = 內 17 + 邊距 5）、浮起時的亮邊／微彩邊／疊層陰影（opacity 跟 --lf） */
+nav.tabs a,
+nav.tabs a.on,
+nav.tabs .tpill {
+  border-radius: 17px;
+}
+nav.tabs .tpill::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  opacity: var(--lf, 0);
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 1px light-dark(#fff, rgb(255 255 255/0.4)),
+    inset 0 -7px 12px -8px light-dark(rgb(40 150 105/0.35), rgb(120 230 170/0.45)),
+    inset 2px 0 5px -3px rgb(255 120 170/0.4),
+    inset -2px 0 5px -3px rgb(90 200 255/0.4),
+    0 1px 2px rgb(0 0 0/0.14),
+    0 8px 14px -6px rgb(0 0 0/0.26),
+    0 20px 30px -14px rgb(0 0 0/0.34);
+}
+nav.tabs a svg {
+  will-change: transform;
+}
+
+/* 12/15 分頁圖示統一：沒選到＝線條，選到＝實心（iOS 的做法），切換用 opacity／scale／blur 交叉淡化（skill make-interfaces-feel-better）。
+   按住拖曳時，鏡片下的分頁變實心、原本選到的暫時變回線條 */
+nav.tabs .ic {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  will-change: transform;
+}
+nav.tabs .ic svg {
+  position: absolute;
+  inset: 0;
+  transition-property: opacity, transform, filter;
+  transition-duration: 0.15s;
+  transition-timing-function: ease-out;
+}
+nav.tabs .ic .f {
+  opacity: 0;
+  transform: scale(0.82);
+  filter: blur(3px);
+}
+nav.tabs a.on .ic .f,
+nav.tabs > div.scrub a.hv .ic .f {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+  transition-duration: 0.22s;
+}
+nav.tabs a.on .ic .o,
+nav.tabs > div.scrub a.hv .ic .o {
+  opacity: 0;
+  transform: scale(1.18);
+  filter: blur(3px);
+  transition-duration: 0.22s;
+}
+nav.tabs > div.scrub a.on:not(.hv) .ic .f {
+  opacity: 0;
+  transform: scale(0.82);
+  filter: blur(3px);
+  transition-duration: 0.15s;
+}
+nav.tabs > div.scrub a.on:not(.hv) .ic .o {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+  transition-duration: 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+  nav.tabs .ic svg {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* 12/15 Allen：圓角不好看、白天選到的不夠明顯、深色也用綠色。
+   外框和鏡片都改成完整膠囊（同心）；鏡片底色用主題綠加深，邊緣細綠線；選到的字和圖示綠色、字重 600 */
+:root {
+  --navsel: light-dark(#1a6e4c, #8fe3b4);
+}
+:root:root nav.tabs > div {
+  border-radius: 999px;
+}
+:root:root nav.tabs a,
+:root:root nav.tabs a.on,
+:root:root nav.tabs .tpill {
+  border-radius: 999px;
+}
+:root:root nav.tabs .tpill {
+  background: linear-gradient(
+    180deg,
+    light-dark(rgb(31 122 85/0.2), rgb(120 230 170/0.24)),
+    light-dark(rgb(31 122 85/0.11), rgb(120 230 170/0.11))
+  );
+  border: 1px solid light-dark(rgb(31 122 85/0.34), rgb(143 227 180/0.36));
+  box-shadow:
+    inset 0 1px 0 light-dark(rgb(255 255 255/0.85), rgb(255 255 255/0.18)),
+    0 5px 12px -6px light-dark(rgb(31 122 85/0.45), rgb(0 0 0/0.55));
+}
+:root:root nav.tabs a.on,
+:root:root nav.tabs > div.scrub a.hv {
+  color: var(--navsel);
+  font-weight: 600;
+}
+:root:root nav.tabs > div.scrub a.on:not(.hv) {
+  font-weight: 400;
+}
+
+/* 五格強制等寬：選到的字重 600 會讓字變寬，把分頁撐成 71／69 不等，鏡片和文字就對不齊 */
+:root:root nav.tabs a {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+}
+
+/* 12/15 揭露式鏡片（Allen 的點子）：底層永遠是一般版，鏡片裡放綠色實心加粗的複本，用 overflow:hidden 裁出來。
+   移動時只動 transform；放大時裡面跟著放大。不切 class、不改字重、不做模糊。 */
+:root {
+  --navn: light-dark(var(--ink), rgb(235 235 240/0.62));
+}
+:root:root:root:root nav.tabs > div > a {
+  color: var(--navn);
+  font-weight: 400;
+}
+:root:root:root:root nav.tabs > div > a .ic .f {
+  display: none;
+}
+:root:root:root:root nav.tabs > div > a .ic .o {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: none;
+}
+:root:root:root:root nav.tabs .lr > a.lt {
+  color: var(--navsel);
+  font-weight: 600;
+  pointer-events: none;
+}
+:root:root:root:root nav.tabs .lr > a.lt .ic .o {
+  display: none;
+}
+:root:root:root:root nav.tabs .lr > a.lt .ic .f {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: none;
+}
+:root:root:root:root nav.tabs > div > .tpill {
+  border: 0;
+  background: none;
+  overflow: visible;
+  border-radius: 999px;
+  box-shadow: 0 5px 12px -6px light-dark(rgb(31 122 85/0.45), rgb(0 0 0/0.55));
+}
+nav.tabs .tpill .lclip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: light-dark(
+    linear-gradient(180deg, #e4f3eb, #d0e9dd),
+    linear-gradient(180deg, #38493f, #2c3c34)
+  );
+}
+nav.tabs .tpill .lclip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px light-dark(rgb(31 122 85/0.34), rgb(143 227 180/0.36)),
+    inset 0 1px 0 light-dark(rgb(255 255 255/0.85), rgb(255 255 255/0.18));
+}
+nav.tabs .tpill .lensin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--nw, 360px);
+  height: var(--nh, 70px);
+  transform: translate(calc(var(--px, 0px) * -1), calc(var(--py, 0px) * -1));
+  transform-origin: 0 0;
+  will-change: transform;
+}
+nav.tabs .tpill .lr {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--lp, 6px);
+}
+/* 鏡片要蓋在底層文字上面，否則底層的字會透出來疊影 */
+:root:root:root:root nav.tabs > div > a {
+  position: relative;
+  z-index: 1;
+}
+:root:root:root:root nav.tabs > div > .tpill {
+  z-index: 2;
+  pointer-events: none;
+}
+/* 自訂屬性登記成「不往下繼承」：每格寫它們時只重算鏡片本身，不會連鎖重算裡面的複本 */
+@property --px {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --py {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --pw {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 56px;
+}
+@property --ph {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 52px;
+}
+@property --psx {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@property --psy {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@property --lf {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+/* 12/15 Allen：鏡片不要白／黑底。揭露出來的就是綠色本體：綠底＋白色圖示和字 */
+nav.tabs .tpill .lclip {
+  background: light-dark(
+    linear-gradient(180deg, #2f9a6c, #1d7550),
+    linear-gradient(180deg, #34916a, #22694b)
+  );
+}
+nav.tabs .tpill .lclip::after {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255/0.35),
+    inset 0 0 0 1px rgb(255 255 255/0.12);
+}
+:root:root:root:root nav.tabs > div > .tpill {
+  box-shadow: 0 6px 14px -6px light-dark(rgb(31 122 85/0.6), rgb(0 0 0/0.6));
+}
+:root:root:root:root nav.tabs .lr > a.lt {
+  color: #fff;
+}
+/* 12/15 Allen：外觀不准變，回到原本的清透綠玻璃鏡片（淺綠染色、細綠邊、上緣高光、浮起時的彩邊）。
+   只有圖層邏輯是新的。鏡片底下墊一層跟分頁列同色的不透明底，染色疊在上面，這樣底層的字不會透出來疊影。 */
+nav.tabs .tpill .lclip {
+  background:
+    linear-gradient(
+      180deg,
+      light-dark(rgb(31 122 85/0.2), rgb(120 230 170/0.24)),
+      light-dark(rgb(31 122 85/0.11), rgb(120 230 170/0.11))
+    ),
+    light-dark(#fbfdfc, #2b2c2e);
+}
+nav.tabs .tpill .lclip::after {
+  box-shadow:
+    inset 0 0 0 1px light-dark(rgb(31 122 85/0.34), rgb(143 227 180/0.36)),
+    inset 0 1px 0 light-dark(rgb(255 255 255/0.85), rgb(255 255 255/0.18));
+}
+:root:root:root:root nav.tabs > div > .tpill {
+  box-shadow: 0 5px 12px -6px light-dark(rgb(31 122 85/0.45), rgb(0 0 0/0.55));
+}
+:root:root:root:root nav.tabs .lr > a.lt {
+  color: var(--navsel);
+}
+/* .tpill 是 <i> 標籤，裡面的字會繼承斜體 */
+nav.tabs .tpill {
+  font-style: normal;
+}
+/* 內容已和底層對齊，鏡片可以回到半透明的清透玻璃 */
+nav.tabs .tpill .lclip {
+  background:
+    radial-gradient(
+      90% 70% at 30% 12%,
+      light-dark(rgb(255 255 255/0.7), rgb(255 255 255/0.16)),
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      light-dark(rgb(31 122 85/0.2), rgb(120 230 170/0.24)),
+      light-dark(rgb(31 122 85/0.11), rgb(120 230 170/0.11))
+    );
+}
+/* 實心圖示的鏤空處填鏡片底色，不讓底層的線條圖示透出來 */
+nav.tabs .tpill .lr {
+  --hole: light-dark(#d3e7dc, #3b5446);
+}
+/* 12/15 圖示盒 22px、圖示 27px：原本靠左貼齊，圖示整體比文字偏右約 2.5px。改成以盒子中心對齊 */
+:root:root:root:root nav.tabs .ic svg {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+/* 12/15 Allen：鏡片太平面。補上玻璃的立體感：上緣亮邊、下緣內側綠光、左右彩邊、玻璃內的斜向高光、外圈綠色光暈與分層陰影 */
+nav.tabs .tpill .lclip {
+  background:
+    radial-gradient(
+      120% 60% at 30% 0%,
+      light-dark(rgb(255 255 255/0.85), rgb(255 255 255/0.3)),
+      transparent 62%
+    ),
+    linear-gradient(
+      115deg,
+      transparent 38%,
+      light-dark(rgb(255 255 255/0.45), rgb(255 255 255/0.1)) 48%,
+      transparent 58%
+    ),
+    linear-gradient(
+      180deg,
+      light-dark(rgb(31 122 85/0.22), rgb(120 230 170/0.28)),
+      light-dark(rgb(31 122 85/0.1), rgb(120 230 170/0.1))
+    );
+}
+nav.tabs .tpill .lclip::after {
+  box-shadow:
+    inset 0 0 0 1px light-dark(rgb(31 122 85/0.38), rgb(143 227 180/0.42)),
+    inset 0 1.5px 1px light-dark(#fff, rgb(255 255 255/0.55)),
+    inset 0 -9px 14px -8px light-dark(rgb(40 150 105/0.45), rgb(120 230 170/0.55)),
+    inset 3px 0 6px -4px rgb(255 120 170/0.3),
+    inset -3px 0 6px -4px rgb(90 200 255/0.34);
+}
+:root:root:root:root nav.tabs > div > .tpill {
+  box-shadow:
+    0 0 0 1px light-dark(rgb(255 255 255/0.7), rgb(0 0 0/0.35)),
+    0 2px 3px light-dark(rgb(20 60 40/0.16), rgb(0 0 0/0.4)),
+    0 10px 18px -8px light-dark(rgb(31 122 85/0.55), rgb(0 0 0/0.7)),
+    0 0 16px -2px light-dark(rgb(52 168 118/0.28), rgb(120 230 170/0.22));
+}
+/* 12/15 Allen：太俗。照 liquid-glass／interfaces-feel-better 收斂：拿掉斜向亮條、粉藍彩邊、綠色光暈、下緣厚重綠光。
+   只留：很淡的綠染色、細而銳利的邊（左上和右下較亮，像光打在玻璃邊緣）、上緣一條細高光、中性的分層陰影。 */
+nav.tabs .tpill .lclip {
+  background:
+    linear-gradient(
+      180deg,
+      light-dark(rgb(255 255 255/0.55), rgb(255 255 255/0.14)),
+      transparent 46%
+    ),
+    linear-gradient(
+      180deg,
+      light-dark(rgb(31 122 85/0.15), rgb(120 230 170/0.2)),
+      light-dark(rgb(31 122 85/0.08), rgb(120 230 170/0.09))
+    );
+}
+nav.tabs .tpill .lclip::after {
+  box-shadow:
+    inset 0 0 0 1px light-dark(rgb(31 122 85/0.22), rgb(143 227 180/0.26)),
+    inset 1.5px 1.5px 0 -0.5px light-dark(rgb(255 255 255/0.95), rgb(255 255 255/0.34)),
+    inset -1px -1px 0 -0.5px light-dark(rgb(255 255 255/0.7), rgb(255 255 255/0.16)),
+    inset 0 -6px 10px -8px light-dark(rgb(31 122 85/0.22), rgb(0 0 0/0.35));
+}
+:root:root:root:root nav.tabs > div > .tpill {
+  box-shadow:
+    0 1px 2px light-dark(rgb(20 40 30/0.1), rgb(0 0 0/0.35)),
+    0 8px 16px -8px light-dark(rgb(20 40 30/0.28), rgb(0 0 0/0.6));
+}
+nav.tabs .tpill::after {
+  box-shadow:
+    inset 0 1px 1px light-dark(#fff, rgb(255 255 255/0.4)),
+    0 2px 4px rgb(0 0 0/0.08),
+    0 14px 24px -12px rgb(0 0 0/0.28);
+}
+
+/* 12/15 WebGL 鏡片：畫布蓋在分頁列上，CSS 鏡片隱藏（不支援時仍用 CSS 鏡片） */
+nav.tabs > div canvas.glens {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+}
+nav.tabs > div.gl .tpill {
+  visibility: hidden;
+}
+nav.tabs > div.gl canvas.glens {
+  filter: drop-shadow(0 7px 7px light-dark(rgb(20 40 30/0.16), rgb(0 0 0/0.4)));
+}
+/* 12/15 Allen 選 C：整條圓角 30、選取鏡片圓角 24（同心：外圈 = 內圈 + 5px 間距再多 1px 光學補償），不再是完整膠囊 */
+:root:root:root:root:root nav.tabs > div {
+  border-radius: 30px;
+}
+:root:root:root:root:root nav.tabs > div > a {
+  border-radius: 24px;
+}
+:root:root:root:root:root nav.tabs > div > .tpill,
+:root:root:root:root:root nav.tabs .tpill .lclip,
+:root:root:root:root:root nav.tabs .tpill::after {
+  border-radius: 24px;
+}
+
+/* 長按分頁時不要出現連結預覽、文字選取或拖曳（iPhone 會跳出網址框和黑色方塊） */
+nav.tabs,
+nav.tabs * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+nav.tabs > div > a {
+  -webkit-touch-callout: none;
+}
+/* 12/15 Allen：白天的鏡片改灰色液態玻璃（深色維持綠色）。WebGL 鏡片在 app.js，這裡是備用的 CSS 鏡片 */
+nav.tabs .tpill .lclip {
+  background:
+    linear-gradient(
+      180deg,
+      light-dark(rgb(255 255 255/0.75), rgb(255 255 255/0.14)),
+      transparent 46%
+    ),
+    linear-gradient(
+      180deg,
+      light-dark(rgb(80 90 100/0.14), rgb(120 230 170/0.2)),
+      light-dark(rgb(80 90 100/0.07), rgb(120 230 170/0.09))
+    );
+}
+nav.tabs .tpill .lclip::after {
+  box-shadow:
+    inset 0 0 0 1px light-dark(rgb(80 90 100/0.25), rgb(143 227 180/0.26)),
+    inset 1.5px 1.5px 0 -0.5px light-dark(rgb(255 255 255/0.95), rgb(255 255 255/0.34)),
+    inset -1px -1px 0 -0.5px light-dark(rgb(255 255 255/0.8), rgb(255 255 255/0.16)),
+    inset 0 -6px 10px -8px light-dark(rgb(60 70 80/0.25), rgb(0 0 0/0.35));
+}
+:root:root:root:root nav.tabs > div > .tpill {
+  box-shadow:
+    0 1px 2px light-dark(rgb(30 40 50/0.12), rgb(0 0 0/0.35)),
+    0 8px 16px -8px light-dark(rgb(30 40 50/0.3), rgb(0 0 0/0.6));
+}
+
+/* 12/16 Allen：白天分頁列三選一（html[data-ns]）。green 沿用上面原本的綠色鏡片（WebGL）。
+   groove = 8 號 x 5 號：整條白色，選取項是凹下去的淺灰凹槽。soft = 8 號：極淡灰底，選取項圖示彈起一下（app.js popIc）。
+   兩者白天都不用 WebGL、不浮起、不放大；深色一律綠色玻璃 */
+@media (prefers-color-scheme: light) {
+  html[data-ns='groove'] nav.tabs .tpill .lclip {
+    background: linear-gradient(180deg, #e2e6e9, #eceff1);
+  }
+  html[data-ns='groove'] nav.tabs .tpill .lclip::after {
+    box-shadow:
+      inset 0 1.5px 3px rgb(20 30 40/0.16),
+      inset 0 0 0 0.5px rgb(20 30 40/0.07),
+      inset 0 -1px 0 rgb(255 255 255/0.9);
+  }
+  html[data-ns='groove'] :root:root:root:root nav.tabs > div > .tpill,
+  html[data-ns='groove'] nav.tabs > div > .tpill {
+    box-shadow: 0 1px 0 rgb(255 255 255/0.95);
+  }
+  html[data-ns='groove'] nav.tabs .tpill .lr {
+    --hole: #e9ecef;
+  }
+  html[data-ns='soft'] nav.tabs .tpill .lclip {
+    background: #eef0ef;
+  }
+  html[data-ns='soft'] nav.tabs .tpill .lclip::after {
+    box-shadow: none;
+  }
+  html[data-ns='soft'] nav.tabs .tpill .lr {
+    --hole: #eef0ef;
+  }
+  html[data-ns='groove'] nav.tabs .tpill::after,
+  html[data-ns='soft'] nav.tabs .tpill::after {
+    box-shadow: none;
+  }
+}
+@media (prefers-color-scheme: light) {
+  html[data-ns='soft']:root:root:root:root:root:root nav.tabs > div > .tpill,
+  html[data-ns='groove']:root:root:root:root:root:root nav.tabs > div > .tpill {
+    box-shadow: none;
+  }
+  html[data-ns='groove']:root:root:root:root:root:root nav.tabs > div > .tpill {
+    box-shadow: 0 1px 0 rgb(255 255 255/0.95);
+  }
+}

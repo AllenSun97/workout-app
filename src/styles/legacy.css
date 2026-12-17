@@ -1,0 +1,38 @@
+/* =========================================================
+   原本 App 的樣式（跟正式版 style.css 同一份，拆成好幾個檔方便找）
+   ---------------------------------------------------------
+   ① 01 常調整的設定：間距、標題位置、分頁列和選單的透明度  ← 想微調畫面先看這裡
+   ② 02 顏色和材質
+   ③ 03–15 基本版面：首頁圓圈、範本卡片、列表、底部列和換頁、訓練中、日曆、恢復度、
+      面板和選單、動作插圖、肌群圖、動作資料庫、教練
+   ④ 16–22 新版外觀：一層一層蓋在基本版面上（玻璃、深色「炭黑」配色…），最後是清透玻璃和標題位置
+   ⑤ 23 動效：按下彈回、狀態變色、數字滾動
+   CSS 是後面蓋過前面，所以下面的順序不要搬動；改數字就好。
+   選單、對話框、提示、分頁列的鏡片是 Liquid Glass 元件，它們的尺寸補在 src/app.css。
+   顏色寫成 light-dark(淺色模式, 深色模式)；rgb(… /.50) 的 .50 是不透明度，越小越透明。
+   深色模式的顏色大多直接寫在 02 的 light-dark() 裡；漸層、陰影這類沒辦法這樣寫的，留在 ④ 的深色區塊。
+   @media (prefers-color-scheme:dark/light) 裡的 :root:root 只是讓那段設定優先，不要拿掉。
+   ========================================================= */
+@import "./legacy/01-settings.css";
+@import "./legacy/02-colors.css";
+@import "./legacy/03-home.css";
+@import "./legacy/04-template-cards.css";
+@import "./legacy/05-lists.css";
+@import "./legacy/06-banners-tabs-transitions.css";
+@import "./legacy/07-workout.css";
+@import "./legacy/08-calendar.css";
+@import "./legacy/09-recovery.css";
+@import "./legacy/10-sheets-and-menus.css";
+@import "./legacy/11-exercise-art.css";
+@import "./legacy/12-muscle-map.css";
+@import "./legacy/13-library.css";
+@import "./legacy/14-coach.css";
+@import "./legacy/15-ios-input.css";
+@import "./legacy/16-new-look-base.css";
+@import "./legacy/17-day-night-tone-and-glass.css";
+@import "./legacy/18-night-glow-tabs-ring.css";
+@import "./legacy/19-drag-past-hints.css";
+@import "./legacy/20-charcoal-dark.css";
+@import "./legacy/21-later-fixes.css";
+@import "./legacy/22-clear-glass-and-titles.css";
+@import "./legacy/23-motion.css";

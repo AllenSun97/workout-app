@@ -1,0 +1,501 @@
+/* =========================================================
+   ④ 新版外觀（12/7 之後）
+   下面一層一層蓋在上面的基本版面上：後面的規則會蓋過前面的，
+   所以順序不能隨便調。每一段的標題寫它改了什麼。
+   ========================================================= */
+.card,
+.tc,
+.ex,
+.list,
+.cal,
+.plist,
+.row,
+.empty,
+.trow {
+  border: 1px solid var(--cardline);
+}
+.top h1 {
+  font-size: 28px;
+  font-weight: 400;
+}
+.h2 h2 {
+  font-size: 17px;
+  font-weight: 500;
+}
+.big {
+  min-height: 48px;
+  font-weight: 400;
+}
+.top.home h1 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+} /* skill：大標題字距收緊 -0.02～-0.03em */
+/* 首頁標題：狀態列下面已經有空間，上下留白縮小，圓圈會自動長大補滿 */
+.top.home {
+  margin: -8px 0 0;
+}
+.top.home + .dial {
+  margin-top: -4px;
+}
+.btns .big,
+.bkb .big:not(:only-child) {
+  font-weight: 700;
+}
+.chips button.on,
+.dy.on,
+.cd.on,
+.fin,
+.pick.on .rad,
+.msg.u,
+.comp button,
+.exart .n {
+  background: var(--sel);
+  color: var(--btnink);
+}
+.rad {
+  border-color: light-dark(var(--line), rgb(255 255 255/0.28));
+}
+.pick.on .rad {
+  border-color: var(--sel);
+}
+.rt strong em {
+  font-style: normal;
+}
+.rt span {
+  font-weight: 400;
+  justify-content: center;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.sw {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(260px, 100%);
+  height: 44px;
+  margin: 2px auto 0;
+  padding: 0 4px;
+  border-radius: 999px;
+}
+.sw button {
+  width: 44px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+  border-radius: 999px;
+}
+.sw button svg {
+  width: 16px;
+  height: 16px;
+}
+.sw span {
+  font-size: 13px;
+  color: var(--mute);
+}
+.sw span b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.dy.today {
+  color: var(--blue);
+  font-weight: 500;
+}
+.dy.today.on {
+  color: var(--btnink);
+  box-shadow:
+    0 0 0 2px light-dark(#fff, #0b120e),
+    0 0 0 3.5px var(--sel);
+}
+nav.tabs > div {
+  width: auto;
+  display: flex;
+  --g-f1: light-dark(rgb(244 246 245/0.8), rgb(30 70 50/0.55));
+  --g-f2: light-dark(rgb(232 236 234/0.7), rgb(14 40 28/0.62));
+}
+nav.tabs a {
+  width: 56px;
+  height: 52px;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  font-size: 10px;
+  font-weight: 400;
+}
+nav.tabs a svg {
+  width: 22px;
+  height: 22px;
+}
+.tpill {
+  display: none;
+}
+.ring path {
+  stroke-width: 18;
+}
+.ring .t-rim {
+  stroke-width: 20;
+}
+.ring .t-body {
+  stroke-width: 18;
+}
+.ring .t-hi {
+  stroke-width: 1.5;
+  opacity: var(--hio);
+}
+.ring .t-hi2 {
+  stroke-width: 1.2;
+  opacity: var(--hio);
+}
+.ring .l-spec {
+  stroke-linecap: round;
+}
+.car {
+  padding-block: 14px 36px;
+  margin-block: -14px -36px;
+}
+.top {
+  position: relative;
+  z-index: 2;
+}
+.rt span {
+  font-size: 13px;
+}
+nav.tabs::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-12px - env(safe-area-inset-bottom, 0px));
+  z-index: -1;
+  pointer-events: none;
+}
+.sw {
+  position: relative;
+}
+.kpi {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: var(--space-xl);
+}
+.kpi > div {
+  height: 72px;
+  border-radius: 18px;
+  padding: 12px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+.kpi span {
+  font-size: 12px;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.kpi b {
+  font-family: var(--numl);
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.kpi em {
+  font-style: normal;
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--mute);
+  margin-left: 3px;
+  letter-spacing: 0;
+}
+/* 白天：玻璃後面多一點藍，模糊才看得出來 */
+.card,
+.tc,
+.ex,
+.list,
+.cal,
+.plist,
+.row,
+.empty,
+.trow {
+  background: linear-gradient(
+    180deg,
+    light-dark(rgb(255 255 255/0.42), rgb(140 200 165/0.1)),
+    light-dark(rgb(255 255 255/0.42), rgb(140 200 165/0.04))
+  );
+}
+.card.nudge span {
+  text-spacing-trim: trim-start;
+  word-break: keep-all;
+  text-wrap: pretty;
+  line-height: 1.5;
+}
+.dy.today:not(.on) {
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+}
+.card > .h2:first-child {
+  margin-block: -6px 4px !important;
+}
+nav.tabs::before {
+  height: 128px;
+}
+.card > .h2 svg {
+  color: var(--mute);
+  width: 18px;
+  height: 18px;
+}
+.nudge > svg.i:first-child {
+  color: var(--blue);
+  width: 20px;
+  height: 20px;
+}
+/* 恢復度圓圈：粗環、粗體數字 */
+.ring {
+  width: var(--rw);
+}
+.ring .l-body {
+  stroke-width: 6;
+  stroke: rgb(255 255 255/0.16);
+}
+.ring .l-spec {
+  stroke-width: 2.5;
+}
+.rt {
+  gap: 2px;
+}
+.rt b {
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+.rt strong {
+  font-family: var(--num);
+  font-size: min(76px, calc(var(--rw) * 0.19));
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  margin-top: 2px;
+}
+.rt strong em {
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  margin-left: 0;
+}
+.rt span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2px;
+}
+.rt span i {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  font-style: normal;
+  font-weight: 500;
+}
+.rt span u {
+  text-decoration: none;
+  color: var(--mute);
+  font-weight: 400;
+}
+/* 切換列跟著圓圈大小走：在圓弧兩端下面約 14px */
+.sw {
+  margin-top: calc(-22px - var(--rw) * 0.155);
+}
+.nudge .nd {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.4;
+}
+.nudge .nd b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.nudge .nd small {
+  font-size: 13px;
+  color: var(--mute);
+}
+/* 圓圈後面的狀態光暈 */
+.ring::before {
+  content: '';
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--gl) var(--hao), transparent) 0%,
+    color-mix(in srgb, var(--gl) calc(var(--hao) * 0.5), transparent) 55%,
+    transparent 100%
+  );
+}
+/* 各頁的玻璃管長條、細體數字 */
+.bar .tr {
+  height: 10px;
+  border-radius: 5px;
+  margin-top: 7px;
+  overflow: visible;
+}
+.bar .tr .band {
+  border-radius: 5px;
+}
+.bar .tr i {
+  position: relative;
+  border-radius: 5px;
+}
+.three b {
+  font-family: var(--numl);
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+.shf .big:disabled,
+.big.dark:disabled {
+  opacity: 1;
+  background: var(--fill);
+  color: var(--mute);
+  box-shadow: none;
+}
+/* 審查修正 */
+input::placeholder {
+  color: light-dark(rgb(60 60 67/0.45), rgb(235 235 245/0.38));
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  --g-f1: light-dark(rgb(255 255 255/0.9), rgb(34 72 52/0.9));
+  --g-f2: light-dark(rgb(255 255 255/0.8), rgb(22 52 37/0.9));
+}
+.toast svg.i {
+  width: 18px;
+  height: 18px;
+  color: var(--s-mid);
+  flex: none;
+}
+.seg button {
+  min-height: 44px;
+}
+.row .t span {
+  text-wrap: pretty;
+  word-break: keep-all;
+}
+.row .t em.nw {
+  font-style: normal;
+  white-space: nowrap;
+}
+.list .row {
+  background-color: transparent;
+}
+.rt b {
+  font-size: clamp(16px, calc(var(--rw) * 0.05), 21px);
+}
+.rt span i {
+  font-size: clamp(14px, calc(var(--rw) * 0.042), 18px);
+}
+.rt span u {
+  font-size: clamp(13px, calc(var(--rw) * 0.037), 16px);
+}
+.rt span {
+  gap: clamp(6px, calc(var(--rw) * 0.02), 9px);
+}
+/* 備份區 */
+.bkh {
+  margin-top: var(--space-2xl);
+}
+.card.bk {
+  margin-top: var(--space-s);
+}
+.card.bk > b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.card.bk p {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 4px 0 0;
+  text-wrap: pretty;
+}
+.bkst {
+  color: var(--ink);
+}
+.bksteps {
+  margin: var(--space-s) 0 0;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--mute);
+}
+.bksteps li + li {
+  margin-top: 2px;
+}
+.bkb {
+  display: flex;
+  gap: 8px;
+  margin-top: var(--space-m);
+}
+.bkb .big {
+  flex: 1;
+}
+.card.bk .fld {
+  padding-left: 0;
+}
+.card.bk input {
+  background: var(--fill);
+}
+.bkd summary {
+  color: var(--blue);
+  cursor: pointer;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+.bkd summary::after {
+  content: '›';
+  margin-left: 6px;
+  transition: transform 0.2s;
+}
+.bkd[open] summary::after {
+  transform: rotate(90deg);
+}
+.bkb .big:not(.pri) {
+  background: var(--fill);
+}
+.bkd .lnk {
+  padding: 0;
+  margin-top: 4px;
+}
+.bkd {
+  margin-top: var(--space-xs);
+  font-size: 12px;
+  color: var(--mute);
+}
+.bkd textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--ink);
+  font:
+    16px/1.45 ui-monospace,
+    Menlo,
+    monospace;
+  padding: 10px;
+  resize: vertical;
+}

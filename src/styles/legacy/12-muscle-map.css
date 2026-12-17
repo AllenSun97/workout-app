@@ -1,0 +1,244 @@
+/* ===== 肌群圖 ===== */
+.bm path {
+  fill: var(--bmn);
+  stroke: none;
+}
+.bm .ol {
+  fill: var(--bmk);
+  stroke: var(--bmo);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.bm .k {
+  fill: var(--bmk);
+}
+.bm .p {
+  fill: var(--vlow2);
+}
+.bm .s {
+  fill: var(--vlow);
+}
+.bm .v-low2,
+.bm .r-low {
+  fill: var(--vlow2);
+}
+.bm .v-low,
+.bm .r-mid {
+  fill: var(--vlow);
+}
+.bm .v-ok,
+.bm .r-ok {
+  fill: var(--vok);
+}
+.bm .v-hi {
+  fill: var(--vhi);
+}
+.bm path[data-act] {
+  cursor: pointer;
+}
+.bodies {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  justify-items: center;
+}
+.bodies figure {
+  margin: 0;
+  text-align: center;
+}
+.bodies svg {
+  height: min(72vw, 300px);
+  width: auto;
+  max-width: 100%;
+  display: block;
+}
+.bodies.bsm svg {
+  height: 124px;
+  width: 62px;
+}
+.bodies.bsm {
+  grid-template-columns: 62px 62px;
+  gap: 4px;
+}
+.bodies figcaption {
+  font-size: 12px;
+  color: var(--mute);
+  margin-top: 4px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--mute);
+  margin-top: var(--space-m);
+}
+.legend i,
+.ml i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+.ml {
+  font-size: 12px;
+  color: var(--mute);
+  margin-top: var(--space-xs);
+}
+.mrow {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.mrow .bodies {
+  gap: 2px;
+}
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 999px;
+  margin-top: 6px;
+}
+.seg button {
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+.cap {
+  text-align: center;
+  font-size: 12px;
+  color: var(--mute);
+  margin: 6px 0 0;
+}
+.bar {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.bar .tr {
+  position: relative;
+}
+.bar .tr .band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: light-dark(rgb(52 199 89/0.22), rgb(48 209 88/0.26));
+}
+.st {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-family: inherit !important;
+}
+.st.low2 {
+  color: var(--vlow2);
+  background: color-mix(in srgb, var(--vlow2) 14%, transparent);
+}
+.st.low {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--vlow) 16%, transparent);
+}
+.st.ok {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--vok) 15%, transparent);
+}
+.st.hi {
+  color: var(--vhi);
+  background: color-mix(in srgb, var(--vhi) 13%, transparent);
+}
+.st.na {
+  color: var(--mute);
+  background: var(--fill);
+}
+.def b {
+  font-size: 17px;
+}
+.def p {
+  margin: 4px 0 0;
+  color: var(--mute);
+  font-size: 14px;
+}
+.sug {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: var(--space-m);
+}
+.sug .t {
+  flex: 1;
+}
+.sug .t b {
+  display: block;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.sug .t span {
+  font-size: 13px;
+  color: var(--mute);
+}
+.addb {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--tintbg);
+  color: var(--blue);
+  font-weight: 500;
+  font-size: 14px;
+  flex: none;
+}
+.bal {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+}
+.bal + .bal {
+  border-top: 0.5px solid var(--line);
+}
+.bal .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: 7px;
+  flex: none;
+}
+.bal .t {
+  flex: 1;
+}
+.bal .t b {
+  font-weight: 500;
+}
+.bal .t small {
+  display: block;
+  color: var(--mute);
+  font-size: 13px;
+}
+.bal .v {
+  font-family: var(--num);
+  font-weight: 500;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.nudge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+}
+.nudge span {
+  flex: 1;
+}
+.nudge > svg.i:last-child {
+  color: var(--mute);
+  width: 18px;
+  height: 18px;
+}

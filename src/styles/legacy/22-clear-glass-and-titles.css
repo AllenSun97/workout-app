@@ -1,0 +1,55 @@
+/* ===== 12/12 清透玻璃 =====
+   選單、按鈕、卡片、提示、休息列跟分頁列用同一種清透玻璃。
+   可以調的數字（--gc-…）在檔案最上面「① 常調整的設定」。
+   深色模式的卡片和按鈕本來就很透明，只有選單跟著換。 */
+@media (prefers-color-scheme: light) {
+  /* 卡片：字多，留多一點白；捲動時不加模糊（原本就關掉，iPhone 比較順） */
+  :root:root :is(.card, .tc, .ex, .list, .cal, .plist, .empty, .trow),
+  :root:root .kpi > div,
+  :root:root .seg {
+    --g-f1: rgb(255 255 255/0.66);
+    --g-f2: rgb(250 252 251/0.5);
+  }
+  /* 浮在上面的圓鈕、切換列、次要按鈕：跟選單一樣清透 */
+  :root:root .ib:not(.exh .ib),
+  :root:root :is(.accb, .sw) {
+    --g-f1: rgb(255 255 255/0.52);
+    --g-f2: rgb(248 250 249/0.38);
+  }
+  /* 提示和休息倒數：蓋在內容上，字要清楚，所以透明少一點 */
+  :root:root :is(.toast, .restbar) {
+    --g-f1: rgb(255 255 255/0.74);
+    --g-f2: rgb(248 250 249/0.64);
+  }
+  /* 上面全部用清透玻璃的邊和反光 */
+  :root:root :is(.card, .tc, .ex, .list, .cal, .plist, .empty, .trow),
+  :root:root .kpi > div,
+  :root:root .seg,
+  :root:root .ib:not(.exh .ib),
+  :root:root :is(.accb, .sw, .toast, .restbar) {
+    --g-rim: var(--gc-rim);
+    --g-sheen: var(--gc-sheen);
+  }
+  /* 卡片以外再加清透玻璃的模糊 */
+  :root:root .ib:not(.exh .ib),
+  :root:root :is(.accb, .sw, .toast, .restbar) {
+    -webkit-backdrop-filter: var(--gc-blur);
+    backdrop-filter: var(--gc-blur);
+  }
+}
+/* ===== 12/12 標題往右、分頁列更透明（數字在檔案最上面「① 常調整的設定」） ===== */
+.top h1 {
+  padding-left: var(--title-x);
+}
+:not(.card) > .h2 > h2 {
+  padding-left: var(--head-x);
+}
+html:not(#_) nav.tabs > div {
+  --g-f1: var(--tab-a1);
+  --g-f2: var(--tab-a2);
+  --g-sheen: linear-gradient(
+    172deg,
+    light-dark(rgb(255 255 255/0.4), rgb(255 255 255/0.07)) 0%,
+    transparent 28%
+  );
+}

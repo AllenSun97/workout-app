@@ -1,0 +1,98 @@
+/* ===== 首頁：恢復度圓圈 ===== */
+.dial {
+  position: relative;
+  margin-top: 2px;
+}
+.car {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.car::-webkit-scrollbar {
+  display: none;
+}
+.slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.ring {
+  position: relative;
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+.ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: none;
+}
+.ring path {
+  fill: none;
+  stroke-linecap: round;
+}
+.rt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.rt strong {
+  font-variant-numeric: tabular-nums;
+}
+.rt small {
+  color: var(--mute);
+  font-size: 14px;
+  margin-top: var(--space-s);
+}
+.arr {
+  position: absolute;
+  top: 42%;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+}
+.arr.l {
+  left: -8px;
+}
+.arr.r {
+  right: -8px;
+}
+/* 首頁：我的一星期 */
+.wk {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+.dy {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--fill);
+  font-family: var(--num);
+  font-size: 16px;
+  font-weight: 500;
+  max-width: 46px;
+  margin: 0 auto;
+  width: 100%;
+}
+.wk small {
+  display: block;
+  font-size: 12px;
+  margin-top: 6px;
+  color: var(--mute);
+}
+.wk small.on {
+  color: var(--ink);
+  font-weight: 500;
+}

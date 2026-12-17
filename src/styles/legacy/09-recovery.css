@@ -1,0 +1,42 @@
+/* ===== 恢復度頁 ===== */
+.bar {
+  margin-top: var(--space-l);
+}
+.card > .bar:first-child {
+  margin-top: 0;
+}
+.bar .l {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 500;
+}
+.bar .l span {
+  font-family: var(--num);
+  color: var(--mute);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.bar .tr i {
+  display: block;
+  height: 100%;
+}
+.bar small {
+  font-size: 12px;
+}
+.three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+}
+.three div + div {
+  border-left: 0.5px solid var(--line);
+}
+.three b {
+  line-height: 1.1;
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.three span {
+  font-size: 12px;
+  color: var(--mute);
+}

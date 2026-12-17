@@ -1,0 +1,248 @@
+/* ===== ① 常調整的設定 ===== */
+:root {
+  /* 間距：整個 App 區塊之間的上下空白都從這裡取值，改一個數字全部一起變（括號裡是更早的大小） */
+  --space-xs: 7px; /* 最小：列表項目、小提示之間（原 8px） */
+  --space-s: 9px; /* 小：一般列、卡片內的段落（原 10px） */
+  --space-m: 11px; /* 中：按鈕列、說明文字（原 12px） */
+  --space-l: 12px; /* 中大：卡片與卡片之間、輸入欄位（原 14px） */
+  --space-xl: 14px; /* 大：主要按鈕、統計列上方（原 16px，另有兩處原 18px） */
+  --space-2xl: 20px; /* 更大：月份標題、動作分組標題（原 22～24px） */
+  --space-3xl: 25px; /* 最大：每一段大標題上方（原 28px） */
+  /* 首頁 */
+  --tabb: max(
+    10px,
+    calc(env(safe-area-inset-bottom, 0px) - 12px)
+  ); /* 底部分頁列離螢幕底邊的距離：比 Home 指示條的安全區少 12px（沒有指示條的裝置留 10px） */
+  --rw: min(
+    88vw,
+    clamp(200px, calc(100svh - 578px), 440px)
+  ); /* 恢復度圓圈的大小：這是預設值，App 打開後會依螢幕高度自動重算（app.js 的 fitRing） */
+  /* 標題往右移多少 */
+  --title-x: 8px; /* 大標題（範本、部位、紀錄…） */
+  --head-x: 5px; /* 中標題（我的範本、優先補強、分部訓練…）；卡片裡的小標題不動，才會跟卡片內容對齊 */
+  /* 分頁列的玻璃：淺色那組的 /.xx 改小更透明（0 = 全透明），改大更霧 */
+  --tab-a1: light-dark(rgb(255 255 255/0.24), rgb(52 52 56/0.46)); /* 上半 */
+  --tab-a2: light-dark(rgb(248 250 249/0.16), rgb(26 26 28/0.56)); /* 下半 */
+  /* 清透玻璃：彈出選單全部用這組；淺色模式的圓鈕、切換列、提示、休息列也用它的邊、反光和模糊 */
+  --gc-blur: blur(14px) saturate(200%) brightness(1.06); /* 模糊程度：blur 的數字改大更霧 */
+  --gc-p1: light-dark(rgb(255 255 255/0.5), rgb(52 52 56/0.56)); /* 彈出選單的底色（上半） */
+  --gc-p2: light-dark(rgb(248 250 249/0.38), rgb(26 26 28/0.66)); /* 彈出選單的底色（下半） */
+  --gc-rim: linear-gradient(
+    160deg,
+    light-dark(rgb(255 255 255/0.95), rgb(255 255 255/0.34)),
+    light-dark(rgb(255 255 255/0.35), rgb(255 255 255/0.06)) 45%,
+    light-dark(rgb(255 255 255/0.7), rgb(255 255 255/0.16))
+  ); /* 亮白的邊 */
+  --gc-sheen: linear-gradient(
+    172deg,
+    light-dark(rgb(255 255 255/0.55), rgb(255 255 255/0.07)) 0%,
+    transparent 30%
+  ); /* 上緣的反光 */
+  --gc-in:
+    inset 0 1px 1px light-dark(rgb(255 255 255/0.9), rgb(255 255 255/0.22)),
+    inset 0 -1px 2px light-dark(rgb(255 255 255/0.45), rgb(255 255 255/0.06)); /* 內側亮邊 */
+  --gc-lift:
+    0 1px 2px light-dark(rgb(20 40 30/0.06), rgb(0 0 0/0.3)),
+    0 14px 36px -10px light-dark(rgb(20 40 30/0.22), rgb(0 0 0/0.6)); /* 陰影 */
+  --num:
+    'Microsoft JhengHei', '微軟正黑體', 'PingFang TC', 'Noto Sans TC', -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --numl:
+    'Microsoft JhengHei Light', 'PingFang TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont,
+    sans-serif; /* 細體數字 */
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  /* 彈簧（12/14，照 d3motion-pro skill 的預設值）：下面 @supports 換成真正的彈簧曲線；舊瀏覽器就用 iOS 曲線 */
+  --spring-settle: var(--ease); /* settle 280／22：放開後落回定點 */
+  --t-settle: 0.42s;
+  --spring-pop: var(--ease); /* pop 520／16：小圖示、按鈕選取時彈一下 */
+  --t-pop: 0.32s;
+  --spring-soft: var(--ease); /* soft 260／24：對話框、面板這類大區塊 */
+  --t-soft: 0.36s;
+  --spring-fade: var(--ease); /* fade 420／32：淡入加 4～10px 的小位移 */
+  --t-fade: 0.34s;
+  --xf: ease-out; /* crossfade：skill 的 soft(p)，顏色、透明度用，不會過頭 */
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --dbg: #f3f5f4;
+  --bg: light-dark(var(--dbg), #0e0e0f);
+  --ink: light-dark(#141c18, #f4f4f5);
+  --mute: light-dark(rgb(20 28 24/0.66), rgb(235 235 240/0.62));
+  --line: light-dark(rgb(20 40 30/0.09), rgb(255 255 255/0.09));
+  --fill: light-dark(rgb(20 40 30/0.05), rgb(255 255 255/0.07));
+  --tile: var(--fill);
+  --card: light-dark(rgb(255 255 255/0.56), #1c1c1e);
+  --card2: light-dark(#fff, #1c1c1e);
+  --cardline: light-dark(rgb(20 40 30/0.07), rgb(255 255 255/0.07));
+  --dacc: #1f7a55;
+  --blue: light-dark(var(--dacc), #f4f4f5);
+  --dsel: #1b2420;
+  --sel: light-dark(var(--dsel), #f4f4f5);
+  --tintbg: light-dark(color-mix(in srgb, var(--dacc) 10%, transparent), rgb(255 255 255/0.08));
+  --btnink: light-dark(#fff, #0e0e0f);
+  --hit: light-dark(#1f7a55, #8fd6a9);
+  --hit-ink: light-dark(#fff, #0e0e0f);
+  --ok: light-dark(#1f7a55, #8fd6a9);
+  --okbg: light-dark(rgb(63 143 114/0.13), rgb(143 214 169/0.14));
+  --warn: light-dark(#b98a2e, #e4c27a);
+  --bad: light-dark(#b8432f, #eb9a86);
+  --s-ok: light-dark(#137a51, #86e8bf);
+  --s-mid: light-dark(#9a5800, #f8c86a);
+  --s-low: light-dark(#b82f35, #ff9a95);
+  --vok: light-dark(#22b37a, #7fe3b9);
+  --vlow: light-dark(#e8962a, #f8d27c);
+  --vlow2: light-dark(#e5484d, #f7998a);
+  --vhi: light-dark(#3a6fb8, #8fb7e6);
+  --glass: light-dark(rgb(255 255 255/0.86), rgb(28 28 30/0.72));
+  --glassline: light-dark(rgb(20 40 30/0.08), rgb(255 255 255/0.1));
+  --glassshadow:
+    0 10px 30px light-dark(rgb(40 70 120/0.1), rgb(0 0 0/0.5)),
+    0 1px 3px light-dark(rgb(40 70 120/0.06), rgb(0 0 0/0.35));
+  --g-f1: light-dark(rgb(255 255 255/0.8), rgb(255 255 255/0.09));
+  --g-f2: light-dark(rgb(255 255 255/0.5), rgb(255 255 255/0.045));
+  --g-rim: linear-gradient(
+    150deg,
+    light-dark(#fff, rgb(245 255 249/0.85)) 0%,
+    light-dark(rgb(255 255 255/0.9), rgb(220 255 236/0.3)) 22%,
+    light-dark(rgb(255 255 255/0), rgb(255 255 255/0.06)) 48%,
+    light-dark(rgb(20 40 30/0), rgb(255 255 255/0.05)) 62%,
+    light-dark(rgb(20 40 30/0.13), rgb(170 245 205/0.38)) 100%
+  );
+  --g-sheen: linear-gradient(
+    172deg,
+    light-dark(rgb(255 255 255/0.75), rgb(255 255 255/0.12)) 0%,
+    transparent 28%
+  );
+  --g-glint: radial-gradient(
+    60% 40% at 18% 0%,
+    light-dark(rgb(255 255 255/0.55), rgb(230 255 240/0.13)),
+    transparent 70%
+  );
+  --g-in:
+    inset 0 1px 0 light-dark(rgb(255 255 255/0.95), rgb(255 255 255/0.3)),
+    inset 0 -1px 0 light-dark(rgb(20 40 30/0.035), rgb(160 240 200/0.14));
+  --g-lift:
+    0 2px 4px -1px light-dark(rgb(20 40 30/0.06), rgb(0 0 0/0.35)),
+    0 14px 26px -14px light-dark(rgb(20 40 30/0.22), rgb(0 0 0/0.75));
+  --dA1: #2e3833;
+  --dA2: #161d1a;
+  --ln: light-dark(#141c18, #ececee);
+  --acc: light-dark(#bfe0cd, #3e7a5b);
+  --eqf: light-dark(#edf0ee, #4a4a4f);
+  --bmn: light-dark(#c9d1cc, #3c3c40);
+  --bmk: light-dark(#e6ebe8, #232326);
+  --bmo: light-dark(#aeb8b2, #5e5e64);
+  --gday: 1;
+  --gk: 0;
+  --hio: 0;
+  --hao: 0%;
+  color-scheme: light dark;
+}
+/* 彈簧曲線：由 skill 的 stiffness／damping 算出來（settle 280／22、pop 520／16、soft 260／24、fade 420／32），時間要跟曲線一起改 */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring-settle: linear(
+      0,
+      0.157,
+      0.42,
+      0.67,
+      0.857,
+      0.973,
+      1.031,
+      1.049,
+      1.046,
+      1.034,
+      1.021,
+      1.01,
+      1.003,
+      0.999,
+      0.998,
+      0.998,
+      1
+    );
+    --t-settle: 0.53s;
+    --spring-pop: linear(
+      0,
+      0.299,
+      0.783,
+      1.154,
+      1.294,
+      1.241,
+      1.102,
+      0.978,
+      0.918,
+      0.921,
+      0.958,
+      0.998,
+      1.021,
+      1.025,
+      1.016,
+      1.004,
+      0.995,
+      0.992,
+      0.994,
+      0.998,
+      1.001,
+      1.002,
+      1.002,
+      1.001,
+      1,
+      1
+    );
+    --t-pop: 0.82s;
+    --spring-soft: linear(
+      0,
+      0.144,
+      0.381,
+      0.607,
+      0.781,
+      0.898,
+      0.967,
+      1.002,
+      1.016,
+      1.019,
+      1.016,
+      1.011,
+      1.007,
+      1.004,
+      1.002,
+      1.001,
+      1
+    );
+    --t-soft: 0.53s;
+    --spring-fade: linear(
+      0,
+      0.214,
+      0.51,
+      0.742,
+      0.886,
+      0.962,
+      0.995,
+      1.006,
+      1.008,
+      1.006,
+      1.003,
+      1.002,
+      1.001,
+      1
+    );
+    --t-fade: 0.42s;
+    --xf: linear(
+      0,
+      0.072,
+      0.22,
+      0.38,
+      0.526,
+      0.647,
+      0.743,
+      0.816,
+      0.87,
+      0.91,
+      0.939,
+      0.96,
+      0.974,
+      0.985,
+      0.992,
+      0.997,
+      1
+    );
+  }
+}

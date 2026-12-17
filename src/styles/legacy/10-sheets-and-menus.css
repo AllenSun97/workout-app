@@ -1,0 +1,516 @@
+/* ===== 底部面板、提示框、選單 ===== */
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0/0.3);
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fade 0.3s ease-out;
+  overscroll-behavior: none;
+}
+@keyframes fade {
+  from {
+    background: rgb(0 0 0/0);
+  }
+}
+.sheet {
+  background: var(--bg);
+  width: min(640px, 100%);
+  max-height: 94%;
+  border-radius: 36px 36px 0 0;
+  display: flex;
+  flex-direction: column;
+  animation: up 0.45s var(--ease);
+}
+.sheet::before {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line);
+  margin: 7px auto 0;
+  flex: none;
+}
+@keyframes up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+} /* skill「Command Palette」：從 .96 放大到 1，配 soft 彈簧 */
+.scrim.keep,
+.scrim.keep > .sheet {
+  animation: none;
+}
+/* 詳細頁：整頁、從右邊推進來（跟主頁的換頁一樣），返回鍵在左上 */
+.scrim.pg {
+  align-items: stretch;
+  background: light-dark(rgb(0 0 0/0.1), rgb(0 0 0/0.4));
+  animation: none;
+}
+.scrim.pg > .sheet {
+  max-height: none;
+  height: 100%;
+  border-radius: 0;
+  animation: none;
+  box-shadow: -14px 0 36px rgb(0 0 0/0.14);
+}
+.scrim.pg > .sheet::before {
+  display: none;
+}
+.scrim.pg > .sheet > .shh {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+}
+.shg,
+.shg * {
+  animation: none !important;
+  pointer-events: none;
+}
+.dayp {
+  display: flow-root;
+}
+.dayp:empty {
+  display: none;
+}
+#main .dayp .list > *,
+.pgx .dayp .list > * {
+  content-visibility: visible;
+}
+/* 效能：畫面外的列和月份先不畫，滑到才畫，開資料庫、切到紀錄頁不會卡一下（月份留出陰影的空間，免得陰影被裁掉） */
+.plist > :nth-child(n + 13),
+.list > :not(.dgi) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+.mo {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 400px;
+  padding: 0 16px 34px;
+  margin: 0 -16px -34px;
+}
+/* 動作資料庫：搜尋時結果多寡不同，表單高度固定，搜尋框不會上下跑 */
+.sheet:has(#lq) {
+  height: 94%;
+}
+/* 選單：從按下的按鈕長出來的玻璃小卡，點外面就縮回去 */
+.popc {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+/* 彈出選單：毛玻璃面板，每列左邊有圖示、群組之間細分隔線（顏色和透明度在最上面的 --gc-…） */
+.pop {
+  position: fixed;
+  z-index: 61;
+  min-width: 236px;
+  max-width: min(310px, calc(100vw - 24px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: 8px;
+  border-radius: 30px;
+  outline: none;
+  border: 1px solid transparent;
+  background:
+    var(--gc-sheen) padding-box,
+    linear-gradient(180deg, var(--gc-p1), var(--gc-p2)) padding-box,
+    var(--gc-rim) border-box;
+  -webkit-backdrop-filter: var(--gc-blur);
+  backdrop-filter: var(--gc-blur);
+  box-shadow: var(--gc-in), var(--gc-lift);
+}
+.pop .poph {
+  padding: 8px 16px 4px;
+  font-size: 12.5px;
+  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pop button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 16px;
+  border-radius: 22px;
+  font-size: 16.5px;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+}
+.pop button svg.i {
+  width: 23px;
+  height: 23px;
+  flex: none;
+}
+.pop button span {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pop button:active {
+  background: light-dark(rgb(20 40 30/0.07), rgb(255 255 255/0.09));
+}
+.pop button:focus-visible {
+  outline: none;
+  background: light-dark(rgb(20 40 30/0.07), rgb(255 255 255/0.09));
+}
+.pop button.danger {
+  color: var(--bad);
+  background: none;
+}
+.pop button.danger:active,
+.pop button.danger:focus-visible {
+  background: light-dark(rgb(184 67 47/0.08), rgb(235 154 134/0.1));
+}
+.pop.long {
+  overflow: hidden;
+} /* 12/14 Allen：超過 5 項的選單（例如從範本開始）一次顯示約 4 個半，其他往下滑 */
+.pop.long .popi {
+  max-height: 225px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  border-radius: 22px;
+}
+.pop.long .popi::-webkit-scrollbar {
+  display: none;
+}
+.pop .pops {
+  display: block;
+  height: 0.5px;
+  background: light-dark(rgb(20 40 30/0.14), rgb(255 255 255/0.12));
+  margin: 6px 18px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .pop {
+    background: light-dark(#f7f9f8, #1f1f21);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .modal,
+  .scrim {
+    animation: none;
+  }
+}
+.shh {
+  display: grid;
+  grid-template-columns: minmax(46px, 1fr) minmax(0, auto) minmax(46px, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 8px;
+}
+.shh > :first-child {
+  justify-self: start;
+}
+.shh > :last-child {
+  justify-self: end;
+}
+.shh h3 {
+  text-align: center;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shb {
+  overflow-y: auto;
+  padding: 4px 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  flex: 1;
+  overscroll-behavior: none;
+}
+.shf {
+  padding: 24px 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  margin-top: -14px;
+  position: relative;
+  background: linear-gradient(to bottom, transparent, var(--bg) 14px);
+}
+.srch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--fill);
+  border-radius: 999px;
+  padding: 0 14px;
+  height: 44px;
+  color: var(--mute);
+}
+.srch input {
+  flex: 1;
+  border: 0;
+  background: none;
+  height: 100%;
+  outline: none;
+}
+.srch svg.i {
+  width: 19px;
+  height: 19px;
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 0 2px;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+.chips button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 14px;
+  font-weight: 500;
+}
+.plist {
+  border-radius: 24px;
+  margin-top: var(--space-s);
+  overflow: hidden;
+}
+.lcnt {
+  margin: var(--space-s) 6px 0;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.lcnt + .plist {
+  margin-top: 6px;
+}
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  position: relative;
+}
+.pick + .pick::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-top: 0.5px solid var(--line);
+}
+.pick .t {
+  flex: 1;
+}
+.pick .t b {
+  display: block;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.pick .t span {
+  font-size: 13px;
+  color: var(--mute);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.rad {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+}
+.rad svg.i {
+  width: 16px;
+  height: 16px;
+}
+.fld {
+  display: block;
+  margin-top: var(--space-l);
+  font-size: 12px;
+  color: var(--mute);
+  padding-left: 4px;
+}
+.fld input,
+.fld select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  height: 48px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--card);
+  padding: 0 14px;
+  color: var(--ink);
+}
+.trow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-radius: 22px;
+  padding: 12px;
+  margin-top: var(--space-xs);
+}
+.trow .t {
+  flex: 1;
+}
+.trow .t b {
+  display: block;
+  line-height: 1.25;
+  font-weight: 500;
+}
+.trow .t span {
+  font-size: 12px;
+  color: var(--mute);
+}
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: var(--space-xs);
+  background: var(--fill);
+  border-radius: 999px;
+  padding: 2px;
+}
+.step button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 500;
+  font-size: 16px;
+}
+.step span {
+  min-width: 44px;
+  text-align: center;
+  font-family: var(--num);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.trow .step span {
+  color: var(--ink);
+  font-size: 14px;
+}
+.sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--fill);
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+}
+.sm svg.i {
+  width: 16px;
+  height: 16px;
+}
+.wd-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.wd-set span {
+  background: var(--fill);
+  border-radius: 8px;
+  padding: 2px 9px;
+  font-family: var(--num);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.modal {
+  border-radius: 34px;
+  margin: auto 20px;
+  padding: 24px 20px 18px;
+  width: min(330px, 100%);
+  align-self: center;
+  text-align: center;
+  animation: pop 0.3s var(--ease);
+}
+.modal h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.modal p {
+  margin: 0 0 var(--space-xl);
+  color: var(--mute);
+  font-size: 14px;
+}
+.modal .mb {
+  display: grid;
+  gap: 8px;
+}
+.modal .big {
+  min-height: 48px;
+}
+.modal .danger {
+  background: light-dark(rgb(255 59 48/0.12), rgb(255 69 58/0.2));
+}
+.menu {
+  background: var(--card);
+  border-radius: 24px;
+  overflow: hidden;
+}
+.menu button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 18px;
+  font-size: 15px;
+  text-align: left;
+  position: relative;
+}
+.menu button + button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 0;
+  border-top: 0.5px solid var(--line);
+}
+.menu button:active {
+  background: var(--fill);
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--ink);
+  padding: 11px 20px;
+  border-radius: 999px;
+  z-index: 60;
+  font-weight: 500;
+  font-size: 14px;
+}
+.sync {
+  font-size: 12px;
+  color: var(--mute);
+  text-align: center;
+  margin-top: var(--space-3xl);
+}
+.lnk {
+  color: var(--blue);
+  font-size: 12px;
+  min-height: 32px;
+  padding: 0 4px;
+}

@@ -1,0 +1,20 @@
+/* 輸入框的字至少 16px：比較小的話 iPhone 會自動把畫面放大 */
+input,
+select,
+textarea,
+.fld input,
+.fld select,
+.comp textarea {
+  font-size: 16px;
+}
+/* 12/13 Allen：畫面固定 1 倍，不能雙指或點兩下放大 */
+html,
+body {
+  touch-action: manipulation;
+}
+.toast {
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  top: calc(env(safe-area-inset-top, 0px) + 64px);
+}
