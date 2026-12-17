@@ -5,7 +5,7 @@
    - 開面板：疊一層，往回滑就是關掉最上面的面板，回到它所在的主頁
    - 用程式關面板時，把多的記錄退掉，往回滑才不會多出一次沒反應的滑動
    面板的開關散在很多地方直接改 ST，所以每次畫面更新後比對「該有的深度」和「歷史記錄的深度」，不一樣就補齊或退掉 */
-import { ROUTES, ST, closeSheet, render, subscribe } from './state.js'
+import { ROUTES, ST, closeSheet, guardClose, render, subscribe } from './state.js'
 
 /* 加到主畫面（沒有瀏覽器分頁）：內容頁不放進歷史記錄，邊緣右滑改由自己處理。
    原因：系統的返回手勢會先播一次自己的滑出動畫（帶陰影），App 再播一次，就會閃一下陰影 */
@@ -101,6 +101,11 @@ export function initNav() {
       hd = 1
       return
     }
+    if (td < hd && guardClose()) {
+      /* 關掉前被攔下來問（例如沒儲存的新範本）：把剛退掉的那層記錄補回去 */
+      history.pushState({ d: hd }, '', '#' + cur())
+      return
+    }
     hd = td
     const allowed = Math.max(0, td - rd())
     while (ST.length > allowed) ST.pop()
@@ -122,7 +127,10 @@ export function initNav() {
       'touchstart',
       e => {
         const c = e.touches[0]
-        t = ST.length && e.touches.length === 1 && c.clientX <= 24 ? { x: c.clientX, y: c.clientY, go: false } : null
+        t =
+          ST.length && e.touches.length === 1 && c.clientX <= 24
+            ? { x: c.clientX, y: c.clientY, go: false }
+            : null
       },
       { passive: true },
     )

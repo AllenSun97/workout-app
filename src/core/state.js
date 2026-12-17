@@ -54,7 +54,11 @@ export function replaceSheet(fn) {
   UI.shRep = true
   render()
 }
+/* 關掉表單前可以攔下來問一聲（回傳 true 表示已攔下，不要關） */
+export const closeGuards = []
+export const guardClose = () => closeGuards.some(g => g())
 export function closeSheet() {
+  if (guardClose()) return
   ST.pop()
   render()
 }

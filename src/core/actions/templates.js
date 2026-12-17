@@ -2,7 +2,18 @@
 import { FMS, RM, flush } from '../../ui/motion/springs.js'
 import { NUDGE } from '../../ui/motion/odo.jsx'
 import { rowOut } from '../../ui/motion/rows.js'
-import { S, ST, UI, ask, openSheet, render, subscribe, toast } from '../state.js'
+import {
+  S,
+  ST,
+  UI,
+  ask,
+  closeGuards,
+  closeSheet,
+  openSheet,
+  render,
+  subscribe,
+  toast,
+} from '../state.js'
 import { shTpl } from '../../sheets/template.jsx'
 import { start } from '../workout.js'
 import { exById, mkSets, nextRR, rrFor, uid } from '../lib.js'
@@ -134,4 +145,27 @@ export const templatesActions = {
 subscribe(() => {
   const d = UI.draft
   if (d && !ST.some(f => f().cur === d.id)) UI.draft = null
+})
+
+/* 新範本還沒儲存、而且已經有內容時，關掉前先問 */
+let asking = false
+closeGuards.push(() => {
+  const d = UI.draft
+  if (!d || !(d.ex.length || d.name !== '新範本')) return false
+  const top = ST.length && ST[ST.length - 1]()
+  if (!top || top.cur !== d.id) return false
+  if (!asking) {
+    asking = true
+    ask('放棄這份範本？', '還沒儲存，離開後這份範本會消失。', [
+      ['繼續編輯', 'dark'],
+      ['放棄範本', 'danger'],
+    ]).then(c => {
+      asking = false
+      if (c === 1) {
+        UI.draft = null
+        closeSheet()
+      }
+    })
+  }
+  return true
 })
