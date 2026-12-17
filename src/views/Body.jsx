@@ -1,5 +1,6 @@
 /* 部位：訓練量／恢復兩種肌肉圖 */
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+import { useEffect, useState } from 'react'
 import { S, UI, render } from '../core/state.js'
 import { M, MK } from '../core/data.js'
 import {
@@ -42,7 +43,27 @@ const SEG = [
   { value: 'rec', label: '恢復' },
 ]
 
+/* 系統是不是深色模式（晚上），跟著系統切換即時更新 */
+function useDark() {
+  const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
+  useEffect(() => {
+    const m = matchMedia('(prefers-color-scheme: dark)')
+    const f = () => setDark(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  return dark
+}
+const pick = x => {
+  if ((UI.bm || 'vol') === x) return
+  bodySwitch(() => {
+    UI.bm = x
+    render()
+  })
+}
+
 export default function Body() {
+  const dark = useDark()
   const mode = UI.bm || 'vol',
     v = weekVol(),
     rec = recovery(),
@@ -72,23 +93,35 @@ export default function Body() {
       <div className="top">
         <h1>部位</h1>
       </div>
-      <div className="segw">
-        <GlassTabs
-          options={SEG}
-          value={mode}
-          onValueChange={x => {
-            if ((UI.bm || 'vol') === x) return
-            bodySwitch(() => {
-              UI.bm = x
-              render()
-            })
-          }}
-          aria-label="顯示方式"
-          size="lg"
-          className="segg w-full"
-          highlightClassName="seghl"
-        />
-      </div>
+      {dark ? (
+        /* 晚上用回舊版的切換鈕（白膠囊配黑字），不用 Liquid Glass */
+        <div className="seg" role="tablist" aria-label="顯示方式">
+          {SEG.map(o => (
+            <button
+              key={o.value}
+              type="button"
+              role="tab"
+              aria-selected={mode === o.value}
+              className={mode === o.value ? 'on' : ''}
+              onClick={() => pick(o.value)}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="segw">
+          <GlassTabs
+            options={SEG}
+            value={mode}
+            onValueChange={pick}
+            aria-label="顯示方式"
+            size="lg"
+            className="segg w-full"
+            highlightClassName="seghl"
+          />
+        </div>
+      )}
       <div className="card">
         <div className="bodies">
           <figure>
