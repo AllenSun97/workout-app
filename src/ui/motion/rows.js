@@ -254,12 +254,17 @@ export function watchDetails() {
    下面的區塊輕輕淡入。白天分段按鈕的滑塊交給 Liquid Glass 的 GlassTabs；晚上是原本的白色塊，用 segSlide 滑過去 */
 export function bodySwitch(fn) {
   const mn = document.querySelector('#main'),
-    o = mn && mn.querySelector('.segw .seg>button.on'),
+    sb = mn ? [...mn.querySelectorAll('.segw .seg>button:not(.segg)')] : [],
+    o = mn && mn.querySelector('.segw .seg>button.on:not(.segg)'),
     r0 = o && o.getBoundingClientRect(),
     seg = mn && mn.querySelector('.segw'),
     ob = mn && mn.querySelector('.segw+.card .bodies'),
     obr = ob && ob.getBoundingClientRect(),
     oc = ob && !RM() ? ob.cloneNode(true) : null
+  /* 晚上的切換鈕：上一次還沒收掉的白色塊先拿掉（不然新的一次會量到它，變成兩個白色塊），
+     兩顆按鈕暫時不要 CSS 漸變，字色交給下面的動畫（原本 App 每次重畫都是新按鈕，本來就沒有漸變） */
+  if (mn) dropSegGhosts(mn)
+  sb.forEach(b => (b.style.transition = 'none'))
   grow('#main .segw+.card', 99, fn)
   if (oc) {
     const m = mn.getBoundingClientRect()
@@ -285,8 +290,9 @@ export function bodySwitch(fn) {
       rm = () => oc.remove()
     fa.finished.then(rm, rm)
   }
+  if (r0 && !RM()) segSlide(o, r0)
+  requestAnimationFrame(() => sb.forEach(b => (b.style.transition = '')))
   if (!seg || RM()) return
-  if (r0) segSlide(o, r0)
   for (let e = seg.nextElementSibling; e; e = e.nextElementSibling)
     if (!e.matches('.card') || e !== seg.nextElementSibling)
       e.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' })
@@ -317,12 +323,22 @@ function edges(d0, d1, right) {
   f[f.length - 1] = [0, 0]
   return f
 }
+function dropSegGhosts(mn) {
+  mn.querySelectorAll('.segw .seg>.segg').forEach(g => {
+    g.getAnimations().forEach(a => a.cancel())
+    g.remove()
+  })
+  mn.querySelectorAll('.segw .seg>button.segmv').forEach(b => b.classList.remove('segmv'))
+}
 function segSlide(o, r0) {
   const s = document.querySelector('#main .segw .seg'),
-    n = s && s.querySelector(':scope>button.on')
+    n = s && s.querySelector(':scope>button.on:not(.segg)')
   if (!n) return
+  /* 手指還按著時按鈕會縮小（:active），量位置時先不算縮小，量的是它真正的大小 */
+  n.style.transform = 'none'
   const r1 = n.getBoundingClientRect(),
     sr = s.getBoundingClientRect()
+  n.style.transform = ''
   if (Math.abs(r1.left - r0.left) < 1) return
   const g = document.createElement('button')
   g.className = 'on segg'
@@ -336,7 +352,7 @@ function segSlide(o, r0) {
   })
   s.prepend(g)
   n.classList.add('segmv')
-  const old = o.isConnected ? o : [...s.children].find(b => b !== n && b !== g),
+  const old = o.isConnected && o !== n ? o : [...s.children].find(b => b !== n && b !== g),
     on = getComputedStyle(n).color,
     off = getComputedStyle(old).color
   if (on !== off) {
@@ -368,7 +384,7 @@ function segSlide(o, r0) {
     ),
     f = () => {
       g.remove()
-      n.classList.remove('segmv')
+      if (!s.querySelector(':scope>.segg')) n.classList.remove('segmv')
     }
   a.finished.then(f, f)
 }
