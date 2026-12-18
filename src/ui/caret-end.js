@@ -6,7 +6,8 @@ const canSet = t =>
   (t instanceof HTMLTextAreaElement || (t instanceof HTMLInputElement && SEL.test(t.type))) &&
   !t.readOnly &&
   !t.disabled
-const isNum = t => t instanceof HTMLInputElement && /^(numeric|decimal)$/.test(t.inputMode) && canSet(t)
+const isNum = t =>
+  t instanceof HTMLInputElement && /^(numeric|decimal)$/.test(t.inputMode) && canSet(t)
 const toEnd = t => {
   if (document.activeElement !== t) return
   const n = t.value.length
@@ -39,7 +40,7 @@ export function initCaretEnd() {
   const after = e => {
     const t = fresh
     if (!t || e.target !== t) return
-    setTimeout(() => toEnd(t), 0)
+    setTimeout(() => (isNum(t) || t.selectionStart === t.selectionEnd) && toEnd(t), 0)
   }
   for (const ev of ['touchend', 'mouseup', 'click']) document.addEventListener(ev, after, true)
 
@@ -52,50 +53,91 @@ export function initCaretEnd() {
   })
   document.addEventListener('select', e => isNum(e.target) && toEnd(e.target), true)
 
-  /* 數字欄：點擊自己處理，不讓系統放游標、出放大鏡或跳出選單。
-     已經在打的欄位，手指一碰就攔下；還沒點進去的欄位，放開時沒有捲動才點進去，所以從欄位上滑動仍可捲動頁面 */
+  /* 數字欄：還沒點進去的欄位照系統原本的方式點進去（鍵盤一定會出來），再把游標放到最後。
+     正在打字的欄位，手指一碰就攔下，系統就不會放游標、出放大鏡或跳出選單；
+     從這個欄位開始滑動時，由這裡自己捲動頁面（放開後照速度再滑一段），所以照樣可以捲動 */
   let sx = 0,
     sy = 0,
-    moved = false
+    ly = 0,
+    lt = 0,
+    v = 0,
+    moved = false,
+    held = null,
+    box = null,
+    coast = 0,
+    lastTouch = -1e9
+  const scroller = el => {
+    for (let n = el.parentElement; n; n = n.parentElement) {
+      const o = getComputedStyle(n).overflowY
+      if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight) return n
+    }
+    return document.scrollingElement
+  }
   document.addEventListener(
     'touchstart',
     e => {
       const t = e.target
-      if (!isNum(t)) return
+      held = null
+      lastTouch = e.timeStamp
+      cancelAnimationFrame(coast)
+      if (!isNum(t) || document.activeElement !== t) return
+      e.preventDefault()
       const p = e.touches[0]
       sx = p.clientX
-      sy = p.clientY
+      sy = ly = p.clientY
+      lt = e.timeStamp
+      v = 0
       moved = false
-      if (document.activeElement === t) e.preventDefault()
+      held = t
+      box = scroller(t)
     },
     { capture: true, passive: false },
   )
   document.addEventListener(
     'touchmove',
     e => {
+      if (!held) return
       const p = e.touches[0]
-      if (p && Math.hypot(p.clientX - sx, p.clientY - sy) > MOVE) moved = true
+      if (!moved && Math.hypot(p.clientX - sx, p.clientY - sy) <= MOVE) return
+      moved = true
+      const dy = ly - p.clientY
+      const dt = Math.max(1, e.timeStamp - lt)
+      v = dy / dt
+      box.scrollTop += dy
+      ly = p.clientY
+      lt = e.timeStamp
     },
     { capture: true, passive: true },
   )
   document.addEventListener(
     'touchend',
     e => {
-      const t = e.target
-      if (!isNum(t) || moved) return
+      const t = held
+      held = null
+      if (!t || e.target !== t) return
       e.preventDefault()
-      if (document.activeElement !== t) t.focus()
-      toEnd(t)
+      if (!moved) return toEnd(t)
+      /* 放開後照手指速度再滑一段，慢慢停下 */
+      let last = performance.now()
+      const step = now => {
+        const dt = now - last
+        last = now
+        v *= Math.pow(0.95, dt / 16)
+        if (Math.abs(v) < 0.02) return
+        box.scrollTop += v * dt
+        coast = requestAnimationFrame(step)
+      }
+      if (e.timeStamp - lt < 100) coast = requestAnimationFrame(step)
     },
     { capture: true, passive: false },
   )
   document.addEventListener('contextmenu', e => isNum(e.target) && e.preventDefault(), true)
-  /* 用滑鼠點也一樣，不讓游標落在中間 */
+  /* 用滑鼠點也一樣，不讓游標落在中間（手指點的不管，那是系統補發的滑鼠事件） */
   document.addEventListener(
     'mousedown',
     e => {
       const t = e.target
-      if (!isNum(t) || e.button !== 0) return
+      if (!isNum(t) || e.button !== 0 || e.timeStamp - lastTouch < 1000) return
       e.preventDefault()
       if (document.activeElement !== t) t.focus()
       toEnd(t)
