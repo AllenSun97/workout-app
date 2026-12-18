@@ -1,12 +1,12 @@
-/* 輸入欄一點進去，游標就放在最後面（從右邊接著打），不會停在數字前面。
-   只管「剛點進去」那一下：已經在打字時再點欄位中間，照系統原本的方式移游標 */
+/* 輸入欄的游標放在最後面（從右邊接著打）。
+   數字欄（kg、次數、體重、分鐘等）：游標永遠只能在最後，點第二下、長按、拖曳、選取都會被拉回最後，也不跳出「貼上／選取」選單。
+   其他文字欄：只有剛點進去那一下放到最後，之後照系統原本的方式移游標。 */
 const SEL = /^(text|search|tel|url|email|password)$/
-
 const canSet = t =>
   (t instanceof HTMLTextAreaElement || (t instanceof HTMLInputElement && SEL.test(t.type))) &&
   !t.readOnly &&
   !t.disabled
-
+const isNum = t => t instanceof HTMLInputElement && /^(numeric|decimal)$/.test(t.inputMode) && canSet(t)
 const toEnd = t => {
   if (document.activeElement !== t) return
   const n = t.value.length
@@ -17,6 +17,7 @@ const toEnd = t => {
     /* 有些欄位不能設定游標，維持原狀 */
   }
 }
+const MOVE = 10 // 手指移動超過這個距離就當成捲動，不攔截
 
 export function initCaretEnd() {
   let fresh = null,
@@ -28,7 +29,7 @@ export function initCaretEnd() {
       if (!canSet(t)) return
       fresh = t
       clearTimeout(clear)
-      /* iPhone 在點擊結束時才放游標，所以點完那一下之後再放一次；之後的點擊不再干涉 */
+      /* iPhone 在點擊結束時才放游標，所以點完那一下之後再放一次 */
       clear = setTimeout(() => fresh === t && (fresh = null), 600)
       toEnd(t)
       requestAnimationFrame(() => toEnd(t))
@@ -41,9 +42,64 @@ export function initCaretEnd() {
     setTimeout(() => toEnd(t), 0)
   }
   for (const ev of ['touchend', 'mouseup', 'click']) document.addEventListener(ev, after, true)
-  /* iPhone 有時在上面幾個事件之後才把游標放到點的位置；在這一下的時間內，游標被移走就再放回最後（選取文字時不管） */
+
+  /* 游標一被移走：數字欄任何時候都拉回最後（連選取也取消）；文字欄只在剛點進去那一下、而且沒有選取時拉回 */
   document.addEventListener('selectionchange', () => {
-    const t = fresh
-    if (t && t.selectionStart === t.selectionEnd) toEnd(t)
+    const t = document.activeElement
+    if (isNum(t)) return toEnd(t)
+    const f = fresh
+    if (f && f.selectionStart === f.selectionEnd) toEnd(f)
   })
+  document.addEventListener('select', e => isNum(e.target) && toEnd(e.target), true)
+
+  /* 數字欄：點擊自己處理，不讓系統放游標、出放大鏡或跳出選單。
+     已經在打的欄位，手指一碰就攔下；還沒點進去的欄位，放開時沒有捲動才點進去，所以從欄位上滑動仍可捲動頁面 */
+  let sx = 0,
+    sy = 0,
+    moved = false
+  document.addEventListener(
+    'touchstart',
+    e => {
+      const t = e.target
+      if (!isNum(t)) return
+      const p = e.touches[0]
+      sx = p.clientX
+      sy = p.clientY
+      moved = false
+      if (document.activeElement === t) e.preventDefault()
+    },
+    { capture: true, passive: false },
+  )
+  document.addEventListener(
+    'touchmove',
+    e => {
+      const p = e.touches[0]
+      if (p && Math.hypot(p.clientX - sx, p.clientY - sy) > MOVE) moved = true
+    },
+    { capture: true, passive: true },
+  )
+  document.addEventListener(
+    'touchend',
+    e => {
+      const t = e.target
+      if (!isNum(t) || moved) return
+      e.preventDefault()
+      if (document.activeElement !== t) t.focus()
+      toEnd(t)
+    },
+    { capture: true, passive: false },
+  )
+  document.addEventListener('contextmenu', e => isNum(e.target) && e.preventDefault(), true)
+  /* 用滑鼠點也一樣，不讓游標落在中間 */
+  document.addEventListener(
+    'mousedown',
+    e => {
+      const t = e.target
+      if (!isNum(t) || e.button !== 0) return
+      e.preventDefault()
+      if (document.activeElement !== t) t.focus()
+      toEnd(t)
+    },
+    true,
+  )
 }
