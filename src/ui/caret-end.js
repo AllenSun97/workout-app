@@ -52,6 +52,18 @@ export function initCaretEnd() {
     if (f && f.selectionStart === f.selectionEnd) toEnd(f)
   })
   document.addEventListener('select', e => isNum(e.target) && toEnd(e.target), true)
+  /* 鍵盤：數字欄不能用方向鍵、Home 移游標；按任何鍵之前先確定游標在最後，所以刪除一定從最後一個字刪 */
+  const NAV = /^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End|PageUp|PageDown)$/
+  document.addEventListener(
+    'keydown',
+    e => {
+      const t = e.target
+      if (!isNum(t)) return
+      if (NAV.test(e.key)) e.preventDefault()
+      toEnd(t)
+    },
+    true,
+  )
 
   /* 數字欄：還沒點進去的欄位照系統原本的方式點進去（鍵盤一定會出來），再把游標放到最後。
      正在打字的欄位，手指一碰就攔下，系統就不會放游標、出放大鏡或跳出選單；
