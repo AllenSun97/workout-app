@@ -16,6 +16,7 @@ import {
 import { saveActive } from '../core/storage.js'
 import { restFix } from '../core/workout.js'
 import { Ic, Thumb } from '../ui/bits.jsx'
+import { noteOf } from '../sheets/note.jsx'
 import { ExMenu, WMenu } from '../ui/menus.jsx'
 import { oid, useNow } from '../ui/hooks.js'
 import { Odo } from '../ui/motion/odo.jsx'
@@ -87,7 +88,8 @@ function Ex({ a, x, i }) {
     prev = lastOf(x.id),
     rr = x.rr || rrFor(e, prev ? prev.sets[0].r : 10),
     pg = progress(x.id, rr),
-    un = unit(e)
+    un = unit(e),
+    note = noteOf(x.id)
   return (
     <section className="ex dgi" data-dl="act" data-di={i}>
       <div className="exh" data-dh="">
@@ -110,6 +112,7 @@ function Ex({ a, x, i }) {
         </button>
         <ExMenu i={i} />
       </div>
+      {note ? <p className="exnote">{note}</p> : null}
       {x.open ? (
         <div className="sets">
           <div className={'hint ' + (pg && pg.up ? 'up' : '')}>

@@ -1,8 +1,8 @@
 /* 按鈕動作：訓練中：開始、打勾、加減組、休息計時、加動作 */
-import { S, UI, render, wheelPick } from '../state.js'
+import { S, UI, closeSheet, render, toast, wheelPick } from '../state.js'
 import { check, finish, start } from '../workout.js'
 import { fmtD, reTarget } from '../lib.js'
-import { saveActive } from '../storage.js'
+import { saveActive, saveProfile } from '../storage.js'
 import { planRest } from '../data.js'
 import { openLib } from '../actions.js'
 import { navigate } from '../nav.js'
@@ -10,6 +10,19 @@ import { flush } from '../../ui/motion/springs.js'
 import { accord, busySr, lastSr, rowIn, rowOut } from '../../ui/motion/rows.js'
 
 export const workoutActions = {
+  /* 儲存動作筆記：清空就刪除 */
+  notesave: d => {
+    const t = document.getElementById('exnote'),
+      v = t ? t.value.trim() : ''
+    const n = (S.profile.notes = S.profile.notes || {})
+    if ((n[d.id] || '') !== v) {
+      if (v) n[d.id] = v
+      else delete n[d.id]
+      saveProfile()
+    }
+    closeSheet()
+    toast(v ? '已儲存筆記' : '已刪除筆記')
+  },
   blank: () => start('自由訓練 ' + fmtD(Date.now()), [], null),
   toggle: d => {
     const x = S.active.ex[+d.e]

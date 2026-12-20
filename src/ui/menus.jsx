@@ -127,6 +127,10 @@ export function ExMenu({ i }) {
           <Ic n="info" />
           動作說明
         </GlassMenuItem>
+        <GlassMenuItem onSelect={() => exMenuPick(i, 'note')}>
+          <Ic n="note" />
+          筆記
+        </GlassMenuItem>
         <GlassMenuItem disabled={i === 0} onSelect={() => exMenuPick(i, 'up')}>
           <Ic n="up" />
           上移
@@ -203,4 +207,3 @@ export function SugAddMenu({ e }) {
     </GlassMenu>
   )
 }
-

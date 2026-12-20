@@ -7,6 +7,7 @@ import { saveActive, saveProfile } from './storage.js'
 import { pNew } from './past.js'
 import { M } from './data.js'
 import { shEx } from '../sheets/info.jsx'
+import { shNote } from '../sheets/note.jsx'
 import { doseR } from './analysis.js'
 import { workoutActions } from './actions/workout.js'
 import { navigationActions } from './actions/navigation.js'
@@ -71,6 +72,11 @@ export async function exMenuPick(i, c) {
   if (!a || !a.ex[i]) return
   if (c === 'info') {
     openSheet(() => shEx(a.ex[i].id))
+    return
+  }
+  if (c === 'note') {
+    const id = a.ex[i].id
+    openSheet(() => shNote(id))
     return
   }
   const sv = () => {

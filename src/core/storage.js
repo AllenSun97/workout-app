@@ -7,6 +7,7 @@ export function migrate() {
   const p = S.profile
   p.custom = p.custom || []
   p.tpls = p.tpls || []
+  p.notes = p.notes || {}
   p.custom.forEach(e => {
     e.p = fixMus(e.p || [])
     e.s = fixMus(e.s || [])

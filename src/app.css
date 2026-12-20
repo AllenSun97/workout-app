@@ -239,3 +239,37 @@ body::-webkit-scrollbar,
   width: 0;
   height: 0;
 }
+
+/* 動作筆記（12/20 Allen）：顯示在動作圖片下面，只能從「⋯ → 筆記」修改，點了沒有反應 */
+.exnote {
+  margin: -4px 0 0;
+  padding: 0 16px 12px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fld textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  min-height: 140px;
+  max-height: 40vh;
+  field-sizing: content;
+  border-radius: 14px;
+  border: 0;
+  background: var(--card);
+  padding: 12px 14px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: none;
+}
+.fld .fldh {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--mute);
+}
