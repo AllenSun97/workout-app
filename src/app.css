@@ -273,3 +273,24 @@ body::-webkit-scrollbar,
   font-size: 12px;
   color: var(--mute);
 }
+/* 筆記頁底下：儲存（黑色長鈕）＋右邊圓形玻璃刪除鈕，同一個高度 48px，中間隔 8px 不會融在一起 */
+.notef {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.notef .big {
+  flex: 1;
+}
+.notedel {
+  width: 48px !important;
+  height: 48px !important;
+  padding: 0 !important;
+  color: light-dark(#dc2626, #f87171);
+}
+.notedel svg {
+  width: 20px !important;
+  height: 20px !important;
+  /* 玻璃鈕會依底色自己挑字色，垃圾桶要固定紅色 */
+  color: light-dark(#dc2626, #f87171) !important;
+}

@@ -1,5 +1,6 @@
 /* 按鈕動作：訓練中：開始、打勾、加減組、休息計時、加動作 */
-import { S, UI, closeSheet, render, toast, wheelPick } from '../state.js'
+import { S, UI, ask, closeSheet, render, toast, wheelPick } from '../state.js'
+import { noteOf } from '../../sheets/note.jsx'
 import { check, finish, start } from '../workout.js'
 import { fmtD, reTarget } from '../lib.js'
 import { saveActive, saveProfile } from '../storage.js'
@@ -24,6 +25,23 @@ export const workoutActions = {
     closeSheet()
     if (v) toast('已儲存筆記')
     else if (had) toast('已刪除筆記')
+  },
+  /* 刪除動作筆記：先問一次 */
+  notedel: async d => {
+    if (!noteOf(d.id)) return
+    if (
+      (await ask('刪除這則筆記？', '刪除後就不會再顯示在這個動作下面。', [
+        ['刪除', 'danger'],
+        ['取消'],
+      ])) !== 0
+    )
+      return
+    delete S.profile.notes[d.id]
+    saveProfile()
+    const t = document.getElementById('exnote')
+    if (t) t.value = ''
+    closeSheet()
+    toast('已刪除筆記')
   },
   blank: () => start('自由訓練 ' + fmtD(Date.now()), [], null),
   toggle: d => {
