@@ -1,10 +1,65 @@
 /* 動作筆記：從「⋯ → 筆記」打開，寫完按儲存。筆記跟著動作走，以後每次做這個動作都會顯示在動作圖片下面 */
-import { S, ST, ask, closeGuards, closeSheet } from '../core/state.js'
+import { useEffect, useRef, useState } from 'react'
+import { S, ST, ask, closeGuards, closeSheet, toast } from '../core/state.js'
 import { exById } from '../core/lib.js'
-import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { saveProfile } from '../core/storage.js'
+import {
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+} from '@/components/liquid-glass/glass-button-group'
+import { followGlass } from '@/components/liquid-glass/glass-layer'
 import { Ic } from '../ui/bits.jsx'
 
 export const noteOf = id => (S.profile.notes && S.profile.notes[id]) || ''
+
+/* 刪除鈕（12/20 Allen）：紅底白色垃圾桶的 Liquid Glass 按鈕。
+   按一下，旁邊長出「DELETE?」、按鈕跟著變寬；這時再按一下就直接刪。
+   3 秒沒再按、或點了別的地方，就縮回垃圾桶。還沒存過筆記時變淡、按不了 */
+const ARM_MS = 3000
+function NoteDel({ id }) {
+  const [armed, setArmed] = useState(false)
+  const root = useRef(null)
+  const has = !!noteOf(id)
+  const arm = on => {
+    setArmed(on)
+    if (root.current) followGlass(root.current)
+  }
+  useEffect(() => {
+    if (!armed) return
+    const t = setTimeout(() => arm(false), ARM_MS)
+    const away = e => root.current && !root.current.contains(e.target) && arm(false)
+    document.addEventListener('pointerdown', away, true)
+    return () => {
+      clearTimeout(t)
+      document.removeEventListener('pointerdown', away, true)
+    }
+  }, [armed])
+  const press = () => {
+    if (!noteOf(id)) return
+    if (!armed) return arm(true)
+    delete S.profile.notes[id]
+    saveProfile()
+    const t = document.getElementById('exnote')
+    if (t) t.value = ''
+    closeSheet()
+    toast('已刪除筆記')
+  }
+  return (
+    <div ref={root} className="notedelw">
+      <GlassButtonGroup size="lg" aria-label="刪除筆記" className="notedel bg-red-600 text-white" disabled={!has}>
+        <GlassButtonGroupItem
+          reveal="DELETE?"
+          aria-label={armed ? '再按一次刪除筆記' : '刪除筆記'}
+          disabled={!has}
+          onClick={press}
+          style={{ '--glass-open': armed ? 1 : 0 }}
+        >
+          <Ic n="trash" />
+        </GlassButtonGroupItem>
+      </GlassButtonGroup>
+    </div>
+  )
+}
 
 export function shNote(id) {
   const e = exById(id)
@@ -30,17 +85,7 @@ export function shNote(id) {
         <button className="big dark" data-act="notesave" data-id={id}>
           儲存
         </button>
-        {/* 刪除：圓形玻璃鈕（12/20 Allen），還沒存過筆記時變淡、按不了；按了會先問一次 */}
-        <GlassButton
-          size="lg"
-          className="notedel"
-          aria-label="刪除筆記"
-          data-act="notedel"
-          data-id={id}
-          disabled={!noteOf(id)}
-        >
-          <Ic n="trash" />
-        </GlassButton>
+        <NoteDel id={id} />
       </div>
     ),
   }

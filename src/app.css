@@ -283,14 +283,22 @@ body::-webkit-scrollbar,
   flex: 1;
 }
 .notedel {
-  width: 48px !important;
-  height: 48px !important;
-  padding: 0 !important;
-  color: light-dark(#dc2626, #f87171);
+  background: light-dark(#dc2626, #ef4444) !important;
+  color: #fff !important;
 }
 .notedel svg {
   width: 20px !important;
   height: 20px !important;
-  /* 玻璃鈕會依底色自己挑字色，垃圾桶要固定紅色 */
-  color: light-dark(#dc2626, #f87171) !important;
+  color: #fff !important;
+}
+.notedel button {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+/* 還沒存過筆記：整顆變淡（不是只有圖示） */
+.notedel:has(> button:is([disabled], [aria-disabled='true'], [data-disabled])) {
+  opacity: 0.4;
+}
+.notedel > button:is([disabled], [aria-disabled='true'], [data-disabled]) {
+  opacity: 1 !important;
 }
