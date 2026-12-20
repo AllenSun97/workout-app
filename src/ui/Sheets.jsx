@@ -40,8 +40,10 @@ function sheetMotion(n, n0, k, k0, rep) {
   const g = gone
   gone = null
   if (RM()) return
+  /* 整疊換新（rep）時就算層數變少（例如「編輯紀錄」存檔後換成紀錄頁），也只當成推進新的一層：
+     同一個殘影不能同時放進兩個地方，不然第二次會把它從第一個搬走，動畫拿不到它整個 app 就當掉（12/20） */
   const gU = g && (n > n0 || rep) && n0 ? ghost(g, false) : null,
-    gO = g && n < n0 ? ghost(g, true) : null
+    gO = g && n < n0 && !rep ? ghost(g, true) : null
   const D = innerWidth,
     T = { duration: 480, easing: 'cubic-bezier(.32,.72,0,1)' },
     ns = $('#sheets .scrim'),
@@ -118,8 +120,15 @@ export function Sheets() {
     /* 開著表單時換頁：表單已經跟著舊頁的快照一起走了（換頁過場），這裡不再往下收 */
     const skip = UI.shSkip
     UI.shSkip = false
-    if ((n !== n0 || rep) && !skip) sheetMotion(n, n0, k, k0, rep)
-    else gone = null
+    /* 動畫出錯不能讓整個 app 當掉：最多就是這次沒有動畫 */
+    if ((n !== n0 || rep) && !skip) {
+      try {
+        sheetMotion(n, n0, k, k0, rep)
+      } catch (e) {
+        console.error(e)
+        document.querySelectorAll('.shg').forEach(g => g.remove())
+      }
+    } else gone = null
   })
   if (!top) return <div id="sheets" />
   const remember = e => {
