@@ -42,7 +42,7 @@ closeGuards.push(() => {
   if (!t || t.value.trim() === noteOf(top.noteId)) return false
   if (!asking) {
     asking = true
-    ask('放棄這次修改？', '筆記還沒儲存，離開後剛剛打的字會消失。', [
+    ask('放棄這次修改？', '筆記還沒儲存，剛剛打的字會消失。', [
       ['繼續編輯', 'dark'],
       ['放棄修改', 'danger'],
     ]).then(c => {

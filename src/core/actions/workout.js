@@ -14,14 +14,16 @@ export const workoutActions = {
   notesave: d => {
     const t = document.getElementById('exnote'),
       v = t ? t.value.trim() : ''
-    const n = (S.profile.notes = S.profile.notes || {})
-    if ((n[d.id] || '') !== v) {
+    const n = (S.profile.notes = S.profile.notes || {}),
+      had = n[d.id] || ''
+    if (had !== v) {
       if (v) n[d.id] = v
       else delete n[d.id]
       saveProfile()
     }
     closeSheet()
-    toast(v ? '已儲存筆記' : '已刪除筆記')
+    if (v) toast('已儲存筆記')
+    else if (had) toast('已刪除筆記')
   },
   blank: () => start('自由訓練 ' + fmtD(Date.now()), [], null),
   toggle: d => {
