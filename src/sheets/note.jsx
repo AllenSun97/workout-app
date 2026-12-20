@@ -34,9 +34,15 @@ function NoteDel({ id }) {
       document.removeEventListener('pointerdown', away, true)
     }
   }, [armed])
+  const since = useRef(0)
   const press = () => {
     if (!noteOf(id)) return
-    if (!armed) return arm(true)
+    if (!armed) {
+      since.current = Date.now()
+      return arm(true)
+    }
+    /* 連點太快（DELETE? 還沒長出來）不算第二下 */
+    if (Date.now() - since.current < 400) return
     delete S.profile.notes[id]
     saveProfile()
     const t = document.getElementById('exnote')
@@ -46,11 +52,17 @@ function NoteDel({ id }) {
   }
   return (
     <div ref={root} className="notedelw">
-      <GlassButtonGroup size="lg" aria-label="刪除筆記" className="notedel bg-red-600 text-white" disabled={!has}>
+      <GlassButtonGroup
+        size="lg"
+        aria-label="刪除筆記"
+        className="notedel bg-red-600 text-white"
+        disabled={!has}
+      >
         <GlassButtonGroupItem
           reveal="DELETE?"
           aria-label={armed ? '再按一次刪除筆記' : '刪除筆記'}
           disabled={!has}
+          aria-disabled={!has || undefined}
           onClick={press}
           style={{ '--glass-open': armed ? 1 : 0 }}
         >
